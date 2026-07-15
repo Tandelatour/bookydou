@@ -1,0 +1,45 @@
+# Bookydou Client
+
+Client React/Vite de Bookydou. Le client doit migrer vers TypeScript et utiliser des composants `.tsx`.
+
+## Stack
+
+- React
+- TypeScript
+- Vite
+- Mantine
+- lucide-react
+- Yarn
+
+## Internationalisation
+
+Les textes visibles doivent etre centralises dans le systeme i18n.
+
+Langues ciblees :
+
+- francais
+- anglais
+
+## Commandes
+
+```powershell
+yarn install
+yarn dev
+yarn build
+yarn lint
+```
+
+## Assets
+
+Les assets de marque sont dans `public/imageSite` :
+
+- `LogoBookydouFull.svg`
+- `LogoBookydouBanner.svg`
+- `LogoBookydouIcon.svg`
+- `LogoBookydouIconNoText.svg`
+- `image1_accueil.jpg`
+- `biblioIconBookydou.png`
+
+La banniere utilise le logo horizontal en SVG. Le favicon utilise l'icone carree sans texte en SVG avec fond jaune-vert. Le logo ne doit plus etre reference en PNG.
+
+La police du mot-symbole BookyDou est `Afacad`, fournie via `public/fonts/Afacad-Regular.woff2`.

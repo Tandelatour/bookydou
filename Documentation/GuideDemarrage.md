@@ -1,0 +1,100 @@
+# Guide de demarrage
+
+Ce guide decrit les commandes utiles pour lancer l'API et le client en local.
+
+## Prerequis
+
+- SDK .NET 10 installe
+- Node.js installe
+- Yarn 1.22.22 disponible
+
+## Structure du projet
+
+- `bookydou-api` : API ASP.NET Core
+- `bookydou-client` : client React + Vite + Mantine
+
+## Installer les dependances
+
+### API
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-api
+dotnet restore
+```
+
+### Configurer les secrets locaux de l'API
+
+Les identifiants sensibles de la base ne doivent pas etre commites dans le depot.
+Pour l'API .NET, utiliser `User Secrets` en local.
+
+Exemple :
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-api
+dotnet user-secrets set "Database:Host" "..."
+dotnet user-secrets set "Database:Port" "3306"
+dotnet user-secrets set "Database:Name" "u288085659_bddbookydou"
+dotnet user-secrets set "Database:Username" "..."
+dotnet user-secrets set "Database:Password" "..."
+```
+
+Ces valeurs sont stockees hors du depot, uniquement sur la machine locale.
+
+### Client avec Yarn
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-client
+yarn install
+```
+
+## Lancer l'API
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-api
+dotnet run --launch-profile http
+```
+
+API disponible sur :
+
+```text
+http://localhost:5168
+```
+
+Endpoint de verification :
+
+```http
+GET http://localhost:5168/health
+```
+
+## Lancer le client
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-client
+yarn dev
+```
+
+Client disponible sur :
+
+```text
+http://localhost:5173
+```
+
+## Verifications utiles
+
+### Build global .NET
+
+```powershell
+dotnet build C:\Users\tande\source\alpha-bookydou\Bookydou.slnx
+```
+
+### Build du client
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-client
+yarn build
+```
+
+## Documentation complementaire
+
+- [Index de la documentation](./README.md)
+- [Specifications](./SPECS/README.md)

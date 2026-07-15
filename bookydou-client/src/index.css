@@ -1,0 +1,65 @@
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/fonts/EBGaramond-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Marcellus';
+  src: url('/fonts/Marcellus-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --page-bg: #f3f4e8;
+  --nav-bg: #cfcf5a;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: #fcfdf6;
+  --green: #587a33;
+  --green-deep: #456126;
+  --gold: #cfcf5a;
+  --ink: #272031;
+  --muted: #615a6b;
+  --border: rgba(39, 32, 49, 0.18);
+  --shadow-soft: 0 18px 44px rgba(39, 32, 49, 0.12);
+  --shadow-card: 0 24px 50px rgba(39, 32, 49, 0.1);
+
+  --sans: 'Marcellus', serif;
+  --display: 'EB Garamond', serif;
+  --mono: Cascadia Mono, Consolas, monospace;
+
+  font: 16px/1.5 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(207, 207, 90, 0.22), transparent 28%),
+    radial-gradient(circle at 85% 20%, rgba(88, 122, 51, 0.12), transparent 24%),
+    linear-gradient(180deg, #fafbf3 0%, var(--page-bg) 52%, #eef0df 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+}

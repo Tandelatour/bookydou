@@ -1,0 +1,15 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+	<style>
+		.s0 { fill: #cfce62 } 
+		.s1 { fill: #172029 } 
+		.s2 { fill: #597937 } 
+		.s3 { fill: #f9faf3 } 
+	</style>
+	<g id="Background">
+		<path id="Path 0" class="s0" d="m1 500v500h1000v-1000h-1000z"/>
+		<path id="Path 1" class="s1" d="m289.21 79.61c0.47 5.38 16.24 200.56 35.05 433.73l34.21 423.95c148.03 1.27 152.27 1.05 151.83-3.26-0.25-2.51-16.06-197.99-35.13-434.39l-34.66-429.81h-152.14z"/>
+		<path id="Path 2" class="s2" d="m539.98 501.6v434.38h150.26v-868.76h-150.26z"/>
+		<path id="Path 3" class="s3" d="m60 500.3v438.29h200.34v-876.59h-200.34zm678.93 3.91v434.39h201.74v-868.77h-201.74z"/>
+		<path id="Path 4" class="s2" d=""/>
+	</g>
+</svg>

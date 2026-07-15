@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+  <title id="title">Bookydou</title>
+  <desc id="desc">Icone Bookydou sans texte avec fond jaune-vert et quatre livres centres.</desc>
+  <rect width="800" height="800" fill="#cfcf5a" />
+  <g aria-hidden="true">
+    <rect x="86" y="112" width="142" height="576" fill="#f3f4e8" />
+    <path d="M249 112h109l51 576H300L249 112Z" fill="#052022" />
+    <rect x="431" y="112" width="106" height="576" fill="#587a33" />
+    <rect x="572" y="112" width="142" height="576" fill="#ffffff" />
+  </g>
+</svg>
