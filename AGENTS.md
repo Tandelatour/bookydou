@@ -25,6 +25,11 @@ Ce fichier definit les règles a appliquer par defaut pour toute intervention de
 - Le decoupage des ecrans, dossiers et composants doit privilegier une structure proche des applications precedentes quand cela reste propre et maintenable.
 - Lorsqu'un ecran existait deja dans `bookydou` ou `bookdou`, reprendre en priorite sa structure visuelle et son intention UX avant d'introduire un nouveau pattern.
 - Dans les echanges avec l'utilisateur, privilegier le vocabulaire `TypeScript` et `TSX` pour les composants React ; eviter de parler de `JSX` si ce n'est pas necessaire.
+- Tout texte visible cote client doit rester oriente utilisateur final ; ne jamais employer spontanement un vocabulaire technique, de developpement, d'architecture, d'API, de session, de branchement ou d'implementation dans les textes affiches sur le site.
+- Ne jamais generer de texte de remplissage, de promesse produit, d'explication marketing ou de contenu editorial non demande explicitement par l'utilisateur.
+- Si le contenu fonctionnel final d'un ecran n'est pas fourni, rester sobre et minimal dans les textes affiches, en evitant d'inventer des messages d'ambiance ou des explications speculatives.
+- Tout texte visible en francais cote client doit etre redige dans un francais correct, avec orthographe, grammaire, conjugaison, ponctuation et accents soignes.
+- Ne jamais laisser passer volontairement une faute de francais, une forme maladroite evidente ou un mot francais prive de ses accents lorsqu'il doit en avoir.
 
 ## Architecture cible stricte
 

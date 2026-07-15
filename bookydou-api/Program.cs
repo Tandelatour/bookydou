@@ -1,5 +1,7 @@
 using Bookydou.Api.Configuration;
 using Bookydou.Api.Donnees;
+using Bookydou.Api.Entites;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,7 @@ var configurationBaseDeDonnees = builder.Configuration
     ?? new BaseDeDonneesOptions();
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisateur>>();
 builder.Services.Configure<BaseDeDonneesOptions>(
     builder.Configuration.GetSection(BaseDeDonneesOptions.NomSection));
 builder.Services.AddDbContext<BookydouDbContext>(options =>

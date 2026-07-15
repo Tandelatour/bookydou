@@ -1,7 +1,7 @@
-import AccueilView from './views/AccueilView'
+import RouteurApp from './routes/RouteurApp'
 
 function App() {
-  return <AccueilView />
+  return <RouteurApp />
 }
 
 export default App

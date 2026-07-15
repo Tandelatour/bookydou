@@ -7,6 +7,8 @@
     "logoAlt": "Bookydou logo",
     "signUp": "Sign up",
     "signIn": "Sign in",
+    "signOut": "Sign out",
+    "connectedHome": "Home",
     "languageLabel": "Language"
   },
   "hero": {
@@ -43,5 +45,100 @@
   },
   "footer": {
     "alpha": "2026 - Bookydou - Alpha"
+  },
+  "publicPages": {
+    "eyebrow": "Bookydou access",
+    "signInDescription": "",
+    "signInCardTitle": "",
+    "signInCardDescription": "",
+    "signUpDescription": "The sign-up page is coming soon. The old hash-based navigation has been replaced with a real route.",
+    "switchToSignIn": "Go to sign in",
+    "switchToSignUp": "Go to sign up",
+    "goHome": "Back to home"
+  },
+  "signUp": {
+    "eyebrow": "Bookydou sign up",
+    "title": "Create your reading space.",
+    "description": "Find the feel of previous Bookydou versions with a simple sign-up flow, clear validation, and a real API request behind the form.",
+    "highlightsIntro": "Once registered, you will be able to place your library, your reading wishes, and your personal markers on a shared foundation.",
+    "highlights": {
+      "library": {
+        "title": "Your library in one place",
+        "description": "Add your books and keep a clean base for your wishes, series, and collections."
+      },
+      "reading": {
+        "title": "Simpler tracking",
+        "description": "Keep a personal account to follow what you already read and what you want to come back to later."
+      },
+      "account": {
+        "title": "An account built on solid ground",
+        "description": "The form validates the essential fields and now sends a real request to the Bookydou API."
+      }
+    },
+    "form": {
+      "eyebrow": "Create my account",
+      "submit": "Create my account",
+      "secondaryAction": "I already have an account",
+      "success": "Account created.",
+      "fields": {
+        "email": {
+          "label": "Email address",
+          "placeholder": "reader@bookydou.com"
+        },
+        "login": {
+          "label": "Username",
+          "placeholder": "my.login"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Choose a password"
+        },
+        "passwordConfirm": {
+          "label": "Password confirmation",
+          "placeholder": "Type your password again"
+        }
+      },
+      "errors": {
+        "fixFields": "A few fields need to be corrected before sign up.",
+        "emailRequired": "Email address is required.",
+        "emailInvalid": "Please enter a valid email address.",
+        "loginRequired": "Username is required.",
+        "loginLength": "Username must contain between 3 and 50 characters.",
+        "loginInvalid": "Username must start with a letter, use only letters, numbers, dots, or hyphens, and end with a letter or number.",
+        "passwordRequired": "Password is required.",
+        "passwordLength": "Password must contain between 6 and 50 characters.",
+        "passwordConfirmRequired": "Password confirmation is required.",
+        "passwordConfirmMismatch": "Password confirmation does not match.",
+        "unexpected": "An unexpected error happened during sign up."
+      }
+    }
+  },
+  "signIn": {
+    "form": {
+      "fields": {
+        "login": {
+          "label": "Username or email",
+          "placeholder": "my.login"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Your password"
+        }
+      },
+      "errors": {
+        "fixFields": "Fill in the fields.",
+        "loginRequired": "Username or email is required.",
+        "passwordRequired": "Password is required.",
+        "unexpected": "Sign in failed."
+      }
+    }
+  },
+  "userHome": {
+    "title": "Home",
+    "listTitle": "Users",
+    "loading": "Loading...",
+    "loadError": "Unable to show the list.",
+    "retry": "Retry",
+    "empty": "No users."
   }
 }

@@ -7,6 +7,8 @@
     "logoAlt": "Logo Bookydou",
     "signUp": "Inscription",
     "signIn": "Connexion",
+    "signOut": "D\u00e9connexion",
+    "connectedHome": "Accueil",
     "languageLabel": "Langue"
   },
   "hero": {
@@ -43,6 +45,101 @@
   },
   "footer": {
     "alpha": "2026 - Bookydou - Alpha"
+  },
+  "publicPages": {
+    "eyebrow": "Acces Bookydou",
+    "signInDescription": "",
+    "signInCardTitle": "",
+    "signInCardDescription": "",
+    "signUpDescription": "La page d'inscription arrive bientot. L'ancienne navigation avec # a ete remplacee par une vraie route.",
+    "switchToSignIn": "Aller a la connexion",
+    "switchToSignUp": "Aller a l'inscription",
+    "goHome": "Retour a l'accueil"
+  },
+  "signUp": {
+    "eyebrow": "Inscription Bookydou",
+    "title": "Creez votre espace lecture.",
+    "description": "Retrouvez l'esprit des precedentes versions Bookydou avec une inscription simple, claire et prete pour le futur branchement complet de l'application.",
+    "highlightsIntro": "Une fois inscrit, vous pourrez poser votre bibliotheque, vos envies de lecture et vos reperes personnels sur une base commune.",
+    "highlights": {
+      "library": {
+        "title": "Votre bibliotheque au meme endroit",
+        "description": "Ajoutez vos livres et gardez une base propre pour vos envies, vos series et vos collections."
+      },
+      "reading": {
+        "title": "Un suivi plus simple",
+        "description": "Conservez un compte personnel pour suivre ce que vous lisez deja et ce que vous voulez retrouver plus tard."
+      },
+      "account": {
+        "title": "Un compte pose sur des bases saines",
+        "description": "Le formulaire valide les champs essentiels et envoie maintenant une vraie demande a l'API Bookydou."
+      }
+    },
+    "form": {
+      "eyebrow": "Creer mon compte",
+      "submit": "Creer mon compte",
+      "secondaryAction": "J'ai deja un compte",
+      "success": "Compte cr\u00e9\u00e9.",
+      "fields": {
+        "email": {
+          "label": "Adresse email",
+          "placeholder": "lecteur@bookydou.fr"
+        },
+        "login": {
+          "label": "Login",
+          "placeholder": "mon.login"
+        },
+        "password": {
+          "label": "Mot de passe",
+          "placeholder": "Choisissez un mot de passe"
+        },
+        "passwordConfirm": {
+          "label": "Confirmation du mot de passe",
+          "placeholder": "Retapez votre mot de passe"
+        }
+      },
+      "errors": {
+        "fixFields": "Quelques champs doivent etre corriges avant l'inscription.",
+        "emailRequired": "L'adresse email ne doit pas etre vide.",
+        "emailInvalid": "Veuillez entrer une adresse email valide.",
+        "loginRequired": "Le login ne doit pas etre vide.",
+        "loginLength": "Le login doit avoir entre 3 et 50 caracteres.",
+        "loginInvalid": "Le login doit commencer par une lettre, utiliser uniquement lettres, chiffres, points ou tirets, et finir par une lettre ou un chiffre.",
+        "passwordRequired": "Le mot de passe ne doit pas etre vide.",
+        "passwordLength": "Le mot de passe doit avoir entre 6 et 50 caracteres.",
+        "passwordConfirmRequired": "La confirmation du mot de passe ne doit pas etre vide.",
+        "passwordConfirmMismatch": "La confirmation du mot de passe ne correspond pas.",
+        "unexpected": "Une erreur inattendue est survenue pendant l'inscription."
+      }
+    }
+  },
+  "signIn": {
+    "form": {
+      "fields": {
+        "login": {
+          "label": "Login ou email",
+          "placeholder": "mon.login"
+        },
+        "password": {
+          "label": "Mot de passe",
+          "placeholder": "Votre mot de passe"
+        }
+      },
+      "errors": {
+        "fixFields": "Renseignez les champs.",
+        "loginRequired": "Le login ou l'email est obligatoire.",
+        "passwordRequired": "Le mot de passe est obligatoire.",
+        "unexpected": "Connexion impossible."
+      }
+    }
+  },
+  "userHome": {
+    "title": "Accueil",
+    "listTitle": "Utilisateurs",
+    "loading": "Chargement...",
+    "loadError": "Impossible d'afficher la liste.",
+    "retry": "R\u00e9essayer",
+    "empty": "Aucun utilisateur."
   }
 }
 
