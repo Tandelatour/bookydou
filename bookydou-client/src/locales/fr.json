@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "title": "Bookydou"
+  },
+  "header": {
+    "homeAriaLabel": "Accueil de Bookydou",
+    "logoAlt": "Logo Bookydou",
+    "signUp": "Inscription",
+    "signIn": "Connexion",
+    "languageLabel": "Langue"
+  },
+  "hero": {
+    "badge": "Votre bibliothèque personnelle",
+    "title": "Tous vos livres, au même endroit.",
+    "description": "Bookydou vous aide à organiser votre bibliothèque, à suivre vos lectures et à retrouver vos envies en un clin d'œil.",
+    "primaryCta": "Commencer",
+    "secondaryCta": "Voir les fonctionnalités",
+    "cardSimpleLabel": "Simple",
+    "cardSimpleText": "Ajoutez, classez et retrouvez vos livres facilement.",
+    "cardPracticalLabel": "Pratique",
+    "cardPracticalText": "Une bibliothèque plus claire pour choisir plus facilement vos prochaines lectures."
+  },
+  "features": {
+    "sectionKicker": "Pourquoi Bookydou",
+    "sectionTitle": "Une façon simple de profiter pleinement de votre bibliothèque.",
+    "items": {
+      "search": {
+        "kicker": "Recherche rapide",
+        "title": "Retrouvez vos livres",
+        "description": "Ajoutez un ouvrage en quelques instants et retrouvez-le facilement quand vous en avez besoin."
+      },
+      "reading": {
+        "kicker": "Au quotidien",
+        "title": "Suivez vos lectures",
+        "description": "Gardez à portée de main les livres lus, en cours ou à découvrir plus tard."
+      },
+      "collections": {
+        "kicker": "Collection claire",
+        "title": "Organisez vos envies",
+        "description": "Classez votre bibliothèque par thèmes, par séries, par coups de cœur ou selon vos envies de lecture."
+      }
+    }
+  },
+  "footer": {
+    "alpha": "2026 - Bookydou - Alpha"
+  }
+}
+

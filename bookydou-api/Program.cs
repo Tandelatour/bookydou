@@ -1,3 +1,7 @@
+using Bookydou.Api.Configuration;
+using Bookydou.Api.Donnees;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 var allowedOrigins = builder.Configuration
@@ -5,7 +9,20 @@ var allowedOrigins = builder.Configuration
     .Get<string[]>()
     ?? ["http://localhost:5173", "https://localhost:5173"];
 
+var configurationBaseDeDonnees = builder.Configuration
+    .GetSection(BaseDeDonneesOptions.NomSection)
+    .Get<BaseDeDonneesOptions>()
+    ?? new BaseDeDonneesOptions();
+
 builder.Services.AddControllers();
+builder.Services.Configure<BaseDeDonneesOptions>(
+    builder.Configuration.GetSection(BaseDeDonneesOptions.NomSection));
+builder.Services.AddDbContext<BookydouDbContext>(options =>
+{
+    options.UseMySql(
+        configurationBaseDeDonnees.ConstruireChaineConnexion(),
+        configurationBaseDeDonnees.ObtenirVersionServeur());
+});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApp", policy =>

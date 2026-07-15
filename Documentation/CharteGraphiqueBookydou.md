@@ -4,9 +4,9 @@ Source de reference: `~/Downloads/Bookydou - Charte Graphique.docx`
 
 ## Objectif
 
-Cette page regroupe les specifications visuelles de base de Bookydou pour servir de reference lors de la creation ou de la mise a jour de l'interface.
+Cette page regroupe les specifications visuelles de base de Bookydou pour servir de reference lors de la création ou de la mise à jour de l'interface.
 
-## Identite visuelle
+## Identité visuelle
 
 ### Logo
 
@@ -75,14 +75,14 @@ Tailles recommandees:
 
 ## Intentions de style
 
-La charte evoque une identite:
+La charte evoque une identité:
 
 - litteraire
 - elegante
 - chaleureuse
 - simple a lire
 
-Le melange du fond clair, du vert naturel et du jaune-vert donne une ambiance de bibliotheque douce, lumineuse et accessible.
+Le melange du fond clair, du vert naturel et du jaune-vert donne une ambiance de bibliothèque douce, lumineuse et accessible.
 
 ## Regles UI recommandees
 
@@ -101,18 +101,18 @@ Le melange du fond clair, du vert naturel et du jaune-vert donne une ambiance de
 
 ### Cartes et surfaces
 
-- privilegier des fonds tres clairs proches de `#F8F8F0` ou `#F3F4E8`
+- privilegier des fonds très clairs proches de `#F8F8F0` ou `#F3F4E8`
 - ombres legeres uniquement
 - coins arrondis doux, sans effet trop agressif
 
 ## Points a clarifier
 
-La charte mentionne a la fois:
+La charte mentionne à la fois:
 
 - `Barre de navigation: #E3E366`
 - `Fond de Header: #CFCF5A`
 
-Si besoin, on peut fixer la regle suivante:
+Si besoin, on peut fixer la règle suivante:
 
 - `#CFCF5A` pour la banniere principale
 - `#E3E366` pour des zones secondaires de navigation ou de mise en avant
@@ -127,3 +127,4 @@ Les ressources incluses dans le document indiquent aussi la presence de ces poli
 - `Caudex`
 
 `Caudex` n'apparait pas comme police principale dans le texte extrait, mais elle existe dans les assets du document et peut servir de police secondaire editoriale si besoin.
+

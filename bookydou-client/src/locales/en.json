@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "title": "Bookydou"
+  },
+  "header": {
+    "homeAriaLabel": "Bookydou home",
+    "logoAlt": "Bookydou logo",
+    "signUp": "Sign up",
+    "signIn": "Sign in",
+    "languageLabel": "Language"
+  },
+  "hero": {
+    "badge": "Your personal library",
+    "title": "All your books, in one place.",
+    "description": "Bookydou helps you organize your library, track your reading, and rediscover what you want to read at a glance.",
+    "primaryCta": "Get started",
+    "secondaryCta": "See features",
+    "cardSimpleLabel": "Simple",
+    "cardSimpleText": "Add, sort, and find your books with ease.",
+    "cardPracticalLabel": "Practical",
+    "cardPracticalText": "A clearer library to help you choose your next reads more easily."
+  },
+  "features": {
+    "sectionKicker": "Why Bookydou",
+    "sectionTitle": "A simple way to get the most out of your library.",
+    "items": {
+      "search": {
+        "kicker": "Quick search",
+        "title": "Find your books",
+        "description": "Add a book in moments and find it again whenever you need it."
+      },
+      "reading": {
+        "kicker": "Every day",
+        "title": "Track your reading",
+        "description": "Keep the books you have read, are reading, or want to discover later close at hand."
+      },
+      "collections": {
+        "kicker": "Clear collection",
+        "title": "Organize your reading wishes",
+        "description": "Sort your library by themes, series, favorites, or reading ideas."
+      }
+    }
+  },
+  "footer": {
+    "alpha": "2026 - Bookydou - Alpha"
+  }
+}

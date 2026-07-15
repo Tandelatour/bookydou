@@ -1,4 +1,4 @@
-# Guide de demarrage
+# Guide de démarrage
 
 Ce guide decrit les commandes utiles pour lancer l'API et le client en local.
 
@@ -36,6 +36,7 @@ dotnet user-secrets set "Database:Port" "3306"
 dotnet user-secrets set "Database:Name" "u288085659_bddbookydou"
 dotnet user-secrets set "Database:Username" "..."
 dotnet user-secrets set "Database:Password" "..."
+dotnet user-secrets set "Database:ServerVersion" "11.4.2-mariadb"
 ```
 
 Ces valeurs sont stockees hors du depot, uniquement sur la machine locale.
@@ -60,10 +61,16 @@ API disponible sur :
 http://localhost:5168
 ```
 
-Endpoint de verification :
+Endpoint de vérification :
 
 ```http
 GET http://localhost:5168/health
+```
+
+Vérification technique de la base en développement :
+
+```http
+GET http://localhost:5168/health/database
 ```
 
 ## Lancer le client
@@ -87,6 +94,14 @@ http://localhost:5173
 dotnet build C:\Users\tande\source\alpha-bookydou\Bookydou.slnx
 ```
 
+### Migrations EF Core
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou\bookydou-api
+dotnet-ef migrations add NomDeLaMigration --project Bookydou.Api.csproj --startup-project Bookydou.Api.csproj
+dotnet-ef database update --project Bookydou.Api.csproj --startup-project Bookydou.Api.csproj
+```
+
 ### Build du client
 
 ```powershell
@@ -98,3 +113,4 @@ yarn build
 
 - [Index de la documentation](./README.md)
 - [Specifications](./SPECS/README.md)
+

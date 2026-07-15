@@ -1,16 +1,68 @@
 # Consignes Codex
 
-Ce fichier definit les regles a appliquer par defaut pour toute intervention de Codex dans ce depot.
+Ce fichier definit les règles a appliquer par defaut pour toute intervention de Codex dans ce depot.
 
 ## Regles de travail
 
 - Ne pas depasser 350 lignes pour une classe sauf necessite reelle.
 - Si une classe doit depasser 350 lignes, prevenir avant la modification et expliquer pourquoi la decomposition n'est pas raisonnable.
-- Utiliser des noms explicites et en francais pour les variables, fonctions, methodes, classes, composants et fichiers quand le contexte le permet.
+- Utiliser des noms explicites et en français pour les variables, fonctions, methodes, classes, composants et fichiers quand le contexte le permet.
 - Eviter les abreviations non evidentes. Exceptions acceptees : `Id`, `URL`, `API`, `DTO`, `HTML`, `CSS`.
 - Favoriser des methodes courtes avec une responsabilite claire.
-- Si une nouvelle demande entre en conflit avec ces regles ou avec le code existant, expliquer le compromis avant de continuer.
-- Si une regle ne peut pas etre appliquee proprement pour des raisons techniques ou de compatibilite, le signaler explicitement.
+- Si une nouvelle demande entre en conflit avec ces règles ou avec le code existant, expliquer le compromis avant de continuer.
+- Si une règle ne peut pas etre appliquee proprement pour des raisons techniques ou de compatibilite, le signaler explicitement.
+
+## References projet
+
+- Pour toute evolution du projet, se baser en priorite sur les repos `bookydou` et `bookdou` quand ils sont disponibles dans l'environnement de travail.
+- Reprendre en priorite leur logique de code, leur decoupage fonctionnel, leur organisation des ecrans et leurs conventions metier lorsqu'elles restent pertinentes pour `alpha-bookydou`.
+- Pour le front, prioriser un rendu visuel au plus pres des applications precedentes plutot qu'une reinterpretation libre.
+- En cas d'ecart volontaire avec `bookydou` ou `bookdou`, expliquer clairement pourquoi l'ecart est necessaire.
+
+## Conventions front
+
+- Les pages front doivent etre pensees comme des `views`.
+- Le decoupage des ecrans, dossiers et composants doit privilegier une structure proche des applications precedentes quand cela reste propre et maintenable.
+- Lorsqu'un ecran existait deja dans `bookydou` ou `bookdou`, reprendre en priorite sa structure visuelle et son intention UX avant d'introduire un nouveau pattern.
+- Dans les echanges avec l'utilisateur, privilegier le vocabulaire `TypeScript` et `TSX` pour les composants React ; eviter de parler de `JSX` si ce n'est pas necessaire.
+
+## Architecture cible stricte
+
+- Toute nouvelle fonctionnalite doit respecter un rangement clair et previsible. Eviter les fichiers "fourre-tout" et les placements temporaires qui deviennent definitifs.
+- Avant de creer une nouvelle arborescence, verifier si `bookydou` ou `bookdou` proposent deja un decoupage pertinent a reprendre.
+- Si une structure existante doit etre contournee pour une raison technique, expliquer explicitement le compromis.
+
+### Front
+
+- Les ecrans applicatifs doivent vivre dans un dossier `views`.
+- Les composants reutilisables doivent vivre dans un dossier `components`.
+- Les appels HTTP, acces API et logique de communication externe doivent vivre dans un dossier `services`.
+- Les types de transport et contrats d'echange doivent vivre dans un dossier `dto`.
+- Les types metier front non lies directement au transport doivent vivre dans un dossier `modeles` ou `models`, en restant coherent dans tout le projet.
+- Les traductions doivent vivre dans un dossier dedie `locales`.
+- Les hooks React personnalises doivent vivre dans un dossier `hooks`.
+- Les utilitaires partages doivent vivre dans un dossier `utils`.
+- Les styles globaux doivent rester centralises ; eviter de disperser des fichiers CSS sans raison structurelle.
+- Une `view` ne doit pas contenir toute la logique metier ou tous les sous-composants si l'ecran grossit ; extraire progressivement vers `components`, `services`, `hooks` et `dto`.
+- Eviter les pages monolithiques ; si un ecran devient trop dense, decomposer sans casser la lisibilite globale.
+
+### Back
+
+- Les entites EF Core doivent vivre dans un dossier `Entites`.
+- Les DTO doivent vivre dans un dossier `Dtos`.
+- Les acces aux donnees et le `DbContext` doivent vivre dans un dossier `Donnees`.
+- Les classes de configuration et options doivent vivre dans un dossier `Configuration`.
+- Les controllers HTTP doivent vivre dans un dossier `Controllers`.
+- Les services metier devront vivre dans un dossier `Services` des qu'une logique depasse clairement le controller ou le `DbContext`.
+- Les validations specifiques devront vivre dans un dossier dedie quand elles commencent a se multiplier.
+- Un controller ne doit pas absorber toute la logique metier ; il doit rester centre sur HTTP, orchestration simple et mapping.
+
+### Rangement
+
+- Ne pas melanger dans un meme dossier des responsibilities de nature differente sans justification claire.
+- Ne pas creer de doublons de structure comme `service`, `services`, `apiServices`, `helpers`, `common` si un seul dossier cible suffit.
+- Privilegier un seul nom de convention par role et s'y tenir dans tout le depot.
+- Quand une fonctionnalite s'etend, preferer un decoupage stable des le debut plutot qu'un empilement de fichiers a plat.
 
 ## Assets graphiques
 
@@ -19,9 +71,10 @@ Ce fichier definit les regles a appliquer par defaut pour toute intervention de 
 - Meme si l'utilisateur demande une modification d'un SVG, reposer une question de confirmation avant toute modification du fichier SVG.
 - La confirmation doit nommer le fichier SVG concerne et resumer exactement le changement prevu.
 - Si une modification visuelle semble necessaire, proposer d'abord le changement et attendre une validation claire.
-- Changer l'usage d'un SVG dans le code est autorise seulement si le SVG lui-meme n'est pas modifie.
+- Changer l'usage d'un SVG dans le code est autorise seulement si le SVG lui-même n'est pas modifie.
 
 ## Portee
 
-- Ces regles s'appliquent a l'API, au client et a la documentation.
-- En cas de doute, respecter ces consignes par defaut sans demander a l'utilisateur de les repeter.
+- Ces règles s'appliquent à l'API, au client et à la documentation.
+- En cas de doute, respecter ces consignes par defaut sans demander à l'utilisateur de les repeter.
+
