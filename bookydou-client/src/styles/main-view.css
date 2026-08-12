@@ -11,7 +11,7 @@
   content: '';
   position: absolute;
   z-index: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   pointer-events: none;
   filter: blur(18px);
 }
@@ -21,7 +21,7 @@
   right: -120px;
   width: 360px;
   height: 360px;
-  background: rgba(207, 207, 90, 0.18);
+  background: var(--ambient-gold);
 }
 
 .app-shell::after {
@@ -29,7 +29,7 @@
   bottom: 120px;
   width: 320px;
   height: 320px;
-  background: rgba(88, 122, 51, 0.14);
+  background: var(--ambient-green);
 }
 
 .site-header,
@@ -44,9 +44,10 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid rgba(39, 32, 49, 0.1);
-  background: rgba(207, 207, 90, 0.9);
+  border-bottom: 1px solid var(--border);
+  background: var(--nav-bg);
   backdrop-filter: blur(16px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
 }
 
 .header-inner {
@@ -69,22 +70,109 @@
 .header-actions {
   align-items: center;
   justify-content: flex-end;
+  gap: 0.45rem;
 }
 
 .header-button {
-  min-width: 10rem;
+  min-width: auto;
+  min-height: 2.7rem;
+  padding-inline: 1.05rem;
   justify-content: center;
+  color: var(--ink);
+  font-family: var(--accent);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.site-header .mantine-Button-root[data-variant='light'] {
-  border: 1px solid rgba(39, 32, 49, 0.14);
-  background: rgba(255, 255, 255, 0.42);
+.site-header .header-button:hover,
+.site-header .header-button:focus-visible {
+  transform: translateY(-1px);
+}
+
+.site-header .header-button-secondaire {
+  border-color: rgba(39, 32, 49, 0.08);
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 8px 18px rgba(39, 32, 49, 0.08);
+}
+
+.site-header .header-button-primaire {
+  border-color: rgba(78, 106, 48, 0.24);
+  background: linear-gradient(135deg, var(--green), var(--green-deep));
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(78, 106, 48, 0.24);
+}
+
+.site-header .header-button-compte {
+  border-color: rgba(39, 32, 49, 0.08);
+  background: rgba(255, 248, 232, 0.72);
+  box-shadow: 0 8px 18px rgba(39, 32, 49, 0.08);
+}
+
+.header-avatar-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.header-avatar-bouton:hover,
+.header-avatar-bouton:focus-visible {
+  transform: translateY(-1px);
+}
+
+.header-avatar {
+  overflow: hidden;
+  background: rgba(255, 251, 242, 0.96);
+  color: var(--ink);
+  box-shadow: 0 8px 18px rgba(39, 32, 49, 0.1);
+}
+
+.header-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-avatar-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ink);
 }
 
-.site-header .mantine-Button-root[data-variant='filled'] {
-  background: linear-gradient(135deg, var(--green), var(--green-deep));
-  color: #fff;
+.site-header .header-button-primaire .mantine-Button-label {
+  color: inherit;
+}
+
+.header-menu-dropdown {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--panel-bg-strong);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2);
+  padding: 0.35rem;
+}
+
+.header-menu-item {
+  color: var(--ink);
+  font-family: var(--accent);
+  font-size: 0.96rem;
+  font-weight: 600;
+  border-radius: 0.8rem;
 }
 
 .language-picker {
@@ -125,12 +213,16 @@
 
 .site-footer-inner {
   padding: 14px 18px;
-  border-top: 1px solid rgba(39, 32, 49, 0.12);
+  border-top: 1px solid var(--border);
 }
 
 .site-footer-note {
-  color: rgba(39, 32, 49, 0.72);
+  color: var(--muted);
   font-size: 0.92rem;
+}
+
+.site-footer-utilitaires {
+  align-items: center;
 }
 
 .site-footer .language-picker-label {
@@ -143,7 +235,13 @@
 
 .site-footer .language-control {
   padding: 4px;
-  background: rgba(88, 122, 51, 0.08);
+  background: var(--accent-soft);
+}
+
+.site-footer-theme-button {
+  width: 2.85rem;
+  min-width: 2.85rem;
+  height: 2.85rem;
 }
 
 @media (max-width: 768px) {
@@ -159,6 +257,10 @@
 
   .header-button {
     min-width: 0;
+  }
+
+  .header-avatar-bouton {
+    margin-left: auto;
   }
 
   .site-footer-inner {

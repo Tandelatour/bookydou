@@ -6,7 +6,7 @@ import PiedPageSite from '../components/public/PiedPageSite'
 import '../styles/main-view.css'
 
 type MainViewProps = {
-  banniere: ReactNode
+  banniere?: ReactNode
   children: ReactNode
   classeContenu?: string
   tailleBanniere?: ContainerProps['size']
@@ -26,9 +26,11 @@ function MainView({
     <Box className="app-shell">
       <EnteteSite />
 
-      <Container size={tailleBanniere ?? tailleContenu} className="main-view-banniere">
-        {banniere}
-      </Container>
+      {banniere ? (
+        <Container size={tailleBanniere ?? tailleContenu} className="main-view-banniere">
+          {banniere}
+        </Container>
+      ) : null}
 
       <Container component="main" size={tailleContenu} className={classeMain}>
         {children}

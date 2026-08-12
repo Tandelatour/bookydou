@@ -24,7 +24,7 @@ function AccueilView() {
       tailleContenu="xl"
       classeContenu="page-content"
     >
-      <Paper className="image-traversante-shell" radius={28} shadow="sm">
+      <Paper className="image-traversante-shell" radius="xl" shadow="sm">
         <div className="image-traversante" aria-hidden="true" />
       </Paper>
 
@@ -55,7 +55,7 @@ function AccueilView() {
         </SimpleGrid>
       </Stack>
 
-      <Paper className="image-traversante-shell image-traversante-shell-secondaire" radius={28} shadow="sm">
+      <Paper className="image-traversante-shell image-traversante-shell-secondaire" radius="xl" shadow="sm">
         <div className="image-traversante image-traversante-secondaire" aria-hidden="true" />
       </Paper>
     </MainView>

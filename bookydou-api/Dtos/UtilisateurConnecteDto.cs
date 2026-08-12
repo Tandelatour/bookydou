@@ -5,13 +5,15 @@ namespace Bookydou.Api.Dtos;
 public sealed record UtilisateurConnecteDto(
     int UtilisateurId,
     string Email,
-    string Login)
+    string Login,
+    string? ImageProfilUrl)
 {
-    public static UtilisateurConnecteDto DepuisEntite(Utilisateur utilisateur)
+    public static UtilisateurConnecteDto DepuisEntite(Utilisateur utilisateur, string? imageProfilUrl = null)
     {
         return new UtilisateurConnecteDto(
             utilisateur.UtilisateurId,
             utilisateur.Email,
-            utilisateur.Login);
+            utilisateur.Login,
+            imageProfilUrl ?? utilisateur.ImageProfilUrl);
     }
 }

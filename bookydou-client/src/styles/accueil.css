@@ -3,17 +3,14 @@
 }
 
 .hero-shell {
-  padding: clamp(22px, 4vw, 36px);
-  border: 1px solid rgba(88, 122, 51, 0.14);
-  background:
-    radial-gradient(circle at top left, rgba(207, 207, 90, 0.22), transparent 30%),
-    linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(243, 244, 232, 0.82)),
-    rgba(255, 255, 255, 0.72);
-  box-shadow: 0 24px 50px rgba(39, 32, 49, 0.08);
+  padding: clamp(30px, 5vw, 52px) clamp(22px, 4vw, 36px);
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.32);
 }
 
 .hero-colonne-centree {
-  max-width: 52rem;
+  width: 100%;
   margin: 0 auto;
   text-align: center;
 }
@@ -21,11 +18,9 @@
 .hero-identite {
   display: flex;
   align-items: center;
-  gap: 18px;
-}
-
-.hero-identite-centree {
   justify-content: center;
+  gap: 18px;
+  margin-bottom: 4px;
 }
 
 .hero-logo-support {
@@ -35,9 +30,9 @@
   flex: 0 0 auto;
   width: 88px;
   height: 88px;
-  border-radius: 24px;
-  background: var(--gold);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .hero-logo {
@@ -56,38 +51,29 @@
 }
 
 .hero-description-principale {
-  max-inline-size: 28rem;
+  max-inline-size: 40rem;
   color: var(--muted);
   line-height: 1.7;
   text-wrap: pretty;
-}
-
-.hero-description-centree {
-  max-inline-size: 40rem;
+  align-self: center;
 }
 
 .hero-title {
-  max-inline-size: 7.2em;
+  max-inline-size: 9em;
   color: var(--green);
   font-size: clamp(2.4rem, 4.8vw, 4.1rem);
   font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.03em;
   text-wrap: balance;
-}
-
-.hero-title-centre {
-  max-inline-size: 9em;
+  align-self: center;
+  margin-top: 4px;
 }
 
 .hero-actions {
   align-items: stretch;
-}
-
-.hero-actions-principales {
-  justify-content: center;
   width: 100%;
-  max-width: 44rem;
+  margin-top: 6px;
 }
 
 .hero-action-button {
@@ -107,31 +93,32 @@
 
 .hero-action-button-primaire {
   flex: 1 1 15rem;
-  box-shadow: 0 12px 24px rgba(88, 122, 51, 0.22);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
 }
 
 .hero-action-button-secondaire {
   flex: 1 1 18rem;
-  border: 1px solid rgba(88, 122, 51, 0.28);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 244, 232, 0.9));
+  border: 1px solid var(--border);
+  background: var(--panel-bg-strong);
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
 
 .hero-shell .mantine-Button-root[data-variant='default'] {
-  border-color: rgba(88, 122, 51, 0.18);
-  background: rgba(255, 255, 255, 0.88);
+  border-color: var(--border);
+  background: var(--header-button-bg);
   color: var(--green);
 }
 
 .hero-notes {
-  max-width: 42rem;
+  width: 100%;
+  margin-top: 6px;
 }
 
 .hero-note {
   height: 100%;
-  border: 1px solid rgba(88, 122, 51, 0.12);
-  background: rgba(252, 253, 246, 0.9);
-  box-shadow: 0 10px 22px rgba(39, 32, 49, 0.05);
+  border: 1px solid var(--border);
+  background: var(--panel-bg-soft);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
 }
 
 .hero-note-label {
@@ -151,14 +138,14 @@
 .image-traversante-shell {
   margin-top: 26px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 14px 30px rgba(39, 32, 49, 0.06);
+  background: var(--surface);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
 }
 
 .image-traversante {
   min-height: 260px;
   background-image:
-    linear-gradient(rgba(39, 32, 49, 0.08), rgba(39, 32, 49, 0.16)),
+    linear-gradient(var(--image-overlay-soft), var(--image-overlay-strong)),
     url('/imageSite/pexels-bibliotheque-ambiance.jpg');
   background-position: center;
   background-size: cover;
@@ -167,10 +154,10 @@
 .features-section {
   margin-top: 30px;
   padding: clamp(24px, 4vw, 36px);
-  border: 1px solid rgba(88, 122, 51, 0.12);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.64);
-  box-shadow: 0 18px 36px rgba(39, 32, 49, 0.06);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.24);
 }
 
 .section-kicker {
@@ -196,8 +183,8 @@
   display: inline-flex;
   margin-top: 18px;
   padding: 10px 14px;
-  border-radius: 999px;
-  background: rgba(252, 253, 246, 0.82);
+  border-radius: var(--radius-pill);
+  background: var(--panel-bg-soft);
   color: var(--green);
   font-size: 0.84rem;
   font-weight: 700;
@@ -209,9 +196,9 @@
 
 .image-traversante-secondaire {
   min-height: 420px;
-  background-color: rgba(255, 255, 255, 0.72);
+  background-color: var(--surface);
   background-image:
-    linear-gradient(rgba(39, 32, 49, 0.04), rgba(39, 32, 49, 0.1)),
+    linear-gradient(var(--image-overlay-soft), var(--image-overlay-strong)),
     url('/imageSite/image1_accueil.jpg');
   background-position: top center;
   background-repeat: no-repeat;
@@ -222,10 +209,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid rgba(88, 122, 51, 0.12);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(243, 244, 232, 0.82));
-  box-shadow: 0 14px 28px rgba(39, 32, 49, 0.06);
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
   transition:
     transform 180ms ease,
     box-shadow 180ms ease,
@@ -234,12 +220,12 @@
 
 .feature-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(88, 122, 51, 0.22);
-  box-shadow: 0 18px 32px rgba(39, 32, 49, 0.1);
+  border-color: var(--accent-strong);
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.3);
 }
 
 .feature-icon {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .feature-kicker {
@@ -299,7 +285,7 @@
   .hero-shell,
   .features-section {
     padding: 22px;
-    border-radius: 24px;
+    border-radius: var(--radius-panel);
   }
 
   .hero-title {
@@ -317,10 +303,6 @@
     height: 76px;
   }
 
-  .hero-actions-principales {
-    flex-direction: column;
-  }
-
   .section-title {
     max-inline-size: none;
     font-size: clamp(2rem, 10vw, 3rem);
@@ -330,7 +312,6 @@
     flex-direction: column;
   }
 
-  .hero-action-button,
   .hero-action-button {
     width: 100%;
   }

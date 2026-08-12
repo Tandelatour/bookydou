@@ -4,8 +4,8 @@ namespace Bookydou.Api.Dtos;
 
 public sealed class ConnexionUtilisateurDto
 {
-    [Required(ErrorMessage = "Le login ou l'email est obligatoire.")]
-    [StringLength(255, MinimumLength = 3, ErrorMessage = "Le login ou l'email est invalide.")]
+    [Required(ErrorMessage = "Le login ou l'e-mail est obligatoire.")]
+    [StringLength(255, MinimumLength = 3, ErrorMessage = "Le login ou l'e-mail est invalide.")]
     public string LoginOuEmail { get; init; } = string.Empty;
 
     [Required(ErrorMessage = "Le mot de passe est obligatoire.")]

@@ -13,7 +13,7 @@ public sealed record UtilisateurDto(
     DateTime? DateModification,
     DateTime? DateSuppression)
 {
-    public static UtilisateurDto DepuisEntite(Utilisateur utilisateur)
+    public static UtilisateurDto DepuisEntite(Utilisateur utilisateur, string? imageProfilUrl = null)
     {
         return new UtilisateurDto(
             utilisateur.UtilisateurId,
@@ -21,7 +21,7 @@ public sealed record UtilisateurDto(
             utilisateur.Login,
             utilisateur.Nom,
             utilisateur.Prenom,
-            utilisateur.ImageProfilUrl,
+            imageProfilUrl ?? utilisateur.ImageProfilUrl,
             utilisateur.DateCreation,
             utilisateur.DateModification,
             utilisateur.DateSuppression);

@@ -4,11 +4,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { ConnexionUtilisateurDto } from '../../dto/utilisateurs/ConnexionUtilisateurDto'
+import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
 import {
-  ErreurConnexionApi,
+  ErreurAuthentificationApi,
   connecterUtilisateur,
-} from '../../services/utilisateurs'
-import { enregistrerUtilisateurConnecte } from '../../services/sessionUtilisateur'
+} from '../../services/authentification'
 
 type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, string>>
 
@@ -20,6 +20,7 @@ const valeursInitiales: ConnexionUtilisateurDto = {
 function FormulaireConnexion() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { definirUtilisateurConnecte } = useSessionUtilisateur()
   const [valeursFormulaire, setValeursFormulaire] =
     useState<ConnexionUtilisateurDto>(valeursInitiales)
   const [erreursFormulaire, setErreursFormulaire] =
@@ -74,11 +75,11 @@ function FormulaireConnexion() {
         motDePasse: valeursFormulaire.motDePasse,
       })
 
-      enregistrerUtilisateurConnecte(utilisateur)
-      void navigate('/accueil-utilisateur', { replace: true })
+      definirUtilisateurConnecte(utilisateur)
+      void navigate('/mes-collections', { replace: true })
     }
     catch (erreur) {
-      if (erreur instanceof ErreurConnexionApi) {
+      if (erreur instanceof ErreurAuthentificationApi) {
         setMessageErreurGlobal(erreur.message)
       }
       else {

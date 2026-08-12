@@ -11,6 +11,12 @@ public sealed class BookydouDbContext : DbContext
     }
 
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
+    public DbSet<Auteur> Auteurs => Set<Auteur>();
+    public DbSet<Collection> Collections => Set<Collection>();
+    public DbSet<CollectionLivre> CollectionLivres => Set<CollectionLivre>();
+    public DbSet<Edition> Editions => Set<Edition>();
+    public DbSet<Genre> Genres => Set<Genre>();
+    public DbSet<Livre> Livres => Set<Livre>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -47,8 +53,179 @@ public sealed class BookydouDbContext : DbContext
             entity.Property(utilisateur => utilisateur.ImageProfilUrl)
                 .HasMaxLength(500);
 
+            entity.Property(utilisateur => utilisateur.ImageProfilDonnees)
+                .HasColumnType("longblob");
+
+            entity.Property(utilisateur => utilisateur.ImageProfilTypeMime)
+                .HasMaxLength(100);
+
             entity.Property(utilisateur => utilisateur.DateCreation)
                 .IsRequired();
+
+            entity.HasMany(utilisateur => utilisateur.Collections)
+                .WithOne(collection => collection.Utilisateur)
+                .HasForeignKey(collection => collection.UtilisateurId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Auteur>(entity =>
+        {
+            entity.ToTable("Auteurs");
+
+            entity.HasKey(auteur => auteur.AuteurId);
+
+            entity.Property(auteur => auteur.Nom)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(auteur => auteur.Prenom)
+                .HasMaxLength(150);
+        });
+
+        modelBuilder.Entity<Edition>(entity =>
+        {
+            entity.ToTable("Editions");
+
+            entity.HasKey(edition => edition.EditionId);
+
+            entity.Property(edition => edition.Nom)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.HasIndex(edition => edition.Nom)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<Genre>(entity =>
+        {
+            entity.ToTable("Genres");
+
+            entity.HasKey(genre => genre.GenreId);
+
+            entity.Property(genre => genre.Libelle)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.HasIndex(genre => genre.Libelle)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<Livre>(entity =>
+        {
+            entity.ToTable("Livres");
+
+            entity.HasKey(livre => livre.LivreId);
+
+            entity.HasIndex(livre => livre.Isbn)
+                .IsUnique();
+
+            entity.Property(livre => livre.Isbn)
+                .HasMaxLength(32)
+                .IsRequired();
+
+            entity.Property(livre => livre.Titre)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(livre => livre.AuteurTexte)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(livre => livre.Editeur)
+                .HasMaxLength(255);
+
+            entity.Property(livre => livre.Description)
+                .HasColumnType("longtext");
+
+            entity.Property(livre => livre.ImageUrl)
+                .HasMaxLength(500);
+
+            entity.Property(livre => livre.Note);
+
+            entity.Property(livre => livre.DateCreation)
+                .IsRequired();
+
+            entity.HasOne(livre => livre.Edition)
+                .WithMany(edition => edition.Livres)
+                .HasForeignKey(livre => livre.EditionId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasMany(livre => livre.Auteurs)
+                .WithMany(auteur => auteur.Livres)
+                .UsingEntity<Dictionary<string, object>>(
+                    "LivreAuteur",
+                    relation => relation
+                        .HasOne<Auteur>()
+                        .WithMany()
+                        .HasForeignKey("AuteurId")
+                        .OnDelete(DeleteBehavior.Cascade),
+                    relation => relation
+                        .HasOne<Livre>()
+                        .WithMany()
+                        .HasForeignKey("LivreId")
+                        .OnDelete(DeleteBehavior.Cascade),
+                    relation =>
+                    {
+                        relation.ToTable("LivreAuteur");
+                        relation.HasKey("LivreId", "AuteurId");
+                    });
+
+            entity.HasMany(livre => livre.Genres)
+                .WithMany(genre => genre.Livres)
+                .UsingEntity<Dictionary<string, object>>(
+                    "GenreLivre",
+                    relation => relation
+                        .HasOne<Genre>()
+                        .WithMany()
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade),
+                    relation => relation
+                        .HasOne<Livre>()
+                        .WithMany()
+                        .HasForeignKey("LivreId")
+                        .OnDelete(DeleteBehavior.Cascade),
+                    relation =>
+                    {
+                        relation.ToTable("GenreLivre");
+                        relation.HasKey("LivreId", "GenreId");
+                    });
+        });
+
+        modelBuilder.Entity<Collection>(entity =>
+        {
+            entity.ToTable("Collections");
+
+            entity.HasKey(collection => collection.CollectionId);
+
+            entity.Property(collection => collection.Nom)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(collection => collection.Description)
+                .HasMaxLength(1000);
+
+            entity.Property(collection => collection.DateCreation)
+                .IsRequired();
+        });
+
+        modelBuilder.Entity<CollectionLivre>(entity =>
+        {
+            entity.ToTable("CollectionLivres");
+
+            entity.HasKey(collectionLivre => new { collectionLivre.CollectionId, collectionLivre.LivreId });
+
+            entity.Property(collectionLivre => collectionLivre.DateCreation)
+                .IsRequired();
+
+            entity.HasOne(collectionLivre => collectionLivre.Collection)
+                .WithMany(collection => collection.CollectionLivres)
+                .HasForeignKey(collectionLivre => collectionLivre.CollectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(collectionLivre => collectionLivre.Livre)
+                .WithMany(livre => livre.CollectionLivres)
+                .HasForeignKey(collectionLivre => collectionLivre.LivreId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

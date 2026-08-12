@@ -11,9 +11,9 @@ function BanniereAccueil({ onVoirFonctionnalites }: BanniereAccueilProps) {
   const { t } = useTranslation()
 
   return (
-    <Paper className="hero-shell" radius={32} shadow="md">
-      <Stack gap="lg" align="center" className="hero-colonne-centree">
-        <div className="hero-identite hero-identite-centree">
+    <Paper className="hero-shell" radius="xl" shadow="md">
+      <Stack gap="xl" align="stretch" className="hero-colonne-centree">
+        <div className="hero-identite">
           <div className="hero-logo-support">
             <img
               className="hero-logo"
@@ -27,11 +27,11 @@ function BanniereAccueil({ onVoirFonctionnalites }: BanniereAccueilProps) {
           </Title>
         </div>
 
-        <Text size="lg" className="hero-description-principale hero-description-centree">
+        <Text size="lg" className="hero-description-principale">
           {t('hero.description')}
         </Text>
 
-        <Title order={2} className="hero-title hero-title-centre">
+        <Title order={3} size={"ms"} className="hero-title">
           {t('hero.title')}
         </Title>
 
@@ -46,7 +46,7 @@ function BanniereAccueil({ onVoirFonctionnalites }: BanniereAccueilProps) {
           </Paper>
         </SimpleGrid>
 
-        <Group gap="sm" className="hero-actions hero-actions-principales">
+        <Group gap="sm" justify="center" className="hero-actions">
           <Button
             onClick={onVoirFonctionnalites}
             size="xl"

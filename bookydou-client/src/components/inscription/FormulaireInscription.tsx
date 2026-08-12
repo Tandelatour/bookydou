@@ -1,8 +1,10 @@
 import { Alert, Button, PasswordInput, Stack, TextInput } from '@mantine/core'
-import { CheckCircle2, CircleAlert, LoaderCircle } from 'lucide-react'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import type { InscriptionUtilisateurDto } from '../../dto/utilisateurs/InscriptionUtilisateurDto'
+import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
 import { ErreurInscriptionApi, inscrireUtilisateur } from '../../services/utilisateurs'
 import {
   emailEstValide,
@@ -22,12 +24,13 @@ const valeursInitiales: InscriptionUtilisateurDto = {
 
 function FormulaireInscription() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { definirUtilisateurConnecte } = useSessionUtilisateur()
   const [valeursFormulaire, setValeursFormulaire] =
     useState<InscriptionUtilisateurDto>(valeursInitiales)
   const [erreursFormulaire, setErreursFormulaire] =
     useState<ErreursFormulaireInscription>({})
   const [messageErreurGlobal, setMessageErreurGlobal] = useState<string | null>(null)
-  const [messageSucces, setMessageSucces] = useState<string | null>(null)
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
 
   const mettreAJourErreurChamp = (champ: ChampInscription, message?: string) => {
@@ -124,7 +127,6 @@ function FormulaireInscription() {
     }))
 
     setMessageErreurGlobal(null)
-    setMessageSucces(null)
     mettreAJourErreurChamp(champ)
   }
 
@@ -144,7 +146,6 @@ function FormulaireInscription() {
     const erreursLocales = validerFormulaire(valeursNettoyees)
 
     setErreursFormulaire(erreursLocales)
-    setMessageSucces(null)
 
     if (Object.keys(erreursLocales).length > 0) {
       setMessageErreurGlobal(t('signUp.form.errors.fixFields'))
@@ -155,11 +156,10 @@ function FormulaireInscription() {
     setMessageErreurGlobal(null)
 
     try {
-      await inscrireUtilisateur(valeursNettoyees)
+      const utilisateur = await inscrireUtilisateur(valeursNettoyees)
 
-      setValeursFormulaire(valeursInitiales)
-      setErreursFormulaire({})
-      setMessageSucces(t('signUp.form.success'))
+      definirUtilisateurConnecte(utilisateur)
+      void navigate('/mes-collections', { replace: true })
     }
     catch (erreur) {
       if (erreur instanceof ErreurInscriptionApi) {
@@ -255,17 +255,6 @@ function FormulaireInscription() {
             variant="light"
           >
             {messageErreurGlobal}
-          </Alert>
-        ) : null}
-
-        {messageSucces ? (
-          <Alert
-            color="green"
-            icon={<CheckCircle2 size={18} aria-hidden="true" />}
-            radius="xl"
-            variant="light"
-          >
-            {messageSucces}
           </Alert>
         ) : null}
 

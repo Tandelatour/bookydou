@@ -1,144 +1,328 @@
 {
-  "meta": {
-    "title": "Bookydou"
-  },
-  "header": {
-    "homeAriaLabel": "Bookydou home",
-    "logoAlt": "Bookydou logo",
-    "signUp": "Sign up",
-    "signIn": "Sign in",
-    "signOut": "Sign out",
-    "connectedHome": "Home",
-    "languageLabel": "Language"
-  },
-  "hero": {
-    "badge": "Your personal library",
-    "title": "All your books, in one place.",
-    "description": "Bookydou helps you organize your library, track your reading, and rediscover what you want to read at a glance.",
-    "primaryCta": "Get started",
-    "secondaryCta": "See features",
-    "cardSimpleLabel": "Simple",
-    "cardSimpleText": "Add, sort, and find your books with ease.",
-    "cardPracticalLabel": "Practical",
-    "cardPracticalText": "A clearer library to help you choose your next reads more easily."
-  },
-  "features": {
-    "sectionKicker": "Why Bookydou",
-    "sectionTitle": "A simple way to get the most out of your library.",
-    "items": {
-      "search": {
-        "kicker": "Quick search",
-        "title": "Find your books",
-        "description": "Add a book in moments and find it again whenever you need it."
-      },
-      "reading": {
-        "kicker": "Every day",
-        "title": "Track your reading",
-        "description": "Keep the books you have read, are reading, or want to discover later close at hand."
-      },
-      "collections": {
-        "kicker": "Clear collection",
-        "title": "Organize your reading wishes",
-        "description": "Sort your library by themes, series, favorites, or reading ideas."
-      }
-    }
-  },
-  "footer": {
-    "alpha": "2026 - Bookydou - Alpha"
-  },
-  "publicPages": {
-    "eyebrow": "Bookydou access",
-    "signInDescription": "",
-    "signInCardTitle": "",
-    "signInCardDescription": "",
-    "signUpDescription": "The sign-up page is coming soon. The old hash-based navigation has been replaced with a real route.",
-    "switchToSignIn": "Go to sign in",
-    "switchToSignUp": "Go to sign up",
-    "goHome": "Back to home"
-  },
-  "signUp": {
-    "eyebrow": "Bookydou sign up",
-    "title": "Create your reading space.",
-    "description": "Find the feel of previous Bookydou versions with a simple sign-up flow, clear validation, and a real API request behind the form.",
-    "highlightsIntro": "Once registered, you will be able to place your library, your reading wishes, and your personal markers on a shared foundation.",
-    "highlights": {
-      "library": {
-        "title": "Your library in one place",
-        "description": "Add your books and keep a clean base for your wishes, series, and collections."
-      },
-      "reading": {
-        "title": "Simpler tracking",
-        "description": "Keep a personal account to follow what you already read and what you want to come back to later."
-      },
-      "account": {
-        "title": "An account built on solid ground",
-        "description": "The form validates the essential fields and now sends a real request to the Bookydou API."
-      }
-    },
-    "form": {
-      "eyebrow": "Create my account",
-      "submit": "Create my account",
-      "secondaryAction": "I already have an account",
-      "success": "Account created.",
-      "fields": {
-        "email": {
-          "label": "Email address",
-          "placeholder": "reader@bookydou.com"
-        },
-        "login": {
-          "label": "Username",
-          "placeholder": "my.login"
-        },
-        "password": {
-          "label": "Password",
-          "placeholder": "Choose a password"
-        },
-        "passwordConfirm": {
-          "label": "Password confirmation",
-          "placeholder": "Type your password again"
-        }
-      },
-      "errors": {
-        "fixFields": "A few fields need to be corrected before sign up.",
-        "emailRequired": "Email address is required.",
-        "emailInvalid": "Please enter a valid email address.",
-        "loginRequired": "Username is required.",
-        "loginLength": "Username must contain between 3 and 50 characters.",
-        "loginInvalid": "Username must start with a letter, use only letters, numbers, dots, or hyphens, and end with a letter or number.",
-        "passwordRequired": "Password is required.",
-        "passwordLength": "Password must contain between 6 and 50 characters.",
-        "passwordConfirmRequired": "Password confirmation is required.",
-        "passwordConfirmMismatch": "Password confirmation does not match.",
-        "unexpected": "An unexpected error happened during sign up."
-      }
-    }
-  },
-  "signIn": {
-    "form": {
-      "fields": {
-        "login": {
-          "label": "Username or email",
-          "placeholder": "my.login"
-        },
-        "password": {
-          "label": "Password",
-          "placeholder": "Your password"
-        }
-      },
-      "errors": {
-        "fixFields": "Fill in the fields.",
-        "loginRequired": "Username or email is required.",
-        "passwordRequired": "Password is required.",
-        "unexpected": "Sign in failed."
-      }
-    }
-  },
-  "userHome": {
-    "title": "Home",
-    "listTitle": "Users",
-    "loading": "Loading...",
-    "loadError": "Unable to show the list.",
-    "retry": "Retry",
-    "empty": "No users."
-  }
+    "meta":  {
+                 "title":  "Bookydou"
+             },
+    "header":  {
+                   "homeAriaLabel":  "Bookydou home",
+                   "logoAlt":  "Bookydou logo",
+                   "signUp":  "Sign up",
+                   "signIn":  "Sign in",
+                   "account":  "My account",
+                   "signOut":  "Sign out",
+                   "connectedHome":  "My collections",
+                   "profile":  "My profile",
+                   "addBook":  "Add a book",
+                   "languageLabel":  "Language",
+                   "switchToLightTheme":  "Switch to light theme",
+                   "switchToDarkTheme":  "Switch to dark theme"
+               },
+    "hero":  {
+                 "badge":  "Your personal library",
+                 "title":  "All your books, in one place.",
+                 "description":  "Bookydou helps you organize your library, track your reading, and rediscover what you want to read at a glance.",
+                 "primaryCta":  "Get started",
+                 "secondaryCta":  "See features",
+                 "cardSimpleLabel":  "Simple",
+                 "cardSimpleText":  "Add, sort, and find your books with ease.",
+                 "cardPracticalLabel":  "Practical",
+                 "cardPracticalText":  "A clearer library to help you choose your next reads more easily."
+             },
+    "features":  {
+                     "sectionKicker":  "Why Bookydou",
+                     "sectionTitle":  "A simple way to get the most out of your library.",
+                     "items":  {
+                                   "search":  {
+                                                  "kicker":  "Quick search",
+                                                  "title":  "Find your books",
+                                                  "description":  "Add a book in moments and find it again whenever you need it."
+                                              },
+                                   "reading":  {
+                                                   "kicker":  "Every day",
+                                                   "title":  "Track your reading",
+                                                   "description":  "Keep the books you have read, are reading, or want to discover later close at hand."
+                                               },
+                                   "collections":  {
+                                                       "kicker":  "Clear collection",
+                                                       "title":  "Organize your reading wishes",
+                                                       "description":  "Sort your library by themes, series, favorites, or reading ideas."
+                                                   }
+                               }
+                 },
+    "footer":  {
+                   "alpha":  "2026 - Bookydou - Alpha"
+               },
+    "publicPages":  {
+                        "eyebrow":  "Bookydou access",
+                        "signInDescription":  "",
+                        "signInCardTitle":  "",
+                        "signInCardDescription":  "",
+                        "signUpDescription":  "The sign-up page is coming soon. The old hash-based navigation has been replaced with a real route.",
+                        "switchToSignIn":  "Go to sign in",
+                        "switchToSignUp":  "Go to sign up",
+                        "goHome":  "Back to home"
+                    },
+    "signUp":  {
+                   "eyebrow":  "Bookydou sign up",
+                   "title":  "Create your reading space.",
+                   "description":  "Find the feel of previous Bookydou versions with a simple sign-up flow, clear validation, and a real API request behind the form.",
+                   "highlightsIntro":  "Once registered, you will be able to place your library, your reading wishes, and your personal markers on a shared foundation.",
+                   "highlights":  {
+                                      "library":  {
+                                                      "title":  "Your library in one place",
+                                                      "description":  "Add your books and keep a clean base for your wishes, series, and collections."
+                                                  },
+                                      "reading":  {
+                                                      "title":  "Simpler tracking",
+                                                      "description":  "Keep a personal account to follow what you already read and what you want to come back to later."
+                                                  },
+                                      "account":  {
+                                                      "title":  "An account built on solid ground",
+                                                      "description":  "The form validates the essential fields and now sends a real request to the Bookydou API."
+                                                  }
+                                  },
+                   "form":  {
+                                "eyebrow":  "Create my account",
+                                "submit":  "Create my account",
+                                "secondaryAction":  "I already have an account",
+                                "success":  "Account created.",
+                                "fields":  {
+                                               "email":  {
+                                                             "label":  "Email address",
+                                                             "placeholder":  "reader@bookydou.com"
+                                                         },
+                                               "login":  {
+                                                             "label":  "Username",
+                                                             "placeholder":  "my.login"
+                                                         },
+                                               "password":  {
+                                                                "label":  "Password",
+                                                                "placeholder":  "Choose a password"
+                                                            },
+                                               "passwordConfirm":  {
+                                                                       "label":  "Password confirmation",
+                                                                       "placeholder":  "Type your password again"
+                                                                   }
+                                           },
+                                "errors":  {
+                                               "fixFields":  "A few fields need to be corrected before sign up.",
+                                               "emailRequired":  "Email address is required.",
+                                               "emailInvalid":  "Please enter a valid email address.",
+                                               "loginRequired":  "Username is required.",
+                                               "loginLength":  "Username must contain between 3 and 50 characters.",
+                                               "loginInvalid":  "Username must start with a letter, use only letters, numbers, dots, or hyphens, and end with a letter or number.",
+                                               "passwordRequired":  "Password is required.",
+                                               "passwordLength":  "Password must contain between 6 and 50 characters.",
+                                               "passwordConfirmRequired":  "Password confirmation is required.",
+                                               "passwordConfirmMismatch":  "Password confirmation does not match.",
+                                               "unexpected":  "An unexpected error happened during sign up."
+                                           }
+                            }
+               },
+    "signIn":  {
+                   "form":  {
+                                "fields":  {
+                                               "login":  {
+                                                             "label":  "Username or email",
+                                                             "placeholder":  "my.login"
+                                                         },
+                                               "password":  {
+                                                                "label":  "Password",
+                                                                "placeholder":  "Your password"
+                                                            }
+                                           },
+                                "errors":  {
+                                               "fixFields":  "Fill in the fields.",
+                                               "loginRequired":  "Username or email is required.",
+                                               "passwordRequired":  "Password is required.",
+                                               "unexpected":  "Sign in failed."
+                                           }
+                            }
+               },
+    "profile":  {
+                    "eyebrow":  "User account",
+                    "title":  "My profile",
+                    "description":  "Find your main information and account settings.",
+                    "editTitle":  "Edit my profile",
+                    "editDescription":  "Update your information and profile image.",
+                    "loading":  "Loading profile...",
+                    "loadError":  "Unable to load your profile.",
+                    "accountSection":  "Account details",
+                    "passwordSection":  "Change password",
+                    "deleteSection":  "Delete my account",
+                    "deleteDescription":  "Account deletion is immediate and ends your session.",
+                    "deleteAction":  "Delete my account",
+                    "deleteError":  "Unable to delete the account.",
+                    "profileUpdated":  "Profile updated.",
+                    "passwordUpdated":  "Password updated.",
+                    "updateError":  "Unable to update the profile.",
+                    "passwordError":  "Unable to change the password.",
+                    "editAction":  "Edit",
+                    "cancel":  "Cancel",
+                    "save":  "Save",
+                    "changePassword":  "Change password",
+                    "imageHelp":  "Choose an image, then crop it.",
+                    "imageAdded":  "Open image",
+                    "cropTitle":  "Crop profile image",
+                    "cropDescription":  "Adjust the frame before saving your photo.",
+                    "cropZoom":  "Zoom",
+                    "cropRotation":  "Rotation",
+                    "cropValidate":  "Apply",
+                    "cropError":  "Unable to prepare this image. Please try another one.",
+                    "fields":  {
+                                   "email":  "Email address",
+                                   "login":  "Username",
+                                   "prenom":  "First name",
+                                   "nom":  "Last name",
+                                   "imageProfil":  "Profile image"
+                               },
+                    "passwordFields":  {
+                                           "current":  "Current password",
+                                           "new":  "New password",
+                                           "confirm":  "Confirm new password"
+                                       }
+                },
+    "collections":  {
+                        "eyebrow":  "Library",
+                        "title":  "My collections",
+                        "description":  "Find your book groups and track your reading progress.",
+                        "loading":  "Loading collections...",
+                        "loadError":  "Unable to display collections.",
+                        "create":  "Create a collection",
+                        "open":  "Open",
+                        "empty":  "No collections yet.",
+                        "noDescription":  "No description.",
+                        "summary":  "{{lus}} read out of {{total}} book(s)"
+                    },
+    "collectionForm":  {
+                           "loading":  "Loading collection...",
+                           "loadError":  "Unable to load the collection.",
+                           "saveError":  "Unable to save the collection.",
+                           "sectionTitle":  "Collection details",
+                           "createTitle":  "New collection",
+                           "createDescription":  "Create a simple space to organize your books.",
+                           "editTitle":  "Edit collection",
+                           "editDescription":  "Adjust the name and description of your collection.",
+                           "createAction":  "Create collection",
+                           "editAction":  "Save changes",
+                           "fields":  {
+                                          "nom":  "Name",
+                                          "description":  "Description"
+                                      }
+                       },
+    "collectionDetail":  {
+                             "eyebrow":  "Collection",
+                             "titleFallback":  "Collection details",
+                             "descriptionFallback":  "Find the books linked to this collection.",
+                             "loading":  "Loading collection...",
+                             "loadError":  "Unable to load the collection.",
+                             "readError":  "Unable to update reading status.",
+                             "readAllError":  "Unable to mark the collection as read.",
+                             "deleteError":  "Unable to delete the collection.",
+                             "addBook":  "Add a book",
+                             "edit":  "Edit",
+                             "delete":  "Delete",
+                             "markAllRead":  "Mark all as read",
+                             "displayMode":  "Display",
+                             "displayHint":  "Use the list to scan quickly or switch to cards to browse your covers.",
+                             "listView":  "List",
+                             "cardView":  "Cards",
+                             "cardSize":  "Card size",
+                             "smallCards":  "Compact",
+                             "mediumCards":  "Comfort",
+                             "cover":  "Image",
+                             "publicationYear":  "Year",
+                             "readStatus":  "Reading",
+                             "actions":  "Actions",
+                             "openBook":  "Open book",
+                             "read":  "Read",
+                             "unread":  "Unread",
+                             "empty":  "This collection does not contain any book yet.",
+                             "tableCaption":  "Books in the collection",
+                             "totalBooks":  "Books",
+                             "readBooks":  "Read",
+                             "unreadBooks":  "To read"
+                         },
+    "books":  {
+                  "eyebrow":  "Books",
+                  "addTitle":  "Add a book",
+                  "addDescription":  "Search a book by ISBN or enter it manually.",
+                  "searchMode":  "Guided search",
+                  "manualMode":  "Manual entry",
+                  "searchTitle":  "Guided search",
+                  "searchDescription":  "Search for a book, then choose the closest record.",
+                  "searchInputLabel":  "ISBN, title, or author",
+                  "searchInputPlaceholder":  "Example: 9791028103934, Dune, Fred Vargas",
+                  "searchAction":  "Search",
+                  "searchMissingTerm":  "Enter an ISBN, a title, or an author before searching.",
+                  "searchMissingIsbn":  "Enter an ISBN before searching.",
+                  "searchError":  "Unable to perform the book search.",
+                  "searchFoundExisting":  "Already in your library",
+                  "searchPrefilled":  "The form has been prefilled.",
+                  "searchSuggestionsFound":  "Several suggestions were found.",
+                  "searchSuggestionApplied":  "Record applied.",
+                  "manualTitle":  "Manual entry",
+                  "manualDescription":  "Fill in all fields directly if you want full control over the book record.",
+                  "selectedSuggestionTitle":  "Selection",
+                  "createAction":  "Create book",
+                  "createAndAdd":  "Create and add the book",
+                  "createError":  "Unable to create the book.",
+                  "addToCollectionError":  "Unable to add the book to the collection.",
+                  "openExisting":  "Open book",
+                  "addExistingToCollection":  "Add to collection",
+                  "suggestionsTitle":  "Results",
+                  "chooseSuggestion":  "Use this result",
+                  "completeManually":  "Complete manually",
+                  "fields":  {
+                                 "isbn":  "ISBN",
+                                 "titre":  "Title",
+                                 "auteurTexte":  "Author",
+                                 "editeur":  "Publisher",
+                                 "editionNom":  "Edition",
+                                 "imageUrl":  "Image",
+                                 "datePublication":  "Publication date",
+                                 "note":  "Rating",
+                                 "description":  "Description"
+                             },
+                  "searchHintIsbn":  "ISBN detected",
+                  "searchHintText":  "Text search",
+                  "searchResultCount":  "{{count}} result(s)",
+                  "searchAutocompleteTitle":  "Suggestions",
+                  "searchAutocompleteLoading":  "Searching...",
+                  "searchAutocompleteExisting":  "Already in your library",
+                  "searchNoResults":  "No suggestion was found for this search.",
+                  "manualEditableHint":  "You can still adjust the record before creating the book."
+              },
+    "bookDetail":  {
+                       "eyebrow":  "Book details",
+                       "titleFallback":  "Book details",
+                       "loading":  "Loading book...",
+                       "loadError":  "Unable to load the book.",
+                       "edit":  "Edit",
+                       "backToCollection":  "Back to collection",
+                       "backToCollections":  "Back to collections",
+                       "noDescription":  "No description.",
+                       "publisher":  "Publisher",
+                       "edition":  "Edition",
+                       "datePublication":  "Publication date",
+                       "note":  "Rating",
+                       "notProvided":  "Not provided"
+                   },
+    "bookEdit":  {
+                     "title":  "Edit book",
+                     "description":  "Adjust your book information.",
+                     "loading":  "Loading book...",
+                     "loadError":  "Unable to load the book.",
+                     "saveError":  "Unable to save the book.",
+                     "sectionTitle":  "Book details",
+                     "save":  "Save"
+                 },
+    "routeError":  {
+                       "eyebrow":  "Navigation",
+                       "title":  "This page could not be displayed.",
+                       "description":  "Something went wrong while opening this page. You can return home or continue from your collections.",
+                       "retryHome":  "Back to home",
+                       "retryCollections":  "Go to my collections",
+                       "detailsTitle":  "Technical details",
+                       "unknown":  "Unexpected error."
+                   }
 }

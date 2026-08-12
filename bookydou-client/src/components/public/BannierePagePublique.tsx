@@ -16,7 +16,7 @@ function BannierePagePublique({
   return (
     <Paper
       className={`page-publique-banniere${sansCadre ? ' page-publique-banniere-sans-cadre' : ''}`}
-      radius={28}
+      radius="xl"
       shadow={sansCadre ? undefined : 'sm'}
       withBorder={false}
     >

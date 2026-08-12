@@ -1,37 +1,51 @@
+import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
+import type { InscriptionUtilisateurDto } from '../dto/utilisateurs/InscriptionUtilisateurDto'
 import type {
-  ConnexionUtilisateurDto,
-  UtilisateurConnecteDto,
-} from '../dto/utilisateurs/ConnexionUtilisateurDto'
-import type {
-  InscriptionUtilisateurDto,
+  ChangerMotDePasseUtilisateurDto,
+  ModifierUtilisateurDto,
   UtilisateurDto,
-} from '../dto/utilisateurs/InscriptionUtilisateurDto'
-
-type CorpsErreurApi = {
-  detail?: string
-  errors?: Record<string, string[]>
-  message?: string
-  title?: string
-}
+} from '../dto/utilisateurs/ProfilUtilisateurDto'
+import {
+  envoyerRequeteApi,
+  lireCorpsJson,
+  type CorpsErreurApi,
+} from './api'
 
 type ChampInscription = keyof InscriptionUtilisateurDto
-type ErreursParChamp = Partial<Record<ChampInscription, string>>
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5168'
+type ChampProfil = keyof ModifierUtilisateurDto
+type ChampMotDePasse = keyof ChangerMotDePasseUtilisateurDto
+type ChampImageProfil = 'imageProfil'
+type ErreursParChamp<T extends string> = Partial<Record<T, string>>
 
 export class ErreurInscriptionApi extends Error {
-  readonly erreursParChamp: ErreursParChamp
+  readonly erreursParChamp: ErreursParChamp<ChampInscription>
 
-  constructor(message: string, erreursParChamp: ErreursParChamp = {}) {
+  constructor(message: string, erreursParChamp: ErreursParChamp<ChampInscription> = {}) {
     super(message)
     this.name = 'ErreurInscriptionApi'
     this.erreursParChamp = erreursParChamp
   }
 }
 
-export class ErreurConnexionApi extends Error {}
+export class ErreurUtilisateursApi extends Error {
+  readonly codeStatut: number | null
+  readonly erreursParChamp: ErreursParChamp<ChampProfil | ChampMotDePasse | ChampImageProfil>
 
-function mapperNomChampApi(nomChamp: string): ChampInscription | null {
+  constructor(
+    message: string,
+    codeStatut: number | null = null,
+    erreursParChamp: ErreursParChamp<ChampProfil | ChampMotDePasse | ChampImageProfil> = {},
+  ) {
+    super(message)
+    this.name = 'ErreurUtilisateursApi'
+    this.codeStatut = codeStatut
+    this.erreursParChamp = erreursParChamp
+  }
+}
+
+function mapperNomChampApi(
+  nomChamp: string,
+): ChampInscription | ChampProfil | ChampMotDePasse | ChampImageProfil | null {
   switch (nomChamp.toLowerCase()) {
     case 'email':
       return 'email'
@@ -41,29 +55,34 @@ function mapperNomChampApi(nomChamp: string): ChampInscription | null {
       return 'motDePasse'
     case 'confirmermotdepasse':
       return 'confirmerMotDePasse'
+    case 'motdepasseactuel':
+      return 'motDePasseActuel'
+    case 'nouveaumotdepasse':
+      return 'nouveauMotDePasse'
+    case 'confirmernouveaumotdepasse':
+      return 'confirmerNouveauMotDePasse'
+    case 'nom':
+      return 'nom'
+    case 'prenom':
+      return 'prenom'
+    case 'imageprofil':
+      return 'imageProfil'
     default:
       return null
   }
 }
 
-async function lireCorpsJson<T>(response: Response): Promise<T | null> {
-  try {
-    return (await response.json()) as T
-  }
-  catch {
-    return null
-  }
-}
-
-function extraireErreursParChamp(corpsErreur: CorpsErreurApi | null): ErreursParChamp {
-  const erreursParChamp: ErreursParChamp = {}
+function extraireErreursParChamp<T extends string>(
+  corpsErreur: CorpsErreurApi | null,
+): ErreursParChamp<T> {
+  const erreursParChamp: Partial<Record<T, string>> = {}
 
   if (!corpsErreur?.errors) {
     return erreursParChamp
   }
 
   for (const [nomChamp, messages] of Object.entries(corpsErreur.errors)) {
-    const champ = mapperNomChampApi(nomChamp)
+    const champ = mapperNomChampApi(nomChamp) as T | null
 
     if (!champ || messages.length === 0) {
       continue
@@ -75,68 +94,35 @@ function extraireErreursParChamp(corpsErreur: CorpsErreurApi | null): ErreursPar
   return erreursParChamp
 }
 
-export async function inscrireUtilisateur(
-  donnees: InscriptionUtilisateurDto,
-): Promise<void> {
-  let response: Response
-
-  try {
-    response = await fetch(`${API_BASE_URL}/utilisateurs`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        email: donnees.email,
-        login: donnees.login,
-        motDePasse: donnees.motDePasse,
-        confirmerMotDePasse: donnees.confirmerMotDePasse,
-      }),
-    })
-  }
-  catch {
-    throw new ErreurInscriptionApi(
-      "Impossible de joindre l'API pour le moment. Verifie que le back Bookydou est lance.",
-    )
-  }
-
-  const corps = await lireCorpsJson<CorpsErreurApi>(response)
-
-  if (response.ok) {
-    return
-  }
-
-  const erreursParChamp = extraireErreursParChamp(corps)
-  const messageErreur =
-    corps?.message ??
-    corps?.detail ??
-    corps?.title ??
-    "L'inscription n'a pas pu etre finalisee."
-
-  throw new ErreurInscriptionApi(messageErreur, erreursParChamp)
+function extraireMessageErreur(
+  corpsErreur: CorpsErreurApi | null,
+  messageParDefaut: string,
+): string {
+  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
 }
 
-export async function connecterUtilisateur(
-  donnees: ConnexionUtilisateurDto,
+function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
+  return typeof corps === 'object' && corps !== null && (
+    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
+  )
+}
+
+export async function inscrireUtilisateur(
+  donnees: InscriptionUtilisateurDto,
 ): Promise<UtilisateurConnecteDto> {
   let response: Response
 
   try {
-    response = await fetch(`${API_BASE_URL}/utilisateurs/connexion`, {
+    response = await envoyerRequeteApi('/utilisateurs', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Accept: 'application/json',
       },
-      body: JSON.stringify({
-        loginOuEmail: donnees.loginOuEmail,
-        motDePasse: donnees.motDePasse,
-      }),
+      body: JSON.stringify(donnees),
     })
   }
   catch {
-    throw new ErreurConnexionApi("Connexion impossible pour le moment.")
+    throw new ErreurInscriptionApi("Impossible de joindre le service pour le moment.")
   }
 
   const corps = await lireCorpsJson<UtilisateurConnecteDto | CorpsErreurApi>(response)
@@ -146,41 +132,154 @@ export async function connecterUtilisateur(
   }
 
   if (response.ok) {
-    throw new ErreurConnexionApi("Connexion impossible pour le moment.")
+    throw new ErreurInscriptionApi("L'inscription n'a pas pu être finalisée.")
   }
 
-  throw new ErreurConnexionApi(
-    corps && 'message' in corps ? corps.message ?? "Identifiants incorrects." : "Identifiants incorrects.",
+  throw new ErreurInscriptionApi(
+    extraireMessageErreur(
+      estCorpsErreurApi(corps) ? corps : null,
+      "L'inscription n'a pas pu être finalisée.",
+    ),
+    extraireErreursParChamp<ChampInscription>(estCorpsErreurApi(corps) ? corps : null),
   )
 }
 
-export async function listerUtilisateurs(): Promise<UtilisateurDto[]> {
+export async function recupererProfilUtilisateur(): Promise<UtilisateurDto> {
   let response: Response
 
   try {
-    response = await fetch(`${API_BASE_URL}/utilisateurs`, {
-      headers: {
-        Accept: 'application/json',
-      },
-    })
+    response = await envoyerRequeteApi('/utilisateurs/moi')
   }
   catch {
-    throw new ErreurConnexionApi("Impossible d'afficher la liste.")
+    throw new ErreurUtilisateursApi("Impossible de charger votre profil.")
   }
 
-  const corps = await lireCorpsJson<UtilisateurDto[] | CorpsErreurApi>(response)
+  const corps = await lireCorpsJson<UtilisateurDto | CorpsErreurApi>(response)
 
-  if (response.ok && Array.isArray(corps)) {
+  if (response.ok && corps && 'utilisateurId' in corps) {
     return corps
   }
 
-  if (response.ok) {
-    return []
+  throw new ErreurUtilisateursApi(
+    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de charger votre profil."),
+    response.status,
+  )
+}
+
+export async function mettreAJourProfilUtilisateur(
+  donnees: ModifierUtilisateurDto,
+): Promise<UtilisateurDto> {
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi('/utilisateurs/moi', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(donnees),
+    })
+  }
+  catch {
+    throw new ErreurUtilisateursApi("Impossible de mettre à jour le profil.")
   }
 
-  throw new ErreurConnexionApi(
-    corps && !Array.isArray(corps)
-      ? corps.message ?? "Impossible d'afficher la liste."
-      : "Impossible d'afficher la liste.",
+  const corps = await lireCorpsJson<UtilisateurDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'utilisateurId' in corps) {
+    return corps
+  }
+
+  throw new ErreurUtilisateursApi(
+    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour le profil."),
+    response.status,
+    extraireErreursParChamp<ChampProfil>(estCorpsErreurApi(corps) ? corps : null),
+  )
+}
+
+export async function televerserImageProfilUtilisateur(fichier: File): Promise<UtilisateurDto> {
+  const donnees = new FormData()
+  donnees.append('imageProfil', fichier)
+
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi('/utilisateurs/moi/image', {
+      method: 'POST',
+      body: donnees,
+    })
+  }
+  catch {
+    throw new ErreurUtilisateursApi("Impossible d'enregistrer l'image de profil.")
+  }
+
+  const corps = await lireCorpsJson<UtilisateurDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'utilisateurId' in corps) {
+    return corps
+  }
+
+  throw new ErreurUtilisateursApi(
+    extraireMessageErreur(
+      estCorpsErreurApi(corps) ? corps : null,
+      "Impossible d'enregistrer l'image de profil.",
+    ),
+    response.status,
+    extraireErreursParChamp<ChampImageProfil>(estCorpsErreurApi(corps) ? corps : null),
+  )
+}
+
+export async function changerMotDePasseUtilisateur(
+  donnees: ChangerMotDePasseUtilisateurDto,
+): Promise<void> {
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi('/utilisateurs/moi/mot-de-passe', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(donnees),
+    })
+  }
+  catch {
+    throw new ErreurUtilisateursApi('Impossible de changer le mot de passe.')
+  }
+
+  if (response.ok) {
+    return
+  }
+
+  const corps = await lireCorpsJson<CorpsErreurApi>(response)
+
+  throw new ErreurUtilisateursApi(
+    extraireMessageErreur(corps, 'Impossible de changer le mot de passe.'),
+    response.status,
+    extraireErreursParChamp<ChampMotDePasse>(corps),
+  )
+}
+
+export async function supprimerCompteUtilisateur(): Promise<void> {
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi('/utilisateurs/moi', {
+      method: 'DELETE',
+    })
+  }
+  catch {
+    throw new ErreurUtilisateursApi('Impossible de supprimer le compte.')
+  }
+
+  if (response.ok) {
+    return
+  }
+
+  const corps = await lireCorpsJson<CorpsErreurApi>(response)
+
+  throw new ErreurUtilisateursApi(
+    extraireMessageErreur(corps, 'Impossible de supprimer le compte.'),
+    response.status,
   )
 }

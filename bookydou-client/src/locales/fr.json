@@ -7,13 +7,18 @@
     "logoAlt": "Logo Bookydou",
     "signUp": "Inscription",
     "signIn": "Connexion",
-    "signOut": "D\u00e9connexion",
-    "connectedHome": "Accueil",
-    "languageLabel": "Langue"
+    "account": "Mon compte",
+    "signOut": "Déconnexion",
+    "connectedHome": "Mes collections",
+    "profile": "Mon profil",
+    "addBook": "Ajouter un livre",
+    "languageLabel": "Langue",
+    "switchToLightTheme": "Passer au thème clair",
+    "switchToDarkTheme": "Passer au thème sombre"
   },
   "hero": {
     "badge": "Votre bibliothèque personnelle",
-    "title": "Tous vos livres, au même endroit.",
+    "title": "Gérez vos collections de livres simplement !",
     "description": "Bookydou vous aide à organiser votre bibliothèque, à suivre vos lectures et à retrouver vos envies en un clin d'œil.",
     "primaryCta": "Commencer",
     "secondaryCta": "Voir les fonctionnalités",
@@ -47,42 +52,42 @@
     "alpha": "2026 - Bookydou - Alpha"
   },
   "publicPages": {
-    "eyebrow": "Acces Bookydou",
+    "eyebrow": "Accès Bookydou",
     "signInDescription": "",
     "signInCardTitle": "",
     "signInCardDescription": "",
-    "signUpDescription": "La page d'inscription arrive bientot. L'ancienne navigation avec # a ete remplacee par une vraie route.",
-    "switchToSignIn": "Aller a la connexion",
-    "switchToSignUp": "Aller a l'inscription",
-    "goHome": "Retour a l'accueil"
+    "signUpDescription": "La page d'inscription arrive bientôt. L'ancienne navigation avec # a été remplacée par une vraie route.",
+    "switchToSignIn": "Aller à la connexion",
+    "switchToSignUp": "Aller à l'inscription",
+    "goHome": "Retour à l'accueil"
   },
   "signUp": {
     "eyebrow": "Inscription Bookydou",
-    "title": "Creez votre espace lecture.",
-    "description": "Retrouvez l'esprit des precedentes versions Bookydou avec une inscription simple, claire et prete pour le futur branchement complet de l'application.",
-    "highlightsIntro": "Une fois inscrit, vous pourrez poser votre bibliotheque, vos envies de lecture et vos reperes personnels sur une base commune.",
+    "title": "Créez votre espace lecture.",
+    "description": "Retrouvez l'esprit des précédentes versions Bookydou avec une inscription simple, claire et prête pour le futur branchement complet de l'application.",
+    "highlightsIntro": "Une fois inscrit, vous pourrez poser votre bibliothèque, vos envies de lecture et vos repères personnels sur une base commune.",
     "highlights": {
       "library": {
-        "title": "Votre bibliotheque au meme endroit",
-        "description": "Ajoutez vos livres et gardez une base propre pour vos envies, vos series et vos collections."
+        "title": "Votre bibliothèque au même endroit",
+        "description": "Ajoutez vos livres et gardez une base propre pour vos envies, vos séries et vos collections."
       },
       "reading": {
         "title": "Un suivi plus simple",
-        "description": "Conservez un compte personnel pour suivre ce que vous lisez deja et ce que vous voulez retrouver plus tard."
+        "description": "Conservez un compte personnel pour suivre ce que vous lisez déjà et ce que vous voulez retrouver plus tard."
       },
       "account": {
-        "title": "Un compte pose sur des bases saines",
-        "description": "Le formulaire valide les champs essentiels et envoie maintenant une vraie demande a l'API Bookydou."
+        "title": "Un compte posé sur des bases saines",
+        "description": "Le formulaire valide les champs essentiels et envoie maintenant une vraie demande à l'API Bookydou."
       }
     },
     "form": {
-      "eyebrow": "Creer mon compte",
-      "submit": "Creer mon compte",
-      "secondaryAction": "J'ai deja un compte",
-      "success": "Compte cr\u00e9\u00e9.",
+      "eyebrow": "Créer mon compte",
+      "submit": "Créer mon compte",
+      "secondaryAction": "J'ai déjà un compte",
+      "success": "Compte créé.",
       "fields": {
         "email": {
-          "label": "Adresse email",
+          "label": "Adresse e-mail",
           "placeholder": "lecteur@bookydou.fr"
         },
         "login": {
@@ -99,15 +104,15 @@
         }
       },
       "errors": {
-        "fixFields": "Quelques champs doivent etre corriges avant l'inscription.",
-        "emailRequired": "L'adresse email ne doit pas etre vide.",
-        "emailInvalid": "Veuillez entrer une adresse email valide.",
-        "loginRequired": "Le login ne doit pas etre vide.",
-        "loginLength": "Le login doit avoir entre 3 et 50 caracteres.",
-        "loginInvalid": "Le login doit commencer par une lettre, utiliser uniquement lettres, chiffres, points ou tirets, et finir par une lettre ou un chiffre.",
-        "passwordRequired": "Le mot de passe ne doit pas etre vide.",
-        "passwordLength": "Le mot de passe doit avoir entre 6 et 50 caracteres.",
-        "passwordConfirmRequired": "La confirmation du mot de passe ne doit pas etre vide.",
+        "fixFields": "Quelques champs doivent être corrigés avant l'inscription.",
+        "emailRequired": "L'adresse e-mail ne doit pas être vide.",
+        "emailInvalid": "Veuillez entrer une adresse e-mail valide.",
+        "loginRequired": "Le login ne doit pas être vide.",
+        "loginLength": "Le login doit avoir entre 3 et 50 caractères.",
+        "loginInvalid": "Le login doit commencer par une lettre, utiliser uniquement des lettres, des chiffres, des points ou des tirets, et finir par une lettre ou un chiffre.",
+        "passwordRequired": "Le mot de passe ne doit pas être vide.",
+        "passwordLength": "Le mot de passe doit avoir entre 6 et 50 caractères.",
+        "passwordConfirmRequired": "La confirmation du mot de passe ne doit pas être vide.",
         "passwordConfirmMismatch": "La confirmation du mot de passe ne correspond pas.",
         "unexpected": "Une erreur inattendue est survenue pendant l'inscription."
       }
@@ -117,7 +122,7 @@
     "form": {
       "fields": {
         "login": {
-          "label": "Login ou email",
+          "label": "Login ou e-mail",
           "placeholder": "mon.login"
         },
         "password": {
@@ -127,19 +132,197 @@
       },
       "errors": {
         "fixFields": "Renseignez les champs.",
-        "loginRequired": "Le login ou l'email est obligatoire.",
+        "loginRequired": "Le login ou l'e-mail est obligatoire.",
         "passwordRequired": "Le mot de passe est obligatoire.",
         "unexpected": "Connexion impossible."
       }
     }
   },
-  "userHome": {
-    "title": "Accueil",
-    "listTitle": "Utilisateurs",
-    "loading": "Chargement...",
-    "loadError": "Impossible d'afficher la liste.",
-    "retry": "R\u00e9essayer",
-    "empty": "Aucun utilisateur."
+  "profile": {
+    "eyebrow": "Compte utilisateur",
+    "title": "Mon profil",
+    "description": "Retrouvez vos informations et vos réglages essentiels.",
+    "editTitle": "Modifier mon profil",
+    "editDescription": "Modifiez vos informations et votre photo de profil.",
+    "loading": "Chargement du profil...",
+    "loadError": "Impossible de charger votre profil.",
+    "accountSection": "Informations du compte",
+    "passwordSection": "Changer le mot de passe",
+    "deleteSection": "Supprimer mon compte",
+    "deleteDescription": "La suppression du compte est immédiate et met fin à votre session.",
+    "deleteAction": "Supprimer mon compte",
+    "deleteError": "Impossible de supprimer le compte.",
+    "profileUpdated": "Profil mis à jour.",
+    "passwordUpdated": "Mot de passe mis à jour.",
+    "updateError": "Impossible de mettre à jour le profil.",
+    "passwordError": "Impossible de changer le mot de passe.",
+    "editAction": "Modifier",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "changePassword": "Changer le mot de passe",
+    "imageHelp": "Choisissez une image puis recadrez-la.",
+    "imageAdded": "Voir l'image",
+    "cropTitle": "Recadrer la photo de profil",
+    "cropDescription": "Ajustez le cadrage avant d'enregistrer votre photo.",
+    "cropZoom": "Zoom",
+    "cropRotation": "Rotation",
+    "cropValidate": "Valider",
+    "cropError": "Impossible de préparer cette image. Essayez-en une autre.",
+    "fields": {
+      "email": "Adresse e-mail",
+      "login": "Login",
+      "prenom": "Prénom",
+      "nom": "Nom",
+      "imageProfil": "Photo de profil"
+    },
+    "passwordFields": {
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmation du nouveau mot de passe"
+    }
+  },
+  "collections": {
+    "eyebrow": "Bibliothèque",
+    "title": "Mes collections",
+    "description": "Retrouvez vos regroupements de livres et l'avancement de vos lectures.",
+    "loading": "Chargement des collections...",
+    "loadError": "Impossible d'afficher les collections.",
+    "create": "Créer une collection",
+    "open": "Ouvrir",
+    "empty": "Aucune collection pour le moment.",
+    "noDescription": "Aucune description.",
+    "summary": "{{lus}} lu(s) sur {{total}} livre(s)"
+  },
+  "collectionForm": {
+    "loading": "Chargement de la collection...",
+    "loadError": "Impossible de charger la collection.",
+    "saveError": "Impossible d'enregistrer la collection.",
+    "sectionTitle": "Informations de la collection",
+    "createTitle": "Nouvelle collection",
+    "createDescription": "Créez un espace simple pour ranger vos livres.",
+    "editTitle": "Modifier la collection",
+    "editDescription": "Ajustez le nom et la description de votre collection.",
+    "createAction": "Créer la collection",
+    "editAction": "Enregistrer les changements",
+    "fields": {
+      "nom": "Nom",
+      "description": "Description"
+    }
+  },
+  "collectionDetail": {
+    "eyebrow": "Collection",
+    "titleFallback": "Détail de la collection",
+    "descriptionFallback": "Retrouvez les livres associés à cette collection.",
+    "loading": "Chargement de la collection...",
+    "loadError": "Impossible de charger la collection.",
+    "readError": "Impossible de mettre à jour l'état de lecture.",
+    "readAllError": "Impossible de marquer la collection comme lue.",
+    "deleteError": "Impossible de supprimer la collection.",
+    "addBook": "Ajouter un livre",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "markAllRead": "Tout marquer comme lu",
+    "displayMode": "Affichage",
+    "displayHint": "Utilisez la liste pour parcourir vite ou les cartes pour feuilleter les couvertures.",
+    "listView": "Liste",
+    "cardView": "Cartes",
+    "cardSize": "Taille des cartes",
+    "smallCards": "Compact",
+    "mediumCards": "Confort",
+    "cover": "Image",
+    "publicationYear": "Année",
+    "readStatus": "Lecture",
+    "actions": "Actions",
+    "openBook": "Voir le livre",
+    "read": "Lu",
+    "unread": "Non lu",
+    "tableCaption": "Livres de la collection",
+    "totalBooks": "Livres",
+    "readBooks": "Lus",
+    "unreadBooks": "À lire",
+    "empty": "Cette collection ne contient encore aucun livre."
+  },
+  "books": {
+    "eyebrow": "Livres",
+    "addTitle": "Ajouter un livre",
+    "addDescription": "Recherchez un livre ou ajoutez-le manuellement.",
+    "searchMode": "Recherche",
+    "manualMode": "Manuel",
+    "searchTitle": "Recherche",
+    "searchDescription": "",
+    "searchInputLabel": "Recherche",
+    "searchInputPlaceholder": "ISBN, titre ou auteur",
+    "searchAction": "Rechercher",
+    "searchHintIsbn": "ISBN détecté",
+    "searchHintText": "Titre ou auteur",
+    "searchResultCount": "{{count}} résultat(s)",
+    "searchAutocompleteTitle": "Suggestions",
+    "searchAutocompleteLoading": "Recherche...",
+    "searchAutocompleteExisting": "Déjà dans votre bibliothèque",
+    "searchMissingTerm": "Renseignez un ISBN, un titre ou un auteur.",
+    "searchMissingIsbn": "Renseignez un ISBN avant de lancer la recherche.",
+    "searchError": "Recherche impossible.",
+    "searchFoundExisting": "Déjà présent",
+    "searchPrefilled": "Fiche remplie.",
+    "searchNoResults": "Aucun résultat.",
+    "searchSuggestionsFound": "Plusieurs résultats.",
+    "searchSuggestionApplied": "Fiche sélectionnée.",
+    "manualTitle": "Saisie manuelle",
+    "manualDescription": "",
+    "manualEditableHint": "Vous pouvez modifier les champs avant de créer le livre.",
+    "selectedSuggestionTitle": "Livre sélectionné",
+    "createAction": "Créer le livre",
+    "createAndAdd": "Créer et ajouter",
+    "createError": "Impossible de créer le livre.",
+    "addToCollectionError": "Impossible d'ajouter le livre à la collection.",
+    "openExisting": "Ouvrir le livre",
+    "addExistingToCollection": "Ajouter à la collection",
+    "suggestionsTitle": "Résultats",
+    "chooseSuggestion": "Choisir cette fiche",
+    "completeManually": "Modifier les champs",
+    "fields": {
+      "isbn": "ISBN",
+      "titre": "Titre",
+      "auteurTexte": "Auteur",
+      "editeur": "Éditeur",
+      "editionNom": "Édition",
+      "imageUrl": "Image",
+      "datePublication": "Date de publication",
+      "note": "Note",
+      "description": "Description"
+    }
+  },
+  "bookDetail": {
+    "eyebrow": "Fiche livre",
+    "titleFallback": "Détail du livre",
+    "loading": "Chargement du livre...",
+    "loadError": "Impossible de charger le livre.",
+    "edit": "Modifier",
+    "backToCollection": "Retour à la collection",
+    "backToCollections": "Retour aux collections",
+    "noDescription": "Aucune description.",
+    "publisher": "Éditeur",
+    "edition": "Édition",
+    "datePublication": "Date de publication",
+    "note": "Note",
+    "notProvided": "Non renseigné"
+  },
+  "bookEdit": {
+    "title": "Modifier le livre",
+    "description": "Ajustez les informations de votre livre.",
+    "loading": "Chargement du livre...",
+    "loadError": "Impossible de charger le livre.",
+    "saveError": "Impossible d'enregistrer le livre.",
+    "sectionTitle": "Informations du livre",
+    "save": "Enregistrer"
+  },
+  "routeError": {
+    "eyebrow": "Navigation",
+    "title": "Cette page n'a pas pu être affichée.",
+    "description": "Un problème est survenu pendant l'ouverture de la page. Vous pouvez revenir à l'accueil ou reprendre depuis vos collections.",
+    "retryHome": "Retour à l'accueil",
+    "retryCollections": "Aller à mes collections",
+    "detailsTitle": "Détail technique",
+    "unknown": "Erreur inattendue."
   }
 }
-

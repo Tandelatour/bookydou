@@ -1,19 +1,24 @@
-import { Button, Container, Flex, Group, Paper } from '@mantine/core'
-import { LogIn, LogOut, User, UserPlus } from 'lucide-react'
+import { Avatar, Button, Container, Flex, Group, Menu, Paper, UnstyledButton } from '@mantine/core'
+import { User } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  supprimerUtilisateurConnecte,
+  useSessionUtilisateur,
   useUtilisateurConnecte,
-} from '../../services/sessionUtilisateur'
+} from '../../hooks/useSessionUtilisateur'
+import { deconnecterUtilisateur } from '../../services/authentification'
 
 function EnteteSite() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const utilisateurConnecte = useUtilisateurConnecte()
+  const { definirUtilisateurConnecte, sessionChargee } = useSessionUtilisateur()
+  const afficherActionsConnecte = sessionChargee && utilisateurConnecte !== null
+  const imageProfilUrl = utilisateurConnecte?.imageProfilUrl ?? null
 
-  const deconnecterUtilisateur = () => {
-    supprimerUtilisateurConnecte()
+  const gererDeconnexion = async () => {
+    await deconnecterUtilisateur()
+    definirUtilisateurConnecte(null)
     void navigate('/', { replace: true })
   }
 
@@ -26,41 +31,83 @@ function EnteteSite() {
           </Link>
 
           <Group gap="sm" className="header-actions">
-            {utilisateurConnecte ? (
+            {afficherActionsConnecte ? (
               <>
                 <Button
                   component={Link}
-                  to="/accueil-utilisateur"
-                  variant="light"
+                  to="/mes-collections"
+                  variant="subtle"
                   color="forest"
-                  className="header-button"
-                  leftSection={<User size={18} aria-hidden="true" />}
+                  className="header-button header-button-secondaire"
                   radius="xl"
                   size="md"
                 >
                   {t('header.connectedHome')}
                 </Button>
                 <Button
-                  onClick={deconnecterUtilisateur}
-                  variant="filled"
+                  component={Link}
+                  to="/livres/ajout"
+                  variant="subtle"
                   color="forest"
-                  className="header-button"
-                  leftSection={<LogOut size={18} aria-hidden="true" />}
+                  className="header-button header-button-primaire"
                   radius="xl"
                   size="md"
                 >
-                  {t('header.signOut')}
+                  {t('header.addBook')}
                 </Button>
+                <Menu
+                  shadow="lg"
+                  width={220}
+                  position="bottom-end"
+                  offset={8}
+                  withinPortal={false}
+                >
+                  <Menu.Target>
+                    <UnstyledButton
+                      className="header-avatar-bouton"
+                      aria-label={t('header.account')}
+                    >
+                      <Avatar
+                        src={imageProfilUrl}
+                        alt={t('header.account')}
+                        radius="xl"
+                        size={46}
+                        className="header-avatar"
+                      >
+                        <span className="header-avatar-icone" aria-hidden="true">
+                          <User size={18} strokeWidth={2.1} />
+                        </span>
+                      </Avatar>
+                    </UnstyledButton>
+                  </Menu.Target>
+
+                  <Menu.Dropdown className="header-menu-dropdown">
+                    <Menu.Label>{utilisateurConnecte?.login}</Menu.Label>
+                    <Menu.Item
+                      component={Link}
+                      to="/profil"
+                      className="header-menu-item"
+                    >
+                      {t('header.profile')}
+                    </Menu.Item>
+                    <Menu.Item
+                      className="header-menu-item"
+                      color="red"
+                      onClick={() => void gererDeconnexion()}
+                    >
+                      {t('header.signOut')}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               </>
             ) : (
               <>
                 <Button
                   component={Link}
                   to="/inscription"
-                  variant="light"
+                  variant="subtle"
                   color="forest"
-                  className="header-button"
-                  leftSection={<UserPlus size={18} aria-hidden="true" />}
+                  className="header-button header-button-secondaire"
                   radius="xl"
                   size="md"
                 >
@@ -69,10 +116,9 @@ function EnteteSite() {
                 <Button
                   component={Link}
                   to="/connexion"
-                  variant="filled"
+                  variant="subtle"
                   color="forest"
-                  className="header-button"
-                  leftSection={<LogIn size={18} aria-hidden="true" />}
+                  className="header-button header-button-primaire"
                   radius="xl"
                   size="md"
                 >

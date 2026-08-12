@@ -16,9 +16,15 @@ public sealed class Utilisateur
 
     public string? ImageProfilUrl { get; set; }
 
+    public byte[]? ImageProfilDonnees { get; set; }
+
+    public string? ImageProfilTypeMime { get; set; }
+
     public DateTime DateCreation { get; set; } = DateTime.UtcNow;
 
     public DateTime? DateModification { get; set; }
 
     public DateTime? DateSuppression { get; set; }
+
+    public ICollection<Collection> Collections { get; set; } = [];
 }
