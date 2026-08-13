@@ -19,8 +19,12 @@ var configurationBaseDeDonnees = builder.Configuration
     ?? new BaseDeDonneesOptions();
 
 builder.Services.AddControllers();
-builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+var gestionnaireAuthentification = builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    })
     .AddCookie(options =>
     {
         options.Cookie.Name = "bookydou.auth";
@@ -29,7 +33,7 @@ builder.Services
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest
             : CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
         options.SlidingExpiration = true;
         options.Events = new CookieAuthenticationEvents
         {
@@ -44,10 +48,45 @@ builder.Services
                 return Task.CompletedTask;
             },
         };
+    })
+    .AddCookie(ConstantesAuthentification.SchemaExterne, options =>
+    {
+        options.Cookie.Name = "bookydou.auth.externe";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
     });
+
+if (ConfigurationExterneComplete("Google"))
+{
+    gestionnaireAuthentification.AddGoogle(ConstantesAuthentification.FournisseurGoogle, options =>
+    {
+        options.SignInScheme = ConstantesAuthentification.SchemaExterne;
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+        options.CallbackPath = "/signin-google";
+    });
+}
+
+if (ConfigurationExterneComplete("Microsoft"))
+{
+    gestionnaireAuthentification.AddMicrosoftAccount(ConstantesAuthentification.FournisseurMicrosoft, options =>
+    {
+        options.SignInScheme = ConstantesAuthentification.SchemaExterne;
+        options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"]!;
+        options.CallbackPath = "/signin-microsoft";
+    });
+}
+
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisateur>>();
 builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
+builder.Services.AddScoped<ServiceAuthentificationExterne>();
+builder.Services.AddScoped<ServiceGestionCollections>();
 builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient =>
 {
     httpClient.Timeout = Timeout.InfiniteTimeSpan;
@@ -111,6 +150,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+bool ConfigurationExterneComplete(string fournisseur)
+{
+    return !string.IsNullOrWhiteSpace(builder.Configuration[$"Authentication:{fournisseur}:ClientId"])
+        && !string.IsNullOrWhiteSpace(builder.Configuration[$"Authentication:{fournisseur}:ClientSecret"]);
+}
 
 app.Run();
 

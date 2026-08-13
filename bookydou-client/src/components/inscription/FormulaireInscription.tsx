@@ -1,11 +1,13 @@
-import { Alert, Button, PasswordInput, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, Checkbox, Divider, PasswordInput, Stack, TextInput } from '@mantine/core'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { InscriptionUtilisateurDto } from '../../dto/utilisateurs/InscriptionUtilisateurDto'
 import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
 import { ErreurInscriptionApi, inscrireUtilisateur } from '../../services/utilisateurs'
+import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
+import BoutonsConnexionExterne from '../connexion/BoutonsConnexionExterne'
 import {
   emailEstValide,
   loginEstValide,
@@ -25,6 +27,7 @@ const valeursInitiales: InscriptionUtilisateurDto = {
 function FormulaireInscription() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { definirUtilisateurConnecte } = useSessionUtilisateur()
   const [valeursFormulaire, setValeursFormulaire] =
     useState<InscriptionUtilisateurDto>(valeursInitiales)
@@ -32,6 +35,7 @@ function FormulaireInscription() {
     useState<ErreursFormulaireInscription>({})
   const [messageErreurGlobal, setMessageErreurGlobal] = useState<string | null>(null)
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
+  const [seSouvenirDeMoi, setSeSouvenirDeMoi] = useState(false)
 
   const mettreAJourErreurChamp = (champ: ChampInscription, message?: string) => {
     setErreursFormulaire((precedentes) => {
@@ -159,7 +163,7 @@ function FormulaireInscription() {
       const utilisateur = await inscrireUtilisateur(valeursNettoyees)
 
       definirUtilisateurConnecte(utilisateur)
-      void navigate('/mes-collections', { replace: true })
+      void navigate('/accueil-utilisateur', { replace: true })
     }
     catch (erreur) {
       if (erreur instanceof ErreurInscriptionApi) {
@@ -247,6 +251,23 @@ function FormulaireInscription() {
           required
         />
 
+        {traduireErreurAuthentificationExterne(
+          t,
+          searchParams.get('erreurAuthentification'),
+        ) ? (
+          <Alert
+            color="red"
+            icon={<CircleAlert size={18} aria-hidden="true" />}
+            radius="xl"
+            variant="light"
+          >
+            {traduireErreurAuthentificationExterne(
+              t,
+              searchParams.get('erreurAuthentification'),
+            )}
+          </Alert>
+        ) : null}
+
         {messageErreurGlobal ? (
           <Alert
             color="red"
@@ -270,6 +291,22 @@ function FormulaireInscription() {
         >
           {t('signUp.form.submit')}
         </Button>
+
+        <Divider label={t('authExternal.separator')} labelPosition="center" />
+
+        <Checkbox
+          label={t('signIn.form.rememberMe')}
+          checked={seSouvenirDeMoi}
+          onChange={(event) => {
+            setSeSouvenirDeMoi(event.currentTarget.checked)
+          }}
+        />
+
+        <BoutonsConnexionExterne
+          retour="/inscription"
+          seSouvenirDeMoi={seSouvenirDeMoi}
+          texteGoogle={t('authExternal.google')}
+        />
       </Stack>
     </form>
   )

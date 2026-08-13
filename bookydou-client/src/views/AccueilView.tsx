@@ -1,4 +1,4 @@
-import { Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import BanniereAccueil from '../components/accueil/BanniereAccueil'
@@ -23,41 +23,41 @@ function AccueilView() {
       banniere={<BanniereAccueil onVoirFonctionnalites={faireDefilerVersFonctionnalites} />}
       tailleContenu="xl"
       classeContenu="page-content"
+      classeShell="accueil-shell"
     >
-      <Paper className="image-traversante-shell" radius="xl" shadow="sm">
-        <div className="image-traversante" aria-hidden="true" />
-      </Paper>
+      <div className="accueil-image-large accueil-image-large-livres" aria-hidden="true" />
 
-      <Stack
-        gap="lg"
+      <section
         className="features-section"
         id="fonctionnalites"
         ref={referenceSectionFonctionnalites}
       >
-        <div>
-          <Text className="section-kicker">{t('features.sectionKicker')}</Text>
-          <Title order={2} className="section-title">
-            {t('features.sectionTitle')}
-          </Title>
-          <Text className="section-meta">{t('hero.badge')}</Text>
+        <div className="features-grille">
+          <div className="accueil-image-illustrative accueil-image-illustrative-rayons" aria-hidden="true" />
+
+          <Stack gap="lg" className="features-contenu">
+            <div>
+              <Text className="section-kicker">{t('features.sectionKicker')}</Text>
+              <Title order={2} className="section-title">
+                {t('features.sectionTitle')}
+              </Title>
+              <Text className="section-meta">{t('features.sectionDescription')}</Text>
+            </div>
+
+            <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
+              {definitionsFonctionnalitesAccueil.map((fonctionnalite) => (
+                <CarteFonctionnalite
+                  key={fonctionnalite.cle}
+                  description={t(`features.items.${fonctionnalite.cle}.description`)}
+                  icone={fonctionnalite.icone}
+                  kicker={t(`features.items.${fonctionnalite.cle}.kicker`)}
+                  titre={t(`features.items.${fonctionnalite.cle}.title`)}
+                />
+              ))}
+            </SimpleGrid>
+          </Stack>
         </div>
-
-        <SimpleGrid cols={{ base: 1, md: 3 }} spacing="lg">
-          {definitionsFonctionnalitesAccueil.map((fonctionnalite) => (
-            <CarteFonctionnalite
-              key={fonctionnalite.cle}
-              description={t(`features.items.${fonctionnalite.cle}.description`)}
-              icone={fonctionnalite.icone}
-              kicker={t(`features.items.${fonctionnalite.cle}.kicker`)}
-              titre={t(`features.items.${fonctionnalite.cle}.title`)}
-            />
-          ))}
-        </SimpleGrid>
-      </Stack>
-
-      <Paper className="image-traversante-shell image-traversante-shell-secondaire" radius="xl" shadow="sm">
-        <div className="image-traversante image-traversante-secondaire" aria-hidden="true" />
-      </Paper>
+      </section>
     </MainView>
   )
 }

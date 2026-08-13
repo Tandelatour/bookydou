@@ -19,17 +19,20 @@ public sealed class UtilisateursController : ControllerBase
     private readonly BookydouDbContext _contexte;
     private readonly IPasswordHasher<Utilisateur> _passwordHasher;
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
+    private readonly ServiceGestionCollections _serviceGestionCollections;
 
     public UtilisateursController(
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
         IPasswordHasher<Utilisateur> passwordHasher,
-        ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur)
+        ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
+        ServiceGestionCollections serviceGestionCollections)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
         _passwordHasher = passwordHasher;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
+        _serviceGestionCollections = serviceGestionCollections;
     }
 
     [HttpPost]
@@ -64,6 +67,7 @@ public sealed class UtilisateursController : ControllerBase
 
         _contexte.Utilisateurs.Add(utilisateur);
         await _contexte.SaveChangesAsync(cancellationToken);
+        await _serviceGestionCollections.InitialiserCollectionParDefautAsync(utilisateur, cancellationToken);
 
         await _serviceAuthentificationUtilisateur.ConnecterAsync(HttpContext, utilisateur);
 

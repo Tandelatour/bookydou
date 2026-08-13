@@ -8,6 +8,7 @@ public sealed record CollectionDto(
     string? Description,
     DateTime DateCreation,
     DateTime? DateModification,
+    bool EstParDefaut,
     int NombreLivres,
     int NombreLivresLus)
 {
@@ -21,6 +22,7 @@ public sealed record CollectionDto(
             collection.Description,
             collection.DateCreation,
             collection.DateModification,
+            collection.Utilisateur?.CollectionParDefautId == collection.CollectionId,
             elementsActifs.Count,
             elementsActifs.Count(element => element.Lu));
     }

@@ -1,25 +1,29 @@
-import { Alert, Button, PasswordInput, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, Checkbox, Divider, PasswordInput, Stack, TextInput } from '@mantine/core'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ConnexionUtilisateurDto } from '../../dto/utilisateurs/ConnexionUtilisateurDto'
 import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
 import {
   ErreurAuthentificationApi,
   connecterUtilisateur,
 } from '../../services/authentification'
+import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
+import BoutonsConnexionExterne from './BoutonsConnexionExterne'
 
 type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, string>>
 
 const valeursInitiales: ConnexionUtilisateurDto = {
   loginOuEmail: '',
   motDePasse: '',
+  seSouvenirDeMoi: false,
 }
 
 function FormulaireConnexion() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { definirUtilisateurConnecte } = useSessionUtilisateur()
   const [valeursFormulaire, setValeursFormulaire] =
     useState<ConnexionUtilisateurDto>(valeursInitiales)
@@ -28,7 +32,10 @@ function FormulaireConnexion() {
   const [messageErreurGlobal, setMessageErreurGlobal] = useState<string | null>(null)
   const [estEnCoursConnexion, setEstEnCoursConnexion] = useState(false)
 
-  const mettreAJourChamp = (champ: keyof ConnexionUtilisateurDto, valeur: string) => {
+  const mettreAJourChamp = (
+    champ: keyof ConnexionUtilisateurDto,
+    valeur: string | boolean,
+  ) => {
     setValeursFormulaire((precedentes) => ({
       ...precedentes,
       [champ]: valeur,
@@ -73,10 +80,11 @@ function FormulaireConnexion() {
       const utilisateur = await connecterUtilisateur({
         loginOuEmail: valeursFormulaire.loginOuEmail.trim(),
         motDePasse: valeursFormulaire.motDePasse,
+        seSouvenirDeMoi: valeursFormulaire.seSouvenirDeMoi,
       })
 
       definirUtilisateurConnecte(utilisateur)
-      void navigate('/mes-collections', { replace: true })
+      void navigate('/accueil-utilisateur', { replace: true })
     }
     catch (erreur) {
       if (erreur instanceof ErreurAuthentificationApi) {
@@ -122,6 +130,23 @@ function FormulaireConnexion() {
           required
         />
 
+        {traduireErreurAuthentificationExterne(
+          t,
+          searchParams.get('erreurAuthentification'),
+        ) ? (
+          <Alert
+            color="red"
+            icon={<CircleAlert size={18} aria-hidden="true" />}
+            radius="xl"
+            variant="light"
+          >
+            {traduireErreurAuthentificationExterne(
+              t,
+              searchParams.get('erreurAuthentification'),
+            )}
+          </Alert>
+        ) : null}
+
         {messageErreurGlobal ? (
           <Alert
             color="red"
@@ -132,6 +157,14 @@ function FormulaireConnexion() {
             {messageErreurGlobal}
           </Alert>
         ) : null}
+
+        <Checkbox
+          label={t('signIn.form.rememberMe')}
+          checked={valeursFormulaire.seSouvenirDeMoi}
+          onChange={(event) => {
+            mettreAJourChamp('seSouvenirDeMoi', event.currentTarget.checked)
+          }}
+        />
 
         <Button
           type="submit"
@@ -145,6 +178,14 @@ function FormulaireConnexion() {
         >
           {t('header.signIn')}
         </Button>
+
+        <Divider label={t('authExternal.separator')} labelPosition="center" />
+
+        <BoutonsConnexionExterne
+          retour="/connexion"
+          seSouvenirDeMoi={valeursFormulaire.seSouvenirDeMoi}
+          texteGoogle={t('authExternal.google')}
+        />
       </Stack>
     </form>
   )

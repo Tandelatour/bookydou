@@ -1,6 +1,7 @@
 export type ConnexionUtilisateurDto = {
   loginOuEmail: string
   motDePasse: string
+  seSouvenirDeMoi: boolean
 }
 
 export type UtilisateurConnecteDto = {

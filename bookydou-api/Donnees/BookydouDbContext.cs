@@ -14,6 +14,7 @@ public sealed class BookydouDbContext : DbContext
     public DbSet<Auteur> Auteurs => Set<Auteur>();
     public DbSet<Collection> Collections => Set<Collection>();
     public DbSet<CollectionLivre> CollectionLivres => Set<CollectionLivre>();
+    public DbSet<CompteAuthentificationExterne> ComptesAuthentificationExterne => Set<CompteAuthentificationExterne>();
     public DbSet<Edition> Editions => Set<Edition>();
     public DbSet<Genre> Genres => Set<Genre>();
     public DbSet<Livre> Livres => Set<Livre>();
@@ -66,6 +67,41 @@ public sealed class BookydouDbContext : DbContext
                 .WithOne(collection => collection.Utilisateur)
                 .HasForeignKey(collection => collection.UtilisateurId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasMany(utilisateur => utilisateur.ComptesAuthentificationExterne)
+                .WithOne(compte => compte.Utilisateur)
+                .HasForeignKey(compte => compte.UtilisateurId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(utilisateur => utilisateur.CollectionParDefaut)
+                .WithMany()
+                .HasForeignKey(utilisateur => utilisateur.CollectionParDefautId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CompteAuthentificationExterne>(entity =>
+        {
+            entity.ToTable("ComptesAuthentificationExterne");
+
+            entity.HasKey(compte => compte.CompteAuthentificationExterneId);
+
+            entity.HasIndex(compte => new { compte.Fournisseur, compte.IdentifiantFournisseur })
+                .IsUnique();
+
+            entity.Property(compte => compte.Fournisseur)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(compte => compte.IdentifiantFournisseur)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(compte => compte.Email)
+                .HasMaxLength(255)
+                .IsRequired();
+
+            entity.Property(compte => compte.DateCreation)
+                .IsRequired();
         });
 
         modelBuilder.Entity<Auteur>(entity =>

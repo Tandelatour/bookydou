@@ -46,6 +46,7 @@ public sealed class CollectionsController : ControllerBase
 
         var collections = await _contexte.Collections
             .AsNoTracking()
+            .Include(collection => collection.Utilisateur)
             .Include(collection => collection.CollectionLivres)
             .Where(collection =>
                 collection.UtilisateurId == utilisateur.UtilisateurId
@@ -54,6 +55,30 @@ public sealed class CollectionsController : ControllerBase
             .ToListAsync(cancellationToken);
 
         return Ok(collections.Select(CollectionDto.DepuisEntite).ToList());
+    }
+
+    [HttpGet("defaut")]
+    public async Task<ActionResult<CollectionDetailDto>> GetDefaultAsync(CancellationToken cancellationToken)
+    {
+        if (!VerifierConfiguration())
+        {
+            return ConfigurationInvalide();
+        }
+
+        var utilisateur = await _serviceAuthentificationUtilisateur.ObtenirUtilisateurActifAsync(User, cancellationToken);
+
+        if (utilisateur is null || !utilisateur.CollectionParDefautId.HasValue)
+        {
+            return NotFound(new { message = "Collection par défaut introuvable." });
+        }
+
+        var collection = await ChargerCollectionUtilisateurAsync(
+            utilisateur.CollectionParDefautId.Value,
+            cancellationToken);
+
+        return collection is null
+            ? NotFound(new { message = "Collection par défaut introuvable." })
+            : Ok(CollectionDetailDto.DepuisEntite(collection));
     }
 
     [HttpGet("{collectionId:int}")]
@@ -135,6 +160,37 @@ public sealed class CollectionsController : ControllerBase
         return Ok(CollectionDto.DepuisEntite(collection));
     }
 
+    [HttpPut("{collectionId:int}/defaut")]
+    public async Task<ActionResult<CollectionDto>> SetDefaultAsync(
+        int collectionId,
+        CancellationToken cancellationToken)
+    {
+        if (!VerifierConfiguration())
+        {
+            return ConfigurationInvalide();
+        }
+
+        var utilisateur = await _serviceAuthentificationUtilisateur.ObtenirUtilisateurActifAsync(User, cancellationToken);
+
+        if (utilisateur is null)
+        {
+            return ConnexionRequise();
+        }
+
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken, suivi: true);
+
+        if (collection is null)
+        {
+            return NotFound(new { message = "Collection introuvable." });
+        }
+
+        utilisateur.CollectionParDefautId = collection.CollectionId;
+        utilisateur.CollectionParDefaut = collection;
+        await _contexte.SaveChangesAsync(cancellationToken);
+
+        return Ok(CollectionDto.DepuisEntite(collection));
+    }
+
     [HttpDelete("{collectionId:int}")]
     public async Task<IActionResult> DeleteAsync(int collectionId, CancellationToken cancellationToken)
     {
@@ -148,6 +204,11 @@ public sealed class CollectionsController : ControllerBase
         if (collection is null)
         {
             return NotFound(new { message = "Collection introuvable." });
+        }
+
+        if (EstCollectionParDefaut(collection))
+        {
+            return Conflict(new { message = "Définissez d’abord une autre collection par défaut." });
         }
 
         collection.DateSuppression = DateTime.UtcNow;
@@ -316,13 +377,20 @@ public sealed class CollectionsController : ControllerBase
             : _contexte.Collections.AsNoTracking();
 
         return requete
+            .Include(collection => collection.Utilisateur)
             .Include(collection => collection.CollectionLivres)
             .ThenInclude(element => element.Livre)
+            .ThenInclude(livre => livre.Edition)
             .SingleOrDefaultAsync(
                 collection =>
                     collection.CollectionId == collectionId
                     && collection.UtilisateurId == utilisateurId.Value
                     && collection.DateSuppression == null,
                 cancellationToken);
+    }
+
+    private bool EstCollectionParDefaut(Collection collection)
+    {
+        return collection.Utilisateur?.CollectionParDefautId == collection.CollectionId;
     }
 }

@@ -11,4 +11,6 @@ public sealed class ConnexionUtilisateurDto
     [Required(ErrorMessage = "Le mot de passe est obligatoire.")]
     [StringLength(50, MinimumLength = 6, ErrorMessage = "Le mot de passe est invalide.")]
     public string MotDePasse { get; init; } = string.Empty;
+
+    public bool SeSouvenirDeMoi { get; init; }
 }

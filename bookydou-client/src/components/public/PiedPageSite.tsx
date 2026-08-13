@@ -1,6 +1,7 @@
-import { ActionIcon, Container, Flex, Group, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
+import { ActionIcon, Container, Group, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { Moon, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import SelecteurLangue from '../entete/SelecteurLangue'
 
 function PiedPageSite() {
@@ -13,15 +14,52 @@ function PiedPageSite() {
   return (
     <footer className="site-footer">
       <Container size="xl">
-        <Flex
-          justify="space-between"
-          align="center"
-          gap="md"
-          wrap="wrap"
-          className="site-footer-inner"
-        >
-          <Text className="site-footer-note">{t('footer.alpha')}</Text>
-          <Group gap="sm" className="site-footer-utilitaires">
+        <div className="site-footer-inner">
+          <div className="site-footer-identite">
+            <Text className="site-footer-copyright">{t('footer.alpha')}</Text>
+            <Text className="site-footer-note">
+              {t('footer.madeBy')}{' '}
+              <a
+                className="site-footer-lien"
+                href="https://tanlatour.fr"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('footer.author')}
+              </a>
+            </Text>
+          </div>
+
+          <nav
+            className="site-footer-navigation"
+            aria-label={t('footer.legalLinksAriaLabel')}
+          >
+            <Group gap="xs" className="site-footer-liens site-footer-liens-editoriaux">
+              <Link className="site-footer-lien" to="/histoire-bookydou">
+                {t('footer.links.bookydouStory')}
+              </Link>
+              <Link className="site-footer-lien" to="/a-propos">
+                {t('footer.links.about')}
+              </Link>
+            </Group>
+
+            <Group gap="xs" className="site-footer-liens site-footer-liens-legaux">
+              <Link className="site-footer-lien" to="/plan-du-site">
+                {t('footer.links.siteMap')}
+              </Link>
+              <Link className="site-footer-lien" to="/mentions-legales">
+                {t('footer.links.legalNotice')}
+              </Link>
+              <Link className="site-footer-lien" to="/confidentialite">
+                {t('footer.links.privacy')}
+              </Link>
+              <Link className="site-footer-lien" to="/cookies">
+                {t('footer.links.cookies')}
+              </Link>
+            </Group>
+          </nav>
+
+          <Group gap="xs" className="site-footer-utilitaires">
             <Tooltip
               label={estThemeSombre ? t('header.switchToLightTheme') : t('header.switchToDarkTheme')}
             >
@@ -49,7 +87,7 @@ function PiedPageSite() {
               }}
             />
           </Group>
-        </Flex>
+        </div>
       </Container>
     </footer>
   )

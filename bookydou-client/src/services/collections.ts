@@ -59,6 +59,31 @@ export async function listerCollections(): Promise<CollectionDto[]> {
   )
 }
 
+export async function recupererCollectionParDefaut(): Promise<CollectionDetailDto> {
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi('/collections/defaut')
+  }
+  catch {
+    throw new ErreurCollectionsApi("Impossible de charger la collection par défaut.")
+  }
+
+  const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'collectionId' in corps) {
+    return corps
+  }
+
+  throw new ErreurCollectionsApi(
+    extraireMessageErreur(
+      estCorpsErreurApi(corps) ? corps : null,
+      "Impossible de charger la collection par défaut.",
+    ),
+    response.status,
+  )
+}
+
 export async function recupererCollection(collectionId: number): Promise<CollectionDetailDto> {
   let response: Response
 
@@ -136,6 +161,33 @@ export async function modifierCollection(
 
   throw new ErreurCollectionsApi(
     extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour la collection."),
+    response.status,
+  )
+}
+
+export async function definirCollectionParDefaut(collectionId: number): Promise<CollectionDto> {
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi(`/collections/${collectionId}/defaut`, {
+      method: 'PUT',
+    })
+  }
+  catch {
+    throw new ErreurCollectionsApi("Impossible de définir la collection par défaut.")
+  }
+
+  const corps = await lireCorpsJson<CollectionDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'collectionId' in corps) {
+    return corps
+  }
+
+  throw new ErreurCollectionsApi(
+    extraireMessageErreur(
+      estCorpsErreurApi(corps) ? corps : null,
+      "Impossible de définir la collection par défaut.",
+    ),
     response.status,
   )
 }

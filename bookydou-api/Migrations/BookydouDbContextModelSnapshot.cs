@@ -110,6 +110,48 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("CollectionLivres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.CompteAuthentificationExterne", b =>
+                {
+                    b.Property<int>("CompteAuthentificationExterneId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("CompteAuthentificationExterneId"));
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateModification")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Fournisseur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("IdentifiantFournisseur")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("UtilisateurId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CompteAuthentificationExterneId");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.HasIndex("Fournisseur", "IdentifiantFournisseur")
+                        .IsUnique();
+
+                    b.ToTable("ComptesAuthentificationExterne", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Edition", b =>
                 {
                     b.Property<int>("EditionId")
@@ -222,6 +264,9 @@ namespace Bookydou.Api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("UtilisateurId"));
 
+                    b.Property<int?>("CollectionParDefautId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("DateCreation")
                         .HasColumnType("datetime(6)");
 
@@ -266,6 +311,8 @@ namespace Bookydou.Api.Migrations
                         .HasColumnType("varchar(100)");
 
                     b.HasKey("UtilisateurId");
+
+                    b.HasIndex("CollectionParDefautId");
 
                     b.HasIndex("Email")
                         .IsUnique();
@@ -336,6 +383,17 @@ namespace Bookydou.Api.Migrations
                     b.Navigation("Livre");
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.CompteAuthentificationExterne", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "Utilisateur")
+                        .WithMany("ComptesAuthentificationExterne")
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Utilisateur");
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Livre", b =>
                 {
                     b.HasOne("Bookydou.Api.Entites.Edition", "Edition")
@@ -344,6 +402,16 @@ namespace Bookydou.Api.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Edition");
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.Utilisateur", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Collection", "CollectionParDefaut")
+                        .WithMany()
+                        .HasForeignKey("CollectionParDefautId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CollectionParDefaut");
                 });
 
             modelBuilder.Entity("GenreLivre", b =>
@@ -394,6 +462,8 @@ namespace Bookydou.Api.Migrations
             modelBuilder.Entity("Bookydou.Api.Entites.Utilisateur", b =>
                 {
                     b.Navigation("Collections");
+
+                    b.Navigation("ComptesAuthentificationExterne");
                 });
 #pragma warning restore 612, 618
         }

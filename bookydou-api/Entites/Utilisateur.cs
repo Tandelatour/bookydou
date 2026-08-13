@@ -26,5 +26,11 @@ public sealed class Utilisateur
 
     public DateTime? DateSuppression { get; set; }
 
+    public int? CollectionParDefautId { get; set; }
+
     public ICollection<Collection> Collections { get; set; } = [];
+
+    public ICollection<CompteAuthentificationExterne> ComptesAuthentificationExterne { get; set; } = [];
+
+    public Collection? CollectionParDefaut { get; set; }
 }

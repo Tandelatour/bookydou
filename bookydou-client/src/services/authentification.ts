@@ -3,6 +3,7 @@ import type {
   UtilisateurConnecteDto,
 } from '../dto/utilisateurs/ConnexionUtilisateurDto'
 import {
+  API_BASE_URL,
   envoyerRequeteApi,
   lireCorpsJson,
   type CorpsErreurApi,
@@ -45,6 +46,7 @@ export async function connecterUtilisateur(
       body: JSON.stringify({
         loginOuEmail: donnees.loginOuEmail,
         motDePasse: donnees.motDePasse,
+        seSouvenirDeMoi: donnees.seSouvenirDeMoi,
       }),
     })
   }
@@ -66,6 +68,21 @@ export async function connecterUtilisateur(
     extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Identifiants incorrects.'),
     response.status,
   )
+}
+
+export type FournisseurAuthentificationExterne = 'google' | 'microsoft'
+
+export function construireUrlAuthentificationExterne(
+  fournisseur: FournisseurAuthentificationExterne,
+  seSouvenirDeMoi: boolean,
+  retour: '/connexion' | '/inscription',
+) {
+  const parametres = new URLSearchParams({
+    seSouvenirDeMoi: String(seSouvenirDeMoi),
+    retour,
+  })
+
+  return `${API_BASE_URL}/auth/externe/${fournisseur}?${parametres.toString()}`
 }
 
 export async function deconnecterUtilisateur(): Promise<void> {

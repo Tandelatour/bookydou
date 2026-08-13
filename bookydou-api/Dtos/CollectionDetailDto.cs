@@ -8,6 +8,7 @@ public sealed record CollectionDetailDto(
     string? Description,
     DateTime DateCreation,
     DateTime? DateModification,
+    bool EstParDefaut,
     IReadOnlyList<CollectionLivreDto> Livres)
 {
     public static CollectionDetailDto DepuisEntite(Collection collection)
@@ -18,6 +19,7 @@ public sealed record CollectionDetailDto(
             collection.Description,
             collection.DateCreation,
             collection.DateModification,
+            collection.Utilisateur?.CollectionParDefautId == collection.CollectionId,
             collection.CollectionLivres
                 .OrderBy(element => element.Livre.Titre)
                 .Select(CollectionLivreDto.DepuisEntite)

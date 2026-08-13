@@ -8,6 +8,7 @@ public sealed record CollectionLivreDto(
     string Titre,
     string AuteurTexte,
     string? Editeur,
+    string? EditionNom,
     DateTime? DatePublication,
     string? ImageUrl,
     bool Lu)
@@ -20,6 +21,7 @@ public sealed record CollectionLivreDto(
             collectionLivre.Livre.Titre,
             collectionLivre.Livre.AuteurTexte,
             collectionLivre.Livre.Editeur,
+            collectionLivre.Livre.Edition?.Nom,
             collectionLivre.Livre.DatePublication,
             collectionLivre.Livre.ImageUrl,
             collectionLivre.Lu);

@@ -11,6 +11,9 @@ namespace Bookydou.Api.Services;
 
 public sealed class ServiceAuthentificationUtilisateur
 {
+    private static readonly TimeSpan DureeSessionCourte = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan DureeSessionLongue = TimeSpan.FromDays(30);
+
     private readonly BookydouDbContext _contexte;
     private readonly IPasswordHasher<Utilisateur> _passwordHasher;
 
@@ -51,7 +54,10 @@ public sealed class ServiceAuthentificationUtilisateur
             : utilisateur;
     }
 
-    public async Task ConnecterAsync(HttpContext contexteHttp, Utilisateur utilisateur)
+    public async Task ConnecterAsync(
+        HttpContext contexteHttp,
+        Utilisateur utilisateur,
+        bool seSouvenirDeMoi = false)
     {
         var claims = new List<Claim>
         {
@@ -69,8 +75,9 @@ public sealed class ServiceAuthentificationUtilisateur
         var proprietesAuthentification = new AuthenticationProperties
         {
             AllowRefresh = true,
-            ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7),
-            IsPersistent = true,
+            ExpiresUtc = DateTimeOffset.UtcNow.Add(
+                seSouvenirDeMoi ? DureeSessionLongue : DureeSessionCourte),
+            IsPersistent = seSouvenirDeMoi,
         };
 
         await contexteHttp.SignInAsync(

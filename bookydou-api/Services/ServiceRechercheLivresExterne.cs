@@ -43,7 +43,7 @@ public sealed class ServiceRechercheLivresExterne
         var suggestionsFusionnees = new List<CreerLivreDto>(resultatOpenLibrary.Suggestions);
         var suggestionsDedupliquees = DedupliquerSuggestions(suggestionsFusionnees, nombreMax);
 
-        if (suggestionsDedupliquees.Count >= nombreMax)
+        if (suggestionsDedupliquees.Count > 0)
         {
             return suggestionsDedupliquees;
         }
@@ -160,19 +160,23 @@ public sealed class ServiceRechercheLivresExterne
         string url,
         CancellationToken cancellationToken)
     {
+        using var delaiRequeteExterne = new CancellationTokenSource(DelaiMaxRequeteExterne);
+        using var annulationRequete = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            delaiRequeteExterne.Token);
+
         try
         {
             using var response = await _httpClient
-                .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
-                .WaitAsync(DelaiMaxRequeteExterne, cancellationToken);
+                .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, annulationRequete.Token);
 
             if (!response.IsSuccessStatusCode)
             {
                 return new ResultatReponseJson<T>(default, (int)response.StatusCode);
             }
 
-            await using var flux = await response.Content.ReadAsStreamAsync(cancellationToken);
-            var corps = await JsonSerializer.DeserializeAsync<T>(flux, OptionsJson, cancellationToken);
+            await using var flux = await response.Content.ReadAsStreamAsync(annulationRequete.Token);
+            var corps = await JsonSerializer.DeserializeAsync<T>(flux, OptionsJson, annulationRequete.Token);
 
             return new ResultatReponseJson<T>(corps, null);
         }
@@ -180,17 +184,14 @@ public sealed class ServiceRechercheLivresExterne
         {
             return new ResultatReponseJson<T>(default, 503);
         }
-        catch (TimeoutException)
+        catch (OperationCanceledException) when (delaiRequeteExterne.IsCancellationRequested
+            && !cancellationToken.IsCancellationRequested)
         {
             return new ResultatReponseJson<T>(default, 504);
         }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
-            return new ResultatReponseJson<T>(default, 504);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
+            return new ResultatReponseJson<T>(default, 499);
         }
         catch (JsonException)
         {

@@ -4,6 +4,7 @@ export type CollectionLivreDto = {
   titre: string
   auteurTexte: string
   editeur: string | null
+  editionNom: string | null
   datePublication: string | null
   imageUrl: string | null
   lu: boolean
@@ -15,6 +16,7 @@ export type CollectionDto = {
   description: string | null
   dateCreation: string
   dateModification: string | null
+  estParDefaut: boolean
   nombreLivres: number
   nombreLivresLus: number
 }
@@ -25,6 +27,7 @@ export type CollectionDetailDto = {
   description: string | null
   dateCreation: string
   dateModification: string | null
+  estParDefaut: boolean
   livres: CollectionLivreDto[]
 }
 

@@ -18,38 +18,270 @@
   },
   "hero": {
     "badge": "Votre bibliothèque personnelle",
-    "title": "Gérez vos collections de livres simplement !",
-    "description": "Bookydou vous aide à organiser votre bibliothèque, à suivre vos lectures et à retrouver vos envies en un clin d'œil.",
-    "primaryCta": "Commencer",
-    "secondaryCta": "Voir les fonctionnalités",
-    "cardSimpleLabel": "Simple",
-    "cardSimpleText": "Ajoutez, classez et retrouvez vos livres facilement.",
-    "cardPracticalLabel": "Pratique",
-    "cardPracticalText": "Une bibliothèque plus claire pour choisir plus facilement vos prochaines lectures."
+    "title": "Votre bibliothèque, enfin bien organisée.",
+    "description": "Ajoutez vos livres, organisez vos collections, suivez vos lectures et retrouvez facilement votre prochaine lecture.",
+    "primaryCta": "Commencer gratuitement →",
+    "secondaryCta": "Voir les fonctionnalités"
   },
   "features": {
     "sectionKicker": "Pourquoi Bookydou",
-    "sectionTitle": "Une façon simple de profiter pleinement de votre bibliothèque.",
+    "sectionTitle": "Une gestion plus claire pour vos livres.",
+    "sectionDescription": "Les essentiels pour ranger, suivre et retrouver vos lectures sans effort.",
     "items": {
       "search": {
-        "kicker": "Recherche rapide",
-        "title": "Retrouvez vos livres",
-        "description": "Ajoutez un ouvrage en quelques instants et retrouvez-le facilement quand vous en avez besoin."
+        "kicker": "Bibliothèque claire",
+        "title": "Toutes vos lectures au même endroit",
+        "description": "Gardez vos livres, vos envies et vos lectures terminées dans un espace simple à parcourir."
       },
       "reading": {
-        "kicker": "Au quotidien",
-        "title": "Suivez vos lectures",
-        "description": "Gardez à portée de main les livres lus, en cours ou à découvrir plus tard."
+        "kicker": "Rangement personnel",
+        "title": "Créez vos propres collections",
+        "description": "Classez vos livres par thème, série, priorité ou envie du moment."
       },
       "collections": {
-        "kicker": "Collection claire",
-        "title": "Organisez vos envies",
-        "description": "Classez votre bibliothèque par thèmes, par séries, par coups de cœur ou selon vos envies de lecture."
+        "kicker": "Choix plus simple",
+        "title": "Retrouvez votre prochaine lecture",
+        "description": "Repérez vite ce qui est à lire, en cours ou déjà lu pour choisir la suite naturellement."
+      }
+    }
+  },
+  "preview": {
+    "ariaLabel": "Aperçu de l'interface Bookydou",
+    "imageAlt": "Aperçu {{numero}} de l'interface Bookydou",
+    "previousSlide": "Voir l'aperçu précédent",
+    "nextSlide": "Voir l'aperçu suivant",
+    "goToSlide": "Voir l'aperçu {{numero}}",
+    "label": "Aperçu produit",
+    "title": "Ma bibliothèque",
+    "totalBooks": "128 livres",
+    "searchPlaceholder": "Rechercher un titre, un auteur ou une collection",
+    "collectionsTitle": "Collections",
+    "currentTitle": "Lecture suivie",
+    "currentMeta": "4 livres affichés",
+    "progressTitle": "Objectif lecture",
+    "progressMeta": "18 livres lus cette année",
+    "statuses": {
+      "toRead": "À lire",
+      "inProgress": "En cours",
+      "read": "Lu"
+    },
+    "collections": {
+      "romans": {
+        "name": "Romans",
+        "count": "42"
+      },
+      "aLire": {
+        "name": "À lire",
+        "count": "16"
+      },
+      "favoris": {
+        "name": "Favoris",
+        "count": "9"
+      }
+    },
+    "books": {
+      "dune": {
+        "shortTitle": "Dune",
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "status": "En cours"
+      },
+      "hobbit": {
+        "shortTitle": "Hobbit",
+        "title": "Le Hobbit",
+        "author": "J. R. R. Tolkien",
+        "status": "Lu"
+      },
+      "fondation": {
+        "shortTitle": "Fondation",
+        "title": "Fondation",
+        "author": "Isaac Asimov",
+        "status": "À lire"
+      },
+      "sido": {
+        "shortTitle": "Sido",
+        "title": "Sido",
+        "author": "Colette",
+        "status": "À lire"
       }
     }
   },
   "footer": {
-    "alpha": "2026 - Bookydou - Alpha"
+    "alpha": "© 2026 BookyDou",
+    "madeBy": "Créé par",
+    "author": "Tan Latour",
+    "legalLinksAriaLabel": "Liens d'information",
+    "links": {
+      "bookydouStory": "L'histoire de BookyDou",
+      "about": "À propos",
+      "siteMap": "Plan du site",
+      "legalNotice": "Mentions légales",
+      "privacy": "Confidentialité",
+      "cookies": "Cookies"
+    }
+  },
+  "legalPages": {
+    "eyebrow": "Informations"
+  },
+  "editorialPages": {
+    "eyebrow": "À propos"
+  },
+  "bookydouStory": {
+    "title": "L'histoire de BookyDou",
+    "description": "Un projet personnel pensé comme une application simple, utile et évolutive.",
+    "surTitre": "Origine du projet",
+    "titreEditorial": "Une bibliothèque plus claire, pour tout le monde.",
+    "paragraphes": [
+      "BookyDou est né d'une idée simple : rendre une bibliothèque personnelle plus claire, plus agréable et plus facile à parcourir.",
+      "L'application aide à rassembler ses livres, créer ses collections, suivre ses lectures et retrouver rapidement ce que l'on veut lire ensuite.",
+      "Le projet est pensé pour rester accessible, y compris pour les personnes moins à l'aise avec l'informatique. L'objectif n'est pas d'ajouter de la complexité, mais de proposer un espace simple, lisible et rassurant.",
+      "BookyDou évoluera progressivement autour des besoins réels : mieux ranger, mieux retrouver, mieux suivre, sans perdre le plaisir de parcourir sa bibliothèque."
+    ]
+  },
+  "aboutCreator": {
+    "title": "À propos",
+    "description": "Le parcours du créateur de BookyDou.",
+    "surTitre": "Créateur de BookyDou",
+    "titreEditorial": "Un parcours créatif devenu logiciel.",
+    "paragraphes": [
+      "Je suis Tan Latour, créateur de BookyDou et développeur chez ELA Software depuis août 2024.",
+      "Avant le développement, mon parcours est passé par les arts appliqués, le graphisme et le tatouage. Cette culture visuelle et artisanale influence encore ma manière de concevoir des interfaces : simples, lisibles et pensées pour les personnes qui les utilisent.",
+      "Aujourd'hui, je travaille notamment autour du développement en C#, de DevExpress et de PostgreSQL, avec une attention particulière portée à la clarté des usages, à la qualité visuelle et aux outils qui peuvent évoluer sur mesure.",
+      "En dehors du code, je reste attaché à la création sous plusieurs formes : reconstitution historique, jeu de rôle, couture, cuir, forge, peinture de figurines et impression 3D. Cette pratique manuelle nourrit aussi ma manière de construire des projets numériques, avec patience, détail et intention."
+    ],
+    "liens": [
+      {
+        "etiquette": "Découvrir mon portfolio",
+        "href": "https://tanlatour.fr"
+      },
+      {
+        "etiquette": "LinkedIn",
+        "href": "https://www.linkedin.com/in/tan-latour-b1159b257/"
+      }
+    ]
+  },
+  "siteMap": {
+    "title": "Plan du site",
+    "description": "Les principaux accès de BookyDou.",
+    "sections": [
+      {
+        "titre": "Pages publiques",
+        "liens": [
+          { "etiquette": "Accueil", "to": "/" },
+          { "etiquette": "Connexion", "to": "/connexion" },
+          { "etiquette": "Inscription", "to": "/inscription" },
+          { "etiquette": "L'histoire de BookyDou", "to": "/histoire-bookydou" },
+          { "etiquette": "À propos", "to": "/a-propos" }
+        ]
+      },
+      {
+        "titre": "Espace personnel",
+        "paragraphes": [
+          "Ces pages sont accessibles après connexion."
+        ],
+        "liens": [
+          { "etiquette": "Mes collections", "to": "/mes-collections" },
+          { "etiquette": "Ajouter un livre", "to": "/livres/ajout" },
+          { "etiquette": "Profil", "to": "/profil" }
+        ]
+      },
+      {
+        "titre": "Informations",
+        "liens": [
+          { "etiquette": "Mentions légales", "to": "/mentions-legales" },
+          { "etiquette": "Confidentialité", "to": "/confidentialite" },
+          { "etiquette": "Cookies", "to": "/cookies" }
+        ]
+      }
+    ]
+  },
+  "legalNotice": {
+    "title": "Mentions légales",
+    "description": "Les informations relatives à l'édition et à la publication de BookyDou.",
+    "sections": [
+      {
+        "titre": "Éditeur",
+        "paragraphes": [
+          "BookyDou est édité par Tan Latour, personne physique.",
+          "Le directeur de la publication est Tan Latour."
+        ],
+        "liens": [
+          { "etiquette": "Contacter Tan Latour", "href": "https://tanlatour.fr" }
+        ]
+      },
+      {
+        "titre": "Hébergement",
+        "paragraphes": [
+          "Les informations relatives à l'hébergeur sont à compléter avant la mise en production officielle."
+        ]
+      },
+      {
+        "titre": "Propriété intellectuelle",
+        "paragraphes": [
+          "BookyDou, son interface, ses textes, ses éléments visuels, son logo et ses contenus sont protégés.",
+          "Toute reproduction ou réutilisation non autorisée est interdite."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "description": "La manière dont BookyDou utilise les données nécessaires au fonctionnement du service.",
+    "sections": [
+      {
+        "titre": "Données concernées",
+        "paragraphes": [
+          "BookyDou peut traiter les informations liées au compte, à la connexion, au profil, aux collections, aux livres et aux statuts de lecture."
+        ]
+      },
+      {
+        "titre": "Utilisation",
+        "paragraphes": [
+          "Ces données servent à créer et sécuriser le compte, gérer la bibliothèque personnelle, organiser les collections et retrouver les lectures."
+        ]
+      },
+      {
+        "titre": "Session et préférences",
+        "paragraphes": [
+          "BookyDou utilise des cookies techniques nécessaires à l'authentification et au maintien de la session.",
+          "La préférence de langue peut être conservée dans le stockage local du navigateur."
+        ]
+      },
+      {
+        "titre": "Droits",
+        "paragraphes": [
+          "Pour toute demande concernant vos données personnelles, vous pouvez contacter Tan Latour."
+        ],
+        "liens": [
+          { "etiquette": "Contacter Tan Latour", "href": "https://tanlatour.fr" }
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "title": "Cookies",
+    "description": "Les informations sur les cookies et traceurs utilisés par BookyDou.",
+    "sections": [
+      {
+        "titre": "Cookies nécessaires",
+        "paragraphes": [
+          "BookyDou utilise uniquement les cookies techniques nécessaires à la connexion, à la sécurité et au maintien de la session."
+        ]
+      },
+      {
+        "titre": "Préférences locales",
+        "paragraphes": [
+          "La langue choisie peut être enregistrée dans le stockage local du navigateur afin de conserver votre préférence."
+        ]
+      },
+      {
+        "titre": "Aucun traceur non essentiel",
+        "paragraphes": [
+          "BookyDou n'utilise pas de cookies publicitaires, marketing ou analytics dans cette version.",
+          "Cette page sera mise à jour si des outils de mesure d'audience ou des traceurs non essentiels sont ajoutés."
+        ]
+      }
+    ]
   },
   "publicPages": {
     "eyebrow": "Accès Bookydou",
@@ -130,12 +362,25 @@
           "placeholder": "Votre mot de passe"
         }
       },
+      "rememberMe": "Se souvenir de moi",
       "errors": {
         "fixFields": "Renseignez les champs.",
         "loginRequired": "Le login ou l'e-mail est obligatoire.",
         "passwordRequired": "Le mot de passe est obligatoire.",
         "unexpected": "Connexion impossible."
       }
+    }
+  },
+  "authExternal": {
+    "separator": "ou",
+    "google": "Continuer avec Google",
+    "microsoft": "Continuer avec Microsoft",
+    "errors": {
+      "default": "Connexion externe impossible.",
+      "emailAlreadyUsed": "Cette adresse e-mail est déjà utilisée avec un compte Bookydou.",
+      "incompleteConfiguration": "Ce service de connexion n'est pas encore configuré.",
+      "invalidExternalAccount": "Le compte externe n'a pas pu être vérifié.",
+      "unknownProvider": "Ce service de connexion n'est pas disponible."
     }
   },
   "profile": {
@@ -191,7 +436,24 @@
     "open": "Ouvrir",
     "empty": "Aucune collection pour le moment.",
     "noDescription": "Aucune description.",
-    "summary": "{{lus}} lu(s) sur {{total}} livre(s)"
+    "summary": "{{lus}} lu(s) sur {{total}} livre(s)",
+    "totalBooks": "Livres au total",
+    "readBooks": "Livres lus",
+    "defaultBadge": "Collection par défaut",
+    "currentDefault": "Collection par défaut",
+    "setDefault": "Définir par défaut",
+    "defaultError": "Impossible de définir la collection par défaut.",
+    "deleteAriaLabel": "Supprimer la collection {{nom}}",
+    "deleteModal": {
+      "title": "Supprimer cette collection ?",
+      "message": "Êtes-vous sûr de vouloir supprimer cette collection ?",
+      "collectionName": "« {{nom}} »",
+      "warning": "Son contenu ne sera plus accessible dans cette collection. {{count}} livre(s) sont concerné(s).",
+      "defaultWarning": "Cette collection est définie par défaut. Choisissez une autre collection par défaut avant de la supprimer.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer la collection",
+      "confirmIn": "Confirmer dans {{count}} s"
+    }
   },
   "collectionForm": {
     "loading": "Chargement de la collection...",
@@ -204,6 +466,7 @@
     "editDescription": "Ajustez le nom et la description de votre collection.",
     "createAction": "Créer la collection",
     "editAction": "Enregistrer les changements",
+    "defaultName": "Ma bibliothèque",
     "fields": {
       "nom": "Nom",
       "description": "Description"
@@ -253,6 +516,31 @@
     "searchInputLabel": "Recherche",
     "searchInputPlaceholder": "ISBN, titre ou auteur",
     "searchAction": "Rechercher",
+    "scanner": {
+      "openAction": "Scanner avec la caméra",
+      "title": "Scanner un ISBN",
+      "description": "Placez le code-barres du livre dans le cadre.",
+      "fixedDescription": "Vérifiez l'image fixe ou utilisez la lecture des chiffres imprimés.",
+      "cameraLabel": "Caméra",
+      "starting": "Démarrage de la caméra...",
+      "barcodeHint": "La lecture du code-barres est prioritaire.",
+      "fixedHint": "La caméra est arrêtée. L'image reste uniquement dans le navigateur.",
+      "fixedImageAlt": "Capture fixe du livre",
+      "captureAction": "Capturer une image",
+      "uploadAction": "Charger une photo",
+      "retryAction": "Nouvelle capture",
+      "confirmAction": "Valider le scan",
+      "detected": "ISBN détecté : {{isbn}}. Touchez l'image ou validez pour rechercher.",
+      "invalidBarcode": "Ce code-barres ne correspond pas à un ISBN de livre.",
+      "cameraUnavailable": "Aucune caméra compatible n'est disponible.",
+      "permissionDenied": "L'accès à la caméra a été refusé. Vous pouvez saisir l'ISBN manuellement.",
+      "ocrAction": "Lire les chiffres imprimés",
+      "ocrProgress": "Lecture des chiffres... {{progression}} %",
+      "ocrNoResult": "Aucun ISBN valide n'a été reconnu. Recommencez avec une image plus nette.",
+      "ocrError": "La lecture des chiffres est momentanément impossible.",
+      "imageUnavailable": "La vidéo n'est pas encore prête. Patientez un instant.",
+      "cancel": "Fermer"
+    },
     "searchHintIsbn": "ISBN détecté",
     "searchHintText": "Titre ou auteur",
     "searchResultCount": "{{count}} résultat(s)",

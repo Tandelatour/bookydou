@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
-import { PencilLine, Search } from 'lucide-react'
+import { PencilLine, ScanLine, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { extraireAnneePublication } from '../../utils/livres'
 import CouvertureLivre from './CouvertureLivre'
 import ListeResultatsRechercheLivre from './ListeResultatsRechercheLivre'
 import MenuSuggestionsRechercheLivre from './MenuSuggestionsRechercheLivre'
+import ScannerIsbn from './ScannerIsbn'
 
 type PanneauRechercheLivreProps = {
   collectionId: string | null
@@ -20,6 +21,7 @@ type PanneauRechercheLivreProps = {
   onChoisirSuggestion: (suggestion: CreerLivreDto) => void
   onCompleterManuellement: () => void
   onCreerDepuisSelection: () => Promise<void>
+  onIsbnDetecte: (isbn: string) => void
   onRecherche: () => Promise<void>
   onTermeRechercheChange: (termeRecherche: string) => void
   suggestionSelectionnee: CreerLivreDto | null
@@ -40,6 +42,7 @@ function PanneauRechercheLivre({
   onChoisirSuggestion,
   onCompleterManuellement,
   onCreerDepuisSelection,
+  onIsbnDetecte,
   onRecherche,
   onTermeRechercheChange,
   suggestionSelectionnee,
@@ -50,6 +53,7 @@ function PanneauRechercheLivre({
 }: PanneauRechercheLivreProps) {
   const { t } = useTranslation()
   const [menuSuggestionsOuvert, setMenuSuggestionsOuvert] = useState(false)
+  const [scannerOuvert, setScannerOuvert] = useState(false)
   const menuSuggestionsVisible = menuSuggestionsOuvert && (
     estEnCoursSuggestion ||
     livreExistantInstantane !== null ||
@@ -96,17 +100,42 @@ function PanneauRechercheLivre({
             termeRecherche={termeRecherche}
           />
         </div>
-        <Button
-          type="submit"
-          radius="xl"
-          color="forest"
-          loading={estEnCoursRecherche}
-          leftSection={<Search size={18} aria-hidden="true" />}
-          className="ajout-livre-bouton-recherche"
-        >
-          {t('books.searchAction')}
-        </Button>
+        <Group gap="sm" className="ajout-livre-actions-recherche">
+          <Button
+            type="button"
+            radius="xl"
+            variant="light"
+            color="forest"
+            leftSection={<ScanLine size={18} aria-hidden="true" />}
+            onClick={() => {
+              setScannerOuvert(true)
+            }}
+          >
+            {t('books.scanner.openAction')}
+          </Button>
+          <Button
+            type="submit"
+            radius="xl"
+            color="forest"
+            loading={estEnCoursRecherche}
+            leftSection={<Search size={18} aria-hidden="true" />}
+            className="ajout-livre-bouton-recherche"
+          >
+            {t('books.searchAction')}
+          </Button>
+        </Group>
       </form>
+
+      <ScannerIsbn
+        ouvert={scannerOuvert}
+        onFermer={() => {
+          setScannerOuvert(false)
+        }}
+        onIsbnDetecte={(isbn) => {
+          setScannerOuvert(false)
+          onIsbnDetecte(isbn)
+        }}
+      />
 
       {livreExistant ? (
         <Paper className="espace-utilisateur-carte espace-utilisateur-carte-secondaire" radius="xl" p="lg">

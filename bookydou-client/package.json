@@ -13,13 +13,18 @@
   "dependencies": {
     "@mantine/core": "^9.4.1",
     "@mantine/hooks": "^9.4.1",
+    "@zxing/browser": "0.1.5",
+    "@zxing/library": "0.21.3",
+    "barcode-detector": "3.2.1",
     "i18next": "^26.3.6",
     "lucide-react": "^1.21.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-easy-crop": "^6.2.3",
     "react-i18next": "^17.0.9",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "tesseract.js": "^7.0.0",
+    "zxing-wasm": "3.1.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",

@@ -16,17 +16,15 @@ import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
 
-const valeursInitiales: CreerCollectionDto = {
-  nom: '',
-  description: '',
-}
-
 function FormulaireCollectionView() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { collectionId } = useParams()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
-  const [valeurs, setValeurs] = useState<CreerCollectionDto>(valeursInitiales)
+  const [valeurs, setValeurs] = useState<CreerCollectionDto>(() => ({
+    nom: collectionId ? '' : t('collectionForm.defaultName'),
+    description: '',
+  }))
   const [chargement, setChargement] = useState(Boolean(collectionId))
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)

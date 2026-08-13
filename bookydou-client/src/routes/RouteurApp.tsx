@@ -1,16 +1,22 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import RouteProtegee from '../components/public/RouteProtegee'
+import AProposView from '../views/AProposView'
 import AccueilView from '../views/AccueilView'
 import AccueilUtilisateurView from '../views/AccueilUtilisateurView'
 import AjouterLivreView from '../views/AjouterLivreView'
 import ConnexionView from '../views/ConnexionView'
+import ConfidentialiteView from '../views/ConfidentialiteView'
+import CookiesView from '../views/CookiesView'
 import DetailCollectionView from '../views/DetailCollectionView'
 import DetailLivreView from '../views/DetailLivreView'
 import ErreurRouteView from '../views/ErreurRouteView'
 import EditerLivreView from '../views/EditerLivreView'
 import FormulaireCollectionView from '../views/FormulaireCollectionView'
+import HistoireBookydouView from '../views/HistoireBookydouView'
 import InscriptionView from '../views/InscriptionView'
+import MentionsLegalesView from '../views/MentionsLegalesView'
 import MesCollectionsView from '../views/MesCollectionsView'
+import PlanDuSiteView from '../views/PlanDuSiteView'
 import ProfilView from '../views/ProfilView'
 
 const elementErreurRoute = <ErreurRouteView />
@@ -29,6 +35,36 @@ const routeur = createBrowserRouter([
   {
     path: '/inscription',
     element: <InscriptionView />,
+    errorElement: elementErreurRoute,
+  },
+  {
+    path: '/histoire-bookydou',
+    element: <HistoireBookydouView />,
+    errorElement: elementErreurRoute,
+  },
+  {
+    path: '/a-propos',
+    element: <AProposView />,
+    errorElement: elementErreurRoute,
+  },
+  {
+    path: '/plan-du-site',
+    element: <PlanDuSiteView />,
+    errorElement: elementErreurRoute,
+  },
+  {
+    path: '/mentions-legales',
+    element: <MentionsLegalesView />,
+    errorElement: elementErreurRoute,
+  },
+  {
+    path: '/confidentialite',
+    element: <ConfidentialiteView />,
+    errorElement: elementErreurRoute,
+  },
+  {
+    path: '/cookies',
+    element: <CookiesView />,
     errorElement: elementErreurRoute,
   },
   {

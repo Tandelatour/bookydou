@@ -52,6 +52,9 @@ function MenuSuggestionsRechercheLivre({
             <Text component="span" className="ajout-livre-menu-texte">
               {rendreTexteSuggestion(livreExistant.titre, termeRecherche)}
             </Text>
+            <Text component="span" className="ajout-livre-menu-meta">
+              {livreExistant.auteurTexte}
+            </Text>
           </div>
           <Badge radius="xl" variant="light" color="forest">
             {t('books.searchAutocompleteExisting')}
@@ -82,6 +85,9 @@ function MenuSuggestionsRechercheLivre({
             <div className="ajout-livre-menu-contenu">
               <Text component="span" className="ajout-livre-menu-texte">
                 {rendreTexteSuggestion(titreSuggestion, termeRecherche)}
+              </Text>
+              <Text component="span" className="ajout-livre-menu-meta">
+                {construireMetaSuggestion(suggestion)}
               </Text>
             </div>
           </button>
@@ -119,6 +125,16 @@ function rendreTexteSuggestion(titreSuggestion: string, termeRecherche: string) 
       <span className="ajout-livre-menu-complement">{fin}</span>
     </>
   )
+}
+
+function construireMetaSuggestion(suggestion: CreerLivreDto) {
+  return [
+    suggestion.auteurTexte,
+    suggestion.editeur,
+    suggestion.isbn,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 export default MenuSuggestionsRechercheLivre

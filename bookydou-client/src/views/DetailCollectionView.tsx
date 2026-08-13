@@ -1,10 +1,11 @@
 import { Alert, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
-import { CircleAlert, Pencil, Plus } from 'lucide-react'
+import { BookOpenCheck, CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import GrilleLivresCollection from '../components/collections/GrilleLivresCollection'
 import ListeLivresCollection from '../components/collections/ListeLivresCollection'
+import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import SelecteurAffichageLivresCollection, {
   type ModeAffichageLivresCollection,
 } from '../components/collections/SelecteurAffichageLivresCollection'
@@ -30,6 +31,8 @@ function DetailCollectionView() {
   const [chargement, setChargement] = useState(true)
   const [modeAffichage, setModeAffichage] = useState<ModeAffichageLivresCollection>('liste')
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
+  const [modalSuppressionOuverte, setModalSuppressionOuverte] = useState(false)
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false)
 
   useEffect(() => {
     async function chargerCollection() {
@@ -98,6 +101,8 @@ function DetailCollectionView() {
       return
     }
 
+    setSuppressionEnCours(true)
+
     try {
       await supprimerCollection(Number(collectionId))
       void navigate('/mes-collections', { replace: true })
@@ -108,6 +113,9 @@ function DetailCollectionView() {
           ? erreur.message
           : t('collectionDetail.deleteError'),
       )
+    }
+    finally {
+      setSuppressionEnCours(false)
     }
   }
 
@@ -141,16 +149,45 @@ function DetailCollectionView() {
             <Paper className="espace-utilisateur-carte collection-detail-outils" radius="xl" p="lg">
               <Group justify="space-between" align="center" className="collection-detail-barre-actions">
                 <Group className="collection-detail-actions">
-                  <Button component={Link} to={`/livres/ajout?collectionId=${collection.collectionId}`} color="forest" radius="xl" leftSection={<Plus size={18} aria-hidden="true" />}>
+                  <Button
+                    className="collection-detail-action-principale"
+                    component={Link}
+                    to={`/livres/ajout?collectionId=${collection.collectionId}`}
+                    color="forest"
+                    radius="xl"
+                    leftSection={<Plus size={18} aria-hidden="true" />}
+                  >
                     {t('collectionDetail.addBook')}
                   </Button>
-                  <Button component={Link} to={`/collections/${collection.collectionId}/modifier`} radius="xl" variant="light" color="forest" leftSection={<Pencil size={18} aria-hidden="true" />}>
+                  <Button
+                    component={Link}
+                    to={`/collections/${collection.collectionId}/modifier`}
+                    radius="xl"
+                    variant="light"
+                    color="forest"
+                    leftSection={<Pencil size={18} aria-hidden="true" />}
+                  >
                     {t('collectionDetail.edit')}
                   </Button>
-                  <Button radius="xl" variant="light" color="olive" onClick={() => void toutMarquerCommeLu()}>
+                  <Button
+                    radius="xl"
+                    variant="subtle"
+                    color="forest"
+                    leftSection={<BookOpenCheck size={18} aria-hidden="true" />}
+                    onClick={() => void toutMarquerCommeLu()}
+                  >
                     {t('collectionDetail.markAllRead')}
                   </Button>
-                  <Button radius="xl" variant="subtle" color="red" onClick={() => void supprimerCetteCollection()}>
+                  <Button
+                    className="collection-detail-action-danger"
+                    radius="xl"
+                    variant="light"
+                    color="red"
+                    leftSection={<Trash2 size={18} aria-hidden="true" />}
+                    onClick={() => {
+                      setModalSuppressionOuverte(true)
+                    }}
+                  >
                     {t('collectionDetail.delete')}
                   </Button>
                 </Group>
@@ -190,6 +227,22 @@ function DetailCollectionView() {
                 <Text className="espace-utilisateur-texte">{t('collectionDetail.empty')}</Text>
               </Paper>
             )}
+
+            <ModalSuppressionCollection
+              ouverte={modalSuppressionOuverte}
+              nomCollection={collection.nom}
+              nombreLivres={collection.livres.length}
+              estCollectionParDefaut={collection.estParDefaut}
+              suppressionEnCours={suppressionEnCours}
+              onFermer={() => {
+                if (!suppressionEnCours) {
+                  setModalSuppressionOuverte(false)
+                }
+              }}
+              onConfirmer={() => {
+                void supprimerCetteCollection()
+              }}
+            />
           </>
         ) : null}
       </Stack>

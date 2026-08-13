@@ -1,21 +1,40 @@
-import { Alert, Button, Loader, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
-import { CircleAlert, Plus } from 'lucide-react'
+import { ActionIcon, Alert, Badge, Button, Group, Loader, Paper, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core'
+import { Check, CircleAlert, Plus, Star, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import type { CollectionDto } from '../dto/collections/CollectionDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import { ErreurCollectionsApi, listerCollections } from '../services/collections'
+import {
+  definirCollectionParDefaut,
+  ErreurCollectionsApi,
+  listerCollections,
+  supprimerCollection,
+} from '../services/collections'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
 
 function MesCollectionsView() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
   const [collections, setCollections] = useState<CollectionDto[]>([])
   const [chargement, setChargement] = useState(true)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
+  const [collectionASupprimer, setCollectionASupprimer] = useState<CollectionDto | null>(null)
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false)
+  const [collectionParDefautEnCours, setCollectionParDefautEnCours] = useState<number | null>(null)
+  const collectionsTriees = [...collections].sort((premiereCollection, secondeCollection) => {
+    if (premiereCollection.estParDefaut === secondeCollection.estParDefaut) {
+      return premiereCollection.nom.localeCompare(secondeCollection.nom, 'fr', {
+        sensitivity: 'base',
+      })
+    }
+
+    return premiereCollection.estParDefaut ? -1 : 1
+  })
 
   useEffect(() => {
     async function chargerCollections() {
@@ -45,6 +64,61 @@ function MesCollectionsView() {
     void chargerCollections()
   }, [actualiserUtilisateurConnecte, t])
 
+  async function confirmerSuppressionCollection() {
+    if (!collectionASupprimer) {
+      return
+    }
+
+    setSuppressionEnCours(true)
+    setMessageErreur(null)
+
+    try {
+      await supprimerCollection(collectionASupprimer.collectionId)
+      setCollections((collectionsActuelles) => collectionsActuelles.filter(
+        (collection) => collection.collectionId !== collectionASupprimer.collectionId,
+      ))
+      setCollectionASupprimer(null)
+    }
+    catch (erreur) {
+      if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
+        await actualiserUtilisateurConnecte()
+        return
+      }
+
+      setMessageErreur(
+        erreur instanceof ErreurCollectionsApi
+          ? erreur.message
+          : t('collectionDetail.deleteError'),
+      )
+    }
+    finally {
+      setSuppressionEnCours(false)
+    }
+  }
+
+  async function definirCommeCollectionParDefaut(collectionId: number) {
+    setCollectionParDefautEnCours(collectionId)
+    setMessageErreur(null)
+
+    try {
+      await definirCollectionParDefaut(collectionId)
+      setCollections((collectionsActuelles) => collectionsActuelles.map((collection) => ({
+        ...collection,
+        estParDefaut: collection.collectionId === collectionId,
+      })))
+    }
+    catch (erreur) {
+      setMessageErreur(
+        erreur instanceof ErreurCollectionsApi
+          ? erreur.message
+          : t('collections.defaultError'),
+      )
+    }
+    finally {
+      setCollectionParDefautEnCours(null)
+    }
+  }
+
   return (
     <MainView
       tailleContenu="xl"
@@ -60,6 +134,7 @@ function MesCollectionsView() {
           to="/collections/nouvelle"
           color="forest"
           radius="xl"
+          className="collection-creation-bouton"
           leftSection={<Plus size={18} aria-hidden="true" />}
         >
           {t('collections.create')}
@@ -79,28 +154,106 @@ function MesCollectionsView() {
         ) : null}
 
         {!chargement && !messageErreur ? (
-          collections.length > 0 ? (
-            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-              {collections.map((collection) => (
-                <Paper key={collection.collectionId} className="espace-utilisateur-carte" radius="xl" p="xl">
-                  <Stack gap="sm">
+          collectionsTriees.length > 0 ? (
+            <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md" className="collection-grille">
+              {collectionsTriees.map((collection) => (
+                <Paper
+                  key={collection.collectionId}
+                  className={`espace-utilisateur-carte collection-carte${collection.estParDefaut ? ' collection-carte-defaut' : ''}`}
+                  radius="lg"
+                  p={0}
+                  onDoubleClick={() => {
+                    void navigate(`/collections/${collection.collectionId}`)
+                  }}
+                >
+                  <Stack gap="sm" className="collection-carte-contenu">
+                    <Group justify="space-between" align="center" gap="sm" className="collection-carte-entete">
+                      {collection.estParDefaut ? (
+                        <Badge
+                          color="forest"
+                          variant="light"
+                          className="collection-carte-badge"
+                          leftSection={<Check size={14} aria-hidden="true" />}
+                        >
+                          {t('collections.defaultBadge')}
+                        </Badge>
+                      ) : (
+                        <span className="collection-carte-repere" aria-hidden="true" />
+                      )}
+                      <ActionIcon
+                        className="collection-carte-bouton-suppression"
+                        variant="subtle"
+                        color="red"
+                        radius="xl"
+                        aria-label={t('collections.deleteAriaLabel', { nom: collection.nom })}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          setCollectionASupprimer(collection)
+                        }}
+                        onDoubleClick={(event) => {
+                          event.stopPropagation()
+                        }}
+                      >
+                        <X size={16} aria-hidden="true" />
+                      </ActionIcon>
+                    </Group>
+
                     <Title
                       order={2}
-                      className="espace-utilisateur-titre espace-utilisateur-titre-lien"
+                      className="espace-utilisateur-titre espace-utilisateur-titre-lien collection-carte-titre"
                       component={Link}
                       to={`/collections/${collection.collectionId}`}
                     >
                       {collection.nom}
                     </Title>
-                    <Text className="espace-utilisateur-texte">
+
+                    <Text className="espace-utilisateur-texte collection-carte-description">
                       {collection.description || t('collections.noDescription')}
                     </Text>
-                    <Text className="espace-utilisateur-meta">
-                      {t('collections.summary', {
-                        total: collection.nombreLivres,
-                        lus: collection.nombreLivresLus,
-                      })}
-                    </Text>
+
+                    <Group justify="space-between" align="end" gap="sm" className="collection-carte-bas">
+                      <Group gap="xs" className="collection-carte-metriques">
+                        <div className="collection-carte-metrique">
+                          <Text className="collection-carte-metrique-valeur">
+                            {collection.nombreLivres}
+                          </Text>
+                          <Text className="collection-carte-metrique-libelle">
+                            {t('collections.totalBooks')}
+                          </Text>
+                        </div>
+                        <div className="collection-carte-metrique">
+                          <Text className="collection-carte-metrique-valeur">
+                            {collection.nombreLivresLus}
+                          </Text>
+                          <Text className="collection-carte-metrique-libelle">
+                            {t('collections.readBooks')}
+                          </Text>
+                        </div>
+                      </Group>
+
+                      {!collection.estParDefaut ? (
+                        <Tooltip label={t('collections.setDefault')}>
+                          <ActionIcon
+                            radius="xl"
+                            variant="subtle"
+                            color="forest"
+                            className="collection-carte-action-defaut"
+                            aria-label={t('collections.setDefault')}
+                            disabled={collectionParDefautEnCours !== null}
+                            loading={collectionParDefautEnCours === collection.collectionId}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              void definirCommeCollectionParDefaut(collection.collectionId)
+                            }}
+                            onDoubleClick={(event) => {
+                              event.stopPropagation()
+                            }}
+                          >
+                            <Star size={16} aria-hidden="true" />
+                          </ActionIcon>
+                        </Tooltip>
+                      ) : null}
+                    </Group>
                   </Stack>
                 </Paper>
               ))}
@@ -111,6 +264,22 @@ function MesCollectionsView() {
             </Paper>
           )
         ) : null}
+
+        <ModalSuppressionCollection
+          ouverte={collectionASupprimer !== null}
+          nomCollection={collectionASupprimer?.nom ?? ''}
+          nombreLivres={collectionASupprimer?.nombreLivres ?? 0}
+          estCollectionParDefaut={collectionASupprimer?.estParDefaut ?? false}
+          suppressionEnCours={suppressionEnCours}
+          onFermer={() => {
+            if (!suppressionEnCours) {
+              setCollectionASupprimer(null)
+            }
+          }}
+          onConfirmer={() => {
+            void confirmerSuppressionCollection()
+          }}
+        />
       </Stack>
     </MainView>
   )

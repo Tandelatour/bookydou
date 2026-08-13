@@ -9,7 +9,11 @@ import PanneauRechercheLivre from '../components/livres/PanneauRechercheLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { CreerLivreDto, LivreDto, ResultatRechercheLivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import { ajouterLivreDansCollection } from '../services/collections'
+import {
+  ajouterLivreDansCollection,
+  ErreurCollectionsApi,
+  recupererCollectionParDefaut,
+} from '../services/collections'
 import { ErreurLivresApi, creerLivre, rechercherLivre } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
@@ -29,7 +33,8 @@ const valeursInitiales: CreerLivreDto = {
 
 type ModeAjoutLivre = 'recherche' | 'manuel'
 
-const LONGUEUR_MINIMALE_RECHERCHE_INSTANTANEE = 3
+const LONGUEUR_MINIMALE_RECHERCHE_INSTANTANEE = 2
+const DELAI_RECHERCHE_INSTANTANEE_MS = 250
 
 function AjouterLivreView() {
   const { t } = useTranslation()
@@ -37,6 +42,7 @@ function AjouterLivreView() {
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
   const [searchParams] = useSearchParams()
   const collectionId = searchParams.get('collectionId')
+  const [collectionIdParDefaut, setCollectionIdParDefaut] = useState<number | null>(null)
   const [modeAjout, setModeAjout] = useState<ModeAjoutLivre>('recherche')
   const [termeRecherche, setTermeRecherche] = useState('')
   const [valeurs, setValeurs] = useState<CreerLivreDto>(valeursInitiales)
@@ -51,7 +57,39 @@ function AjouterLivreView() {
   const [estEnCoursSuggestion, setEstEnCoursSuggestion] = useState(false)
   const [estEnCoursCreation, setEstEnCoursCreation] = useState(false)
   const cacheRechercheRef = useRef(new Map<string, ResultatRechercheLivreDto>())
-  const controleurRechercheRef = useRef<AbortController | null>(null)
+  const identifiantRechercheInstantaneeRef = useRef(0)
+  const collectionIdAffiche = collectionId
+    ?? (collectionIdParDefaut ? String(collectionIdParDefaut) : null)
+
+  async function obtenirCollectionIdCible(): Promise<number | null> {
+    if (collectionId) {
+      return Number(collectionId)
+    }
+
+    if (collectionIdParDefaut) {
+      return collectionIdParDefaut
+    }
+
+    const collectionParDefaut = await recupererCollectionParDefaut()
+    setCollectionIdParDefaut(collectionParDefaut.collectionId)
+    return collectionParDefaut.collectionId
+  }
+
+  useEffect(() => {
+    if (collectionId || collectionIdParDefaut) {
+      return
+    }
+
+    recupererCollectionParDefaut()
+      .then((collection) => {
+        setCollectionIdParDefaut(collection.collectionId)
+      })
+      .catch((erreur) => {
+        if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
+          void actualiserUtilisateurConnecte()
+        }
+      })
+  }, [actualiserUtilisateurConnecte, collectionId, collectionIdParDefaut])
 
   function appliquerSuggestion(suggestion: CreerLivreDto) {
     setSuggestionSelectionnee(suggestion)
@@ -83,7 +121,6 @@ function AjouterLivreView() {
 
   async function recupererResultatRecherche(
     terme: string,
-    signal?: AbortSignal,
   ): Promise<ResultatRechercheLivreDto> {
     const termeNettoye = terme.trim()
     const cleRecherche = termeNettoye.toLocaleLowerCase()
@@ -93,19 +130,20 @@ function AjouterLivreView() {
       return resultatEnCache
     }
 
-    const resultat = await rechercherLivre({ terme: termeNettoye }, signal)
+    const resultat = await rechercherLivre({ terme: termeNettoye })
     cacheRechercheRef.current.set(cleRecherche, resultat)
     return resultat
   }
 
-  async function lancerRecherche() {
-    if (termeRecherche.trim().length === 0) {
+  async function lancerRecherche(termeForce?: string) {
+    const termeRechercheEffectif = termeForce ?? termeRecherche
+
+    if (termeRechercheEffectif.trim().length === 0) {
       setMessageErreur(t('books.searchMissingTerm'))
       return
     }
 
-    controleurRechercheRef.current?.abort()
-    controleurRechercheRef.current = null
+    identifiantRechercheInstantaneeRef.current += 1
     setEstEnCoursSuggestion(false)
     setEstEnCoursRecherche(true)
     setMessageErreur(null)
@@ -113,7 +151,7 @@ function AjouterLivreView() {
     reinitialiserResultatsRecherche()
 
     try {
-      const resultat = await recupererResultatRecherche(termeRecherche)
+      const resultat = await recupererResultatRecherche(termeRechercheEffectif)
 
       if (resultat.estExistant && resultat.livre) {
         setLivreExistant(resultat.livre)
@@ -160,8 +198,7 @@ function AjouterLivreView() {
 
   useEffect(() => {
     if (modeAjout !== 'recherche') {
-      controleurRechercheRef.current?.abort()
-      controleurRechercheRef.current = null
+      identifiantRechercheInstantaneeRef.current += 1
       setEstEnCoursSuggestion(false)
       reinitialiserSuggestionsInstantanees()
       return
@@ -170,24 +207,22 @@ function AjouterLivreView() {
     const termeNettoye = termeRecherche.trim()
 
     if (termeNettoye.length < LONGUEUR_MINIMALE_RECHERCHE_INSTANTANEE) {
-      controleurRechercheRef.current?.abort()
-      controleurRechercheRef.current = null
+      identifiantRechercheInstantaneeRef.current += 1
       setEstEnCoursSuggestion(false)
       reinitialiserSuggestionsInstantanees()
       return
     }
 
-    let controleur: AbortController | null = null
+    const identifiantRecherche = identifiantRechercheInstantaneeRef.current + 1
+    identifiantRechercheInstantaneeRef.current = identifiantRecherche
+
     const temporisation = window.setTimeout(async () => {
-      controleurRechercheRef.current?.abort()
-      controleur = new AbortController()
-      controleurRechercheRef.current = controleur
       setEstEnCoursSuggestion(true)
 
       try {
-        const resultat = await recupererResultatRecherche(termeNettoye, controleur.signal)
+        const resultat = await recupererResultatRecherche(termeNettoye)
 
-        if (controleur.signal.aborted) {
+        if (identifiantRechercheInstantaneeRef.current !== identifiantRecherche) {
           return
         }
 
@@ -201,7 +236,7 @@ function AjouterLivreView() {
         setSuggestionsInstantanees(resultat.suggestions)
       }
       catch (erreur) {
-        if (estErreurAnnulation(erreur)) {
+        if (identifiantRechercheInstantaneeRef.current !== identifiantRecherche) {
           return
         }
 
@@ -212,32 +247,35 @@ function AjouterLivreView() {
         reinitialiserSuggestionsInstantanees()
       }
       finally {
-        if (!controleur.signal.aborted) {
-          controleurRechercheRef.current = null
+        if (identifiantRechercheInstantaneeRef.current === identifiantRecherche) {
           setEstEnCoursSuggestion(false)
         }
       }
-    }, 320)
+    }, DELAI_RECHERCHE_INSTANTANEE_MS)
 
     return () => {
       window.clearTimeout(temporisation)
-      controleur?.abort()
     }
   }, [actualiserUtilisateurConnecte, modeAjout, termeRecherche])
 
   useEffect(() => () => {
-    controleurRechercheRef.current?.abort()
-    controleurRechercheRef.current = null
+    identifiantRechercheInstantaneeRef.current += 1
   }, [])
 
   async function ajouterLivreExistantALaCollection() {
-    if (!livreExistant || !collectionId) {
+    if (!livreExistant) {
       return
     }
 
     try {
-      await ajouterLivreDansCollection(Number(collectionId), { livreId: livreExistant.livreId })
-      void navigate(`/collections/${collectionId}`, { replace: true })
+      const collectionIdCible = await obtenirCollectionIdCible()
+
+      if (!collectionIdCible) {
+        return
+      }
+
+      await ajouterLivreDansCollection(collectionIdCible, { livreId: livreExistant.livreId })
+      void navigate(`/collections/${collectionIdCible}`, { replace: true })
     }
     catch (erreur) {
       setMessageErreur(errorToMessage(erreur, t('books.addToCollectionError')))
@@ -262,9 +300,11 @@ function AjouterLivreView() {
         datePublication: donnees.datePublication.trim(),
       })
 
-      if (collectionId) {
-        await ajouterLivreDansCollection(Number(collectionId), { livreId: livre.livreId })
-        void navigate(`/collections/${collectionId}`, { replace: true })
+      const collectionIdCible = await obtenirCollectionIdCible()
+
+      if (collectionIdCible) {
+        await ajouterLivreDansCollection(collectionIdCible, { livreId: livre.livreId })
+        void navigate(`/collections/${collectionIdCible}`, { replace: true })
         return
       }
 
@@ -281,6 +321,13 @@ function AjouterLivreView() {
   async function soumettreLivre(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     await creerEtNaviguer(valeurs)
+  }
+
+  async function traiterIsbnDetecte(isbn: string) {
+    console.info('[Scanner ISBN] Recherche lancée avec l’ISBN détecté.', isbn)
+    setModeAjout('recherche')
+    setTermeRecherche(isbn)
+    await lancerRecherche(isbn)
   }
 
   return (
@@ -315,7 +362,7 @@ function AjouterLivreView() {
 
             {modeAjout === 'recherche' ? (
               <PanneauRechercheLivre
-                collectionId={collectionId}
+                collectionId={collectionIdAffiche}
                 estEnCoursCreation={estEnCoursCreation}
                 estEnCoursRecherche={estEnCoursRecherche}
                 estEnCoursSuggestion={estEnCoursSuggestion}
@@ -332,6 +379,9 @@ function AjouterLivreView() {
                 onCreerDepuisSelection={async () => {
                   await creerEtNaviguer(valeurs)
                 }}
+                onIsbnDetecte={(isbn) => {
+                  void traiterIsbnDetecte(isbn)
+                }}
                 onRecherche={lancerRecherche}
                 onTermeRechercheChange={(nouveauTerme) => {
                   setTermeRecherche(nouveauTerme)
@@ -347,7 +397,7 @@ function AjouterLivreView() {
               />
             ) : (
               <FormulaireSaisieLivre
-                collectionId={collectionId}
+                collectionId={collectionIdAffiche}
                 estEnCoursCreation={estEnCoursCreation}
                 estPreRempli={suggestionSelectionnee !== null}
                 onSoumettre={soumettreLivre}
@@ -378,10 +428,6 @@ function errorToMessage(erreur: unknown, messageParDefaut: string) {
   return erreur instanceof ErreurLivresApi || erreur instanceof Error
     ? erreur.message
     : messageParDefaut
-}
-
-function estErreurAnnulation(erreur: unknown) {
-  return erreur instanceof Error && erreur.name === 'AbortError'
 }
 
 export default AjouterLivreView
