@@ -126,6 +126,8 @@ yarn build
 
 Le dépôt contient deux services Vercel conteneurisés : le client React et l'API ASP.NET Core. La configuration est définie dans `vercel.json` et les fichiers `Dockerfile.vercel` des deux projets.
 
+Dans les paramètres Vercel, le Framework Preset du projet doit être réglé sur `Services` pour que les deux services et leurs conteneurs soient construits.
+
 L'API est exposée sous le préfixe `/api`. En production, le client utilise automatiquement `/api` sur le même domaine Vercel. En local, il utilise `http://localhost:5168/api`.
 
 Configurer dans Vercel les variables suivantes, sans les committer :
