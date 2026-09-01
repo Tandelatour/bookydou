@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace Bookydou.Api.Controllers;
 
 [ApiController]
-[Route("utilisateurs")]
+[Route("api/utilisateurs")]
 public sealed class UtilisateursController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;

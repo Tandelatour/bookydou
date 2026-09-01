@@ -1,0 +1,26 @@
+{
+  "services": {
+    "frontend": {
+      "root": "bookydou-client/",
+      "entrypoint": "Dockerfile.vercel"
+    },
+    "backend": {
+      "root": "bookydou-api/",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
+      }
+    }
+  ]
+}

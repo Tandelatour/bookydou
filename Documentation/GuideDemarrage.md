@@ -122,3 +122,29 @@ yarn build
 - [Index de la documentation](./README.md)
 - [Specifications](./SPECS/README.md)
 
+## Deployer sur Vercel
+
+Le dépôt contient deux services Vercel conteneurisés : le client React et l'API ASP.NET Core. La configuration est définie dans `vercel.json` et les fichiers `Dockerfile.vercel` des deux projets.
+
+L'API est exposée sous le préfixe `/api`. En production, le client utilise automatiquement `/api` sur le même domaine Vercel. En local, il utilise `http://localhost:5168/api`.
+
+Configurer dans Vercel les variables suivantes, sans les committer :
+
+```text
+Database__Host
+Database__Port
+Database__Name
+Database__Username
+Database__Password
+Database__ServerVersion
+BooksProvider__ApiKey
+ClientApp__BaseUrl
+Cors__AllowedOrigins__0
+Authentication__Google__ClientId
+Authentication__Google__ClientSecret
+Authentication__Microsoft__ClientId
+Authentication__Microsoft__ClientSecret
+```
+
+`ClientApp__BaseUrl`, `Cors__AllowedOrigins__0` et les identifiants OAuth doivent utiliser les valeurs de production. Les migrations doivent être appliquées avec `dotnet ef database update` sur la base de production, sans utiliser une commande de suppression ou de recréation de base.
+

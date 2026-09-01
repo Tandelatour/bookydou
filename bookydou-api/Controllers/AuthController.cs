@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 namespace Bookydou.Api.Controllers;
 
 [ApiController]
-[Route("auth")]
+[Route("api/auth")]
 public sealed class AuthController : ControllerBase
 {
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;

@@ -7,7 +7,7 @@ namespace Bookydou.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("collections/{collectionId:int}/livres")]
+[Route("api/collections/{collectionId:int}/livres")]
 public sealed class CollectionLivresController : ControllerBase
 {
     private readonly ServiceLivresCollection _serviceLivresCollection;

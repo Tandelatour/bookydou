@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS compilation
+
+WORKDIR /src
+COPY Bookydou.Api.csproj ./
+RUN dotnet restore Bookydou.Api.csproj
+
+COPY . ./
+RUN dotnet publish Bookydou.Api.csproj \
+    --configuration Release \
+    --output /app/publie \
+    --no-restore \
+    /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS execution
+
+WORKDIR /app
+COPY --from=compilation /app/publie ./
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+EXPOSE 80
+
+CMD ["sh", "-c", "dotnet Bookydou.Api.dll --urls http://0.0.0.0:${PORT:-80}"]

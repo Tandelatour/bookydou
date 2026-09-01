@@ -172,3 +172,4 @@ Le reste a faire se concentre surtout sur :
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
+- La configuration de deploiement Vercel avec services Docker pour le client et l'API est presente ; la validation fonctionnelle en production reste a effectuer.
