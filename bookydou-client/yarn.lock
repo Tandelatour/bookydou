@@ -596,7 +596,7 @@ node-fetch@^2.6.9:
 
 normalize-wheel@^1.0.1:
   version "1.0.1"
-  resolved "https://registry.yarnpkg.com/normalize-wheel/-/normalize-wheel-1.0.1.tgz#73aa46f096770db97c4d29ae87893a6a8b7e1ff1"
+  resolved "https://registry.yarnpkg.com/normalize-wheel/-/normalize-wheel-1.0.1.tgz#aec886affdb045070d856447df62ecf86146ec45"
 
 opencollective-postinstall@^2.0.3:
   version "2.0.3"
@@ -656,7 +656,7 @@ react-dom@^19.2.7:
 
 react-easy-crop@^6.2.3:
   version "6.2.3"
-  resolved "https://registry.yarnpkg.com/react-easy-crop/-/react-easy-crop-6.2.3.tgz#fc7617300e91930458d320400da3ec9954b6578f"
+  resolved "https://registry.yarnpkg.com/react-easy-crop/-/react-easy-crop-6.2.3.tgz#5b5fb04bab2b15fc51c502611184d05f2782b4"
   dependencies:
     normalize-wheel "^1.0.1"
 
