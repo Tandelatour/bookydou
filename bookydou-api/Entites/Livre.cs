@@ -16,7 +16,13 @@ public sealed class Livre
 
     public int? EditionId { get; set; }
 
+    public string? Tome { get; set; }
+
     public string? ImageUrl { get; set; }
+
+    public byte[]? ImageCouvertureDonnees { get; set; }
+
+    public string? ImageCouvertureTypeMime { get; set; }
 
     public DateTime? DatePublication { get; set; }
 

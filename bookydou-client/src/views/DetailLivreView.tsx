@@ -91,7 +91,7 @@ function DetailLivreView() {
                       {t('bookDetail.backToCollection')}
                     </Button>
                   ) : (
-                    <Button component={Link} to="/mes-collections" radius="xl" variant="subtle" color="forest">
+                    <Button component={Link} to="/collections/gestion" radius="xl" variant="subtle" color="forest">
                       {t('bookDetail.backToCollections')}
                     </Button>
                   )}
@@ -103,6 +103,9 @@ function DetailLivreView() {
                 </Text>
                 <Text className="espace-utilisateur-texte">
                   {t('bookDetail.edition')}: {livre.editionNom || t('bookDetail.notProvided')}
+                </Text>
+                <Text className="espace-utilisateur-texte">
+                  {t('bookDetail.tome')}: {livre.tome || t('bookDetail.notProvided')}
                 </Text>
                 <Text className="espace-utilisateur-texte">
                   {t('bookDetail.datePublication')}: {livre.datePublication || t('bookDetail.notProvided')}

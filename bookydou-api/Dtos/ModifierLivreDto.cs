@@ -20,6 +20,9 @@ public sealed class ModifierLivreDto
     [StringLength(150, ErrorMessage = "Le nom de l'édition ne doit pas dépasser 150 caractères.")]
     public string? EditionNom { get; init; }
 
+    [StringLength(120, ErrorMessage = "Le tome ne doit pas dÃ©passer 120 caractÃ¨res.")]
+    public string? Tome { get; init; }
+
     [StringLength(500, ErrorMessage = "L'URL de l'image ne doit pas dépasser 500 caractères.")]
     public string? ImageUrl { get; init; }
 

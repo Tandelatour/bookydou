@@ -32,5 +32,11 @@ public sealed class Utilisateur
 
     public ICollection<CompteAuthentificationExterne> ComptesAuthentificationExterne { get; set; } = [];
 
+    public ICollection<CollectionMembre> CollectionsPartagees { get; set; } = [];
+
+    public ICollection<InvitationCollection> InvitationsCollection { get; set; } = [];
+
+    public ICollection<LectureCollectionLivre> LecturesCollection { get; set; } = [];
+
     public Collection? CollectionParDefaut { get; set; }
 }

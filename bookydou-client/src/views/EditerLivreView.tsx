@@ -1,4 +1,4 @@
-import { Alert, Button, Loader, NumberInput, Paper, Stack, Text, TextInput, Textarea, Title } from '@mantine/core'
+import { Alert, Button, FileInput, Loader, NumberInput, Paper, Stack, Text, TextInput, Textarea, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { ModifierLivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import { ErreurLivresApi, modifierLivre, recupererLivre } from '../services/livres'
+import { ErreurLivresApi, modifierLivre, recupererLivre, televerserImageCouverture } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
@@ -17,6 +17,7 @@ const valeursInitiales: ModifierLivreDto = {
   description: '',
   editeur: '',
   editionNom: '',
+  tome: '',
   imageUrl: '',
   datePublication: '',
   note: null,
@@ -31,6 +32,7 @@ function EditerLivreView() {
   const [chargement, setChargement] = useState(true)
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
+  const [imageCouverture, setImageCouverture] = useState<File | null>(null)
 
   useEffect(() => {
     async function chargerLivre() {
@@ -45,6 +47,7 @@ function EditerLivreView() {
           description: livre.description ?? '',
           editeur: livre.editeur ?? '',
           editionNom: livre.editionNom ?? '',
+          tome: livre.tome ?? '',
           imageUrl: livre.imageUrl ?? '',
           datePublication: livre.datePublication ?? '',
           note: livre.note,
@@ -76,16 +79,21 @@ function EditerLivreView() {
     setMessageErreur(null)
 
     try {
-      const livre = await modifierLivre(Number(livreId), {
+      let livre = await modifierLivre(Number(livreId), {
         ...valeurs,
         titre: valeurs.titre.trim(),
         auteurTexte: valeurs.auteurTexte.trim(),
         description: valeurs.description.trim(),
         editeur: valeurs.editeur.trim(),
         editionNom: valeurs.editionNom.trim(),
+        tome: valeurs.tome.trim(),
         imageUrl: valeurs.imageUrl.trim(),
         datePublication: valeurs.datePublication.trim(),
       })
+
+      if (imageCouverture) {
+        livre = await televerserImageCouverture(livre.livreId, imageCouverture)
+      }
 
       void navigate(`/livres/${livre.livreId}`, { replace: true })
     }
@@ -165,12 +173,30 @@ function EditerLivreView() {
                 radius="xl"
               />
               <TextInput
+                label={t('books.fields.tome')}
+                value={valeurs.tome}
+                onChange={(event) => {
+                  const valeur = event.currentTarget.value
+                  setValeurs((precedentes) => ({ ...precedentes, tome: valeur }))
+                }}
+                radius="xl"
+              />
+              <TextInput
                 label={t('books.fields.imageUrl')}
                 value={valeurs.imageUrl}
                 onChange={(event) => {
                   const valeur = event.currentTarget.value
                   setValeurs((precedentes) => ({ ...precedentes, imageUrl: valeur }))
                 }}
+                radius="xl"
+              />
+              <FileInput
+                label={t('books.fields.imageUpload')}
+                placeholder={t('books.fields.imageUploadPlaceholder')}
+                accept="image/jpeg,image/png,image/webp"
+                clearable
+                value={imageCouverture}
+                onChange={setImageCouverture}
                 radius="xl"
               />
               <TextInput

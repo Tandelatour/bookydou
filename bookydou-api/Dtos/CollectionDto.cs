@@ -9,10 +9,13 @@ public sealed record CollectionDto(
     DateTime DateCreation,
     DateTime? DateModification,
     bool EstParDefaut,
+    bool EstProprietaire,
+    string ProprietaireLogin,
+    string Role,
     int NombreLivres,
     int NombreLivresLus)
 {
-    public static CollectionDto DepuisEntite(Collection collection)
+    public static CollectionDto DepuisEntite(Collection collection, int utilisateurId, int? collectionParDefautId = null)
     {
         var elementsActifs = collection.CollectionLivres.ToList();
 
@@ -22,8 +25,13 @@ public sealed record CollectionDto(
             collection.Description,
             collection.DateCreation,
             collection.DateModification,
-            collection.Utilisateur?.CollectionParDefautId == collection.CollectionId,
+            (collectionParDefautId ?? collection.Utilisateur?.CollectionParDefautId) == collection.CollectionId,
+            collection.UtilisateurId == utilisateurId,
+            collection.Utilisateur?.Login ?? string.Empty,
+            collection.UtilisateurId == utilisateurId
+                ? nameof(RoleMembreCollection.Gestion)
+                : collection.Membres.FirstOrDefault(membre => membre.UtilisateurId == utilisateurId)?.Role.ToString() ?? nameof(RoleMembreCollection.Lecture),
             elementsActifs.Count,
-            elementsActifs.Count(element => element.Lu));
+            elementsActifs.Count(element => element.Lectures.Any(lecture => lecture.UtilisateurId == utilisateurId && lecture.Lu)));
     }
 }

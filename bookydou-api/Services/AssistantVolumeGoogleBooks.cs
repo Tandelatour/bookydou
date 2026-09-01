@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Validations;
 
@@ -6,6 +7,10 @@ namespace Bookydou.Api.Services;
 
 internal static class AssistantVolumeGoogleBooks
 {
+    private static readonly Regex ExpressionTome = new(
+        @"(?ix)\b(?<tome>(?:tome|vol(?:\.|ume)?|volume|book|part(?:ie)?)\s*(?:n[o°]\s*)?(?:\d{1,4}|[ivxlcdm]{1,8}))\b",
+        RegexOptions.Compiled);
+
     public static int CalculerScore(
         GoogleBooksVolumeInfo volume,
         string termeRecherche,
@@ -13,6 +18,8 @@ internal static class AssistantVolumeGoogleBooks
         string? languePrioritaire)
     {
         var score = 0;
+        var tomeRecherche = ExtraireNumeroTome(termeRecherche);
+        var tomeVolume = ExtraireNumeroTome(ExtraireTome(volume));
 
         if (estRechercheParIsbn && ContientIsbnExact(volume.IndustryIdentifiers, termeRecherche))
         {
@@ -60,13 +67,36 @@ internal static class AssistantVolumeGoogleBooks
 
         if (!estRechercheParIsbn)
         {
-            score += CalculerPertinenceTexte(volume, termeRecherche);
+            var pertinenceTexte = CalculerPertinenceTexte(volume, termeRecherche);
+
+            if (pertinenceTexte <= 0)
+            {
+                return 0;
+            }
+
+            if (!string.IsNullOrWhiteSpace(tomeRecherche))
+            {
+                if (string.Equals(tomeVolume, tomeRecherche, StringComparison.OrdinalIgnoreCase))
+                {
+                    score += 120;
+                }
+                else if (string.IsNullOrWhiteSpace(tomeVolume))
+                {
+                    score += 12;
+                }
+                else
+                {
+                    return 0;
+                }
+            }
+
+            score += pertinenceTexte;
         }
 
         return score;
     }
 
-    public static CreerLivreDto? MapperLivre(
+    public static SuggestionLivreDto? MapperLivre(
         string termeRecherche,
         bool estRechercheParIsbn,
         GoogleBooksVolumeInfo volume)
@@ -75,12 +105,8 @@ internal static class AssistantVolumeGoogleBooks
             ? ValidationIsbn.Normaliser(termeRecherche)
             : ChoisirIsbn(volume.IndustryIdentifiers);
 
-        if (string.IsNullOrWhiteSpace(isbn))
-        {
-            return null;
-        }
-
         var titre = ConstruireTitre(volume);
+        var tome = ExtraireTome(volume);
         var auteurs = string.Join(
             ", ",
             volume.Authors?
@@ -88,15 +114,22 @@ internal static class AssistantVolumeGoogleBooks
                 .Select(auteur => auteur.Trim())
                 ?? []);
 
-        return new CreerLivreDto
+        if (string.IsNullOrWhiteSpace(titre) || string.IsNullOrWhiteSpace(auteurs))
+        {
+            return null;
+        }
+
+        return new SuggestionLivreDto
         {
             Isbn = isbn,
             Titre = LimiterLongueur(titre, 255),
             AuteurTexte = LimiterLongueur(auteurs, 255),
             Description = NettoyerTexte(volume.Description),
             Editeur = LimiterLongueur(NettoyerTexte(volume.Publisher), 255),
+            Tome = LimiterLongueur(tome, 120),
             ImageUrl = LimiterLongueur(ChoisirImage(volume.ImageLinks), 500),
             DatePublication = ParserDatePublication(volume.PublishedDate),
+            Langue = volume.Language?.Trim(),
         };
     }
 
@@ -160,7 +193,7 @@ internal static class AssistantVolumeGoogleBooks
             .FirstOrDefault(isbn => isbn.Length == 10 && ValidationIsbn.EstValide(isbn));
     }
 
-    private static bool ContientIsbnExact(
+    public static bool ContientIsbnExact(
         IEnumerable<GoogleBooksIndustryIdentifier>? identifiants,
         string isbnDemande)
     {
@@ -181,6 +214,13 @@ internal static class AssistantVolumeGoogleBooks
             return titre;
         }
 
+        if (EstSousTitreDeTomeSimple(sousTitre))
+        {
+            return string.IsNullOrWhiteSpace(titre)
+                ? sousTitre
+                : titre;
+        }
+
         if (titre.Contains(sousTitre, StringComparison.OrdinalIgnoreCase))
         {
             return titre;
@@ -189,6 +229,67 @@ internal static class AssistantVolumeGoogleBooks
         return string.IsNullOrWhiteSpace(titre)
             ? sousTitre
             : $"{titre} : {sousTitre}";
+    }
+
+    private static string? ExtraireTome(GoogleBooksVolumeInfo volume)
+    {
+        return ExtraireTomeDepuisTexte(volume.Subtitle)
+            ?? ExtraireTomeDepuisTexte(volume.Title);
+    }
+
+    private static string? ExtraireTomeDepuisTexte(string? valeur)
+    {
+        if (string.IsNullOrWhiteSpace(valeur))
+        {
+            return null;
+        }
+
+        var correspondance = ExpressionTome.Match(valeur.Trim());
+
+        return correspondance.Success
+            ? NettoyerTome(correspondance.Groups["tome"].Value)
+            : null;
+    }
+
+    private static bool EstSousTitreDeTomeSimple(string sousTitre)
+    {
+        var tome = ExtraireTomeDepuisTexte(sousTitre);
+
+        if (string.IsNullOrWhiteSpace(tome))
+        {
+            return false;
+        }
+
+        return NormaliserPourComparaison(sousTitre) == NormaliserPourComparaison(tome);
+    }
+
+    private static string NormaliserPourComparaison(string valeur)
+    {
+        return Regex.Replace(valeur.Trim().ToUpperInvariant(), @"[\s\.\-_:]+", string.Empty);
+    }
+
+    private static string? NettoyerTome(string? valeur)
+    {
+        if (string.IsNullOrWhiteSpace(valeur))
+        {
+            return null;
+        }
+
+        return Regex.Replace(valeur.Trim(), @"\s+", " ");
+    }
+
+    private static string? ExtraireNumeroTome(string? valeur)
+    {
+        if (string.IsNullOrWhiteSpace(valeur))
+        {
+            return null;
+        }
+
+        var correspondance = Regex.Match(valeur, @"(?ix)(\d{1,4}|[ivxlcdm]{1,8})$");
+
+        return correspondance.Success
+            ? correspondance.Groups[1].Value.Trim().ToUpperInvariant()
+            : null;
     }
 
     private static string? ChoisirImage(GoogleBooksImageLinks? imageLinks)

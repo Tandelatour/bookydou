@@ -59,6 +59,13 @@ internal static class OutilsRechercheTexteLivres
             : normalise.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
+    public static string[] ExtraireJetonsSignificatifs(string? valeur)
+    {
+        return ExtraireJetons(valeur)
+            .Where(jeton => jeton.Length > 1 && !MotsVides.Contains(jeton))
+            .ToArray();
+    }
+
     public static int CompterJetonsCorrespondants(string? cible, IReadOnlyList<string> jetons)
     {
         if (jetons.Count == 0)
@@ -97,4 +104,10 @@ internal static class OutilsRechercheTexteLivres
         var cibleNormalisee = NormaliserTexte(cible);
         return cibleNormalisee.Contains(termeNormalise, StringComparison.Ordinal);
     }
+
+    private static readonly HashSet<string> MotsVides = new(StringComparer.Ordinal)
+    {
+        "a", "à", "au", "aux", "de", "des", "du", "et", "en", "la", "le", "les", "l", "un", "une",
+        "and", "for", "in", "of", "the", "to", "vol", "volume", "tome", "book",
+    };
 }

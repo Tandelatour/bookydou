@@ -22,6 +22,9 @@ internal sealed class OpenLibraryDocument
     [JsonPropertyName("isbn")]
     public List<string>? Isbn { get; init; }
 
+    [JsonPropertyName("language")]
+    public List<string>? Language { get; init; }
+
     [JsonPropertyName("publisher")]
     public List<string>? Publisher { get; init; }
 

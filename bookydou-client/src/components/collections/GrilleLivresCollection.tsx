@@ -10,6 +10,8 @@ type GrilleLivresCollectionProps = {
   livres: CollectionLivreDto[]
   onLectureChange: (livreId: number, lu: boolean) => void
   tailleCartes: 'petite' | 'moyenne'
+  tailleTexte: 'normale' | 'grande'
+  peutModifier?: boolean
 }
 
 function GrilleLivresCollection({
@@ -17,12 +19,14 @@ function GrilleLivresCollection({
   livres,
   onLectureChange,
   tailleCartes,
+  tailleTexte,
+  peutModifier = true,
 }: GrilleLivresCollectionProps) {
   const { t } = useTranslation()
   const formatCompact = tailleCartes === 'petite'
 
   return (
-    <div className={`collection-detail-grille collection-detail-grille-${tailleCartes}`}>
+    <div className={`collection-detail-grille collection-detail-grille-${tailleCartes} collection-detail-grille-texte-${tailleTexte}`}>
       {livres.map((livre) => (
         <Paper
           key={livre.livreId}
@@ -42,11 +46,14 @@ function GrilleLivresCollection({
                 {livre.titre}
               </Text>
               <Text className="collection-detail-carte-auteur">{livre.auteurTexte}</Text>
-              <Text className="collection-detail-carte-meta">
-                {livre.editeur || t('bookDetail.notProvided')}
-                {' / '}
-                {extraireAnneePublication(livre.datePublication) || t('bookDetail.notProvided')}
-              </Text>
+              {formatCompact ? (
+                <Text className="collection-detail-carte-meta">
+                  {livre.editeur || t('bookDetail.notProvided')}
+                  {livre.tome ? ` / ${livre.tome}` : ''}
+                  {' / '}
+                  {extraireAnneePublication(livre.datePublication) || t('bookDetail.notProvided')}
+                </Text>
+              ) : null}
             </Stack>
 
             <Group justify="space-between" align="center" gap="xs" className="collection-detail-carte-actions">
@@ -64,6 +71,7 @@ function GrilleLivresCollection({
                 checked={livre.lu}
                 size={formatCompact ? 'xs' : 'sm'}
                 label={livre.lu ? t('collectionDetail.read') : t('collectionDetail.unread')}
+                disabled={!peutModifier}
                 onChange={(event) => {
                   onLectureChange(livre.livreId, event.currentTarget.checked)
                 }}

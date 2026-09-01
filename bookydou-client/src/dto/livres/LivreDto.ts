@@ -6,6 +6,7 @@ export type LivreDto = {
   description: string | null
   editeur: string | null
   editionNom: string | null
+  tome: string | null
   imageUrl: string | null
   datePublication: string | null
   note: number | null
@@ -20,21 +21,29 @@ export type CreerLivreDto = {
   description: string
   editeur: string
   editionNom: string
+  tome: string
   imageUrl: string
   datePublication: string
   note: number | null
+}
+
+export type SuggestionLivreDto = Omit<CreerLivreDto, 'isbn'> & {
+  isbn: string | null
+  langue: string | null
+  estAjoutable: boolean
 }
 
 export type ModifierLivreDto = Omit<CreerLivreDto, 'isbn'>
 
 export type RechercheLivreDto = {
   terme: string
+  estAutocompletion?: boolean
 }
 
 export type ResultatRechercheLivreDto = {
   estExistant: boolean
   livre: LivreDto | null
-  brouillon: CreerLivreDto | null
-  suggestions: CreerLivreDto[]
+  brouillon: SuggestionLivreDto | null
+  suggestions: SuggestionLivreDto[]
   message: string | null
 }

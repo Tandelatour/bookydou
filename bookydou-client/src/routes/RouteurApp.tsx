@@ -1,23 +1,24 @@
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import RouteProtegee from '../components/public/RouteProtegee'
 import AProposView from '../views/AProposView'
 import AccueilView from '../views/AccueilView'
 import AccueilUtilisateurView from '../views/AccueilUtilisateurView'
-import AjouterLivreView from '../views/AjouterLivreView'
+const AjouterLivreView = lazy(() => import('../views/AjouterLivreView'))
 import ConnexionView from '../views/ConnexionView'
 import ConfidentialiteView from '../views/ConfidentialiteView'
 import CookiesView from '../views/CookiesView'
-import DetailCollectionView from '../views/DetailCollectionView'
-import DetailLivreView from '../views/DetailLivreView'
+const DetailCollectionView = lazy(() => import('../views/DetailCollectionView'))
+const DetailLivreView = lazy(() => import('../views/DetailLivreView'))
 import ErreurRouteView from '../views/ErreurRouteView'
-import EditerLivreView from '../views/EditerLivreView'
-import FormulaireCollectionView from '../views/FormulaireCollectionView'
+const EditerLivreView = lazy(() => import('../views/EditerLivreView'))
+const FormulaireCollectionView = lazy(() => import('../views/FormulaireCollectionView'))
 import HistoireBookydouView from '../views/HistoireBookydouView'
 import InscriptionView from '../views/InscriptionView'
 import MentionsLegalesView from '../views/MentionsLegalesView'
-import MesCollectionsView from '../views/MesCollectionsView'
+const MesCollectionsView = lazy(() => import('../views/MesCollectionsView'))
 import PlanDuSiteView from '../views/PlanDuSiteView'
-import ProfilView from '../views/ProfilView'
+const ProfilView = lazy(() => import('../views/ProfilView'))
 
 const elementErreurRoute = <ErreurRouteView />
 
@@ -86,7 +87,7 @@ const routeur = createBrowserRouter([
     errorElement: elementErreurRoute,
   },
   {
-    path: '/mes-collections',
+    path: '/collections/gestion',
     element: (
       <RouteProtegee>
         <MesCollectionsView />
@@ -156,7 +157,7 @@ const routeur = createBrowserRouter([
 ])
 
 function RouteurApp() {
-  return <RouterProvider router={routeur} />
+  return <Suspense fallback={null}><RouterProvider router={routeur} /></Suspense>
 }
 
 export default RouteurApp

@@ -100,14 +100,32 @@ namespace Bookydou.Api.Migrations
                     b.Property<DateTime?>("DateModification")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<bool>("Lu")
-                        .HasColumnType("tinyint(1)");
-
                     b.HasKey("CollectionId", "LivreId");
 
                     b.HasIndex("LivreId");
 
                     b.ToTable("CollectionLivres", (string)null);
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.CollectionMembre", b =>
+                {
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UtilisateurId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateAjout")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("CollectionId", "UtilisateurId");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("CollectionMembres", (string)null);
                 });
 
             modelBuilder.Entity("Bookydou.Api.Entites.CompteAuthentificationExterne", b =>
@@ -194,6 +212,73 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("Genres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.InvitationCollection", b =>
+                {
+                    b.Property<int>("InvitationCollectionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("InvitationCollectionId"));
+
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("DateExpiration")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateTraitement")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Statut")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UtilisateurInviteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UtilisateurInviteurId")
+                        .HasColumnType("int");
+
+                    b.HasKey("InvitationCollectionId");
+
+                    b.HasIndex("UtilisateurInviteId");
+
+                    b.HasIndex("UtilisateurInviteurId");
+
+                    b.HasIndex("CollectionId", "UtilisateurInviteId", "Statut");
+
+                    b.ToTable("InvitationsCollections", (string)null);
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.LectureCollectionLivre", b =>
+                {
+                    b.Property<int>("CollectionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LivreId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UtilisateurId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DateModification")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("Lu")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("CollectionId", "LivreId", "UtilisateurId");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("LecturesCollectionLivres", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Livre", b =>
                 {
                     b.Property<int>("LivreId")
@@ -233,6 +318,13 @@ namespace Bookydou.Api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<byte[]>("ImageCouvertureDonnees")
+                        .HasColumnType("longblob");
+
+                    b.Property<string>("ImageCouvertureTypeMime")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("Isbn")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -245,6 +337,10 @@ namespace Bookydou.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Tome")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
 
                     b.HasKey("LivreId");
 
@@ -383,6 +479,25 @@ namespace Bookydou.Api.Migrations
                     b.Navigation("Livre");
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.CollectionMembre", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Collection", "Collection")
+                        .WithMany("Membres")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "Utilisateur")
+                        .WithMany("CollectionsPartagees")
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("Utilisateur");
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.CompteAuthentificationExterne", b =>
                 {
                     b.HasOne("Bookydou.Api.Entites.Utilisateur", "Utilisateur")
@@ -390,6 +505,52 @@ namespace Bookydou.Api.Migrations
                         .HasForeignKey("UtilisateurId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Utilisateur");
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.InvitationCollection", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Collection", "Collection")
+                        .WithMany("Invitations")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "UtilisateurInvite")
+                        .WithMany("InvitationsCollection")
+                        .HasForeignKey("UtilisateurInviteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "UtilisateurInviteur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurInviteurId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("UtilisateurInvite");
+
+                    b.Navigation("UtilisateurInviteur");
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.LectureCollectionLivre", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "Utilisateur")
+                        .WithMany("LecturesCollection")
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookydou.Api.Entites.CollectionLivre", "CollectionLivre")
+                        .WithMany("Lectures")
+                        .HasForeignKey("CollectionId", "LivreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CollectionLivre");
 
                     b.Navigation("Utilisateur");
                 });
@@ -447,6 +608,15 @@ namespace Bookydou.Api.Migrations
             modelBuilder.Entity("Bookydou.Api.Entites.Collection", b =>
                 {
                     b.Navigation("CollectionLivres");
+
+                    b.Navigation("Invitations");
+
+                    b.Navigation("Membres");
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.CollectionLivre", b =>
+                {
+                    b.Navigation("Lectures");
                 });
 
             modelBuilder.Entity("Bookydou.Api.Entites.Edition", b =>
@@ -463,7 +633,13 @@ namespace Bookydou.Api.Migrations
                 {
                     b.Navigation("Collections");
 
+                    b.Navigation("CollectionsPartagees");
+
                     b.Navigation("ComptesAuthentificationExterne");
+
+                    b.Navigation("InvitationsCollection");
+
+                    b.Navigation("LecturesCollection");
                 });
 #pragma warning restore 612, 618
         }

@@ -9,167 +9,190 @@ namespace Bookydou.Api.Services;
 public sealed class ServiceRechercheLivresExterne
 {
     private static readonly TimeSpan DelaiMaxRequeteExterne = TimeSpan.FromSeconds(10);
-
     private static readonly JsonSerializerOptions OptionsJson = new()
     {
         PropertyNameCaseInsensitive = true,
     };
 
     private readonly HttpClient _httpClient;
+    private readonly ServiceRechercheLivresBnf _serviceRechercheLivresBnf;
     private readonly FournisseurLivresOptions _options;
 
     public ServiceRechercheLivresExterne(
         HttpClient httpClient,
+        ServiceRechercheLivresBnf serviceRechercheLivresBnf,
         IOptions<FournisseurLivresOptions> options)
     {
         _httpClient = httpClient;
+        _serviceRechercheLivresBnf = serviceRechercheLivresBnf;
         _options = options.Value;
     }
 
-    public async Task<IReadOnlyList<CreerLivreDto>> RechercherSuggestionsAsync(
+    public async Task<ResultatRechercheLivresExternes> RechercherSuggestionsAsync(
         string termeRecherche,
+        bool estAutocompletion,
         CancellationToken cancellationToken)
     {
         var terme = termeRecherche.Trim();
         var estRechercheParIsbn = ValidationIsbn.EstValide(ValidationIsbn.Normaliser(terme));
-        var nombreMax = Math.Clamp(_options.NombreResultatsMax, 4, 8);
+        var nombreMax = estAutocompletion
+            ? Math.Clamp(_options.NombreResultatsAutocompletion, 4, 12)
+            : Math.Clamp(_options.NombreResultatsMax, 10, 50);
+        var variantes = AssistantClassementSuggestionsLivres
+            .ConstruireVariantesRecherche(terme, estRechercheParIsbn, !estAutocompletion)
+            .ToList();
 
-        var resultatOpenLibrary = await RecupererSuggestionsOpenLibraryAsync(
+        var resultatsOpenLibrary = await Task.WhenAll(variantes.Select(variante =>
+            RecupererSuggestionsOpenLibraryAsync(variante, terme, estRechercheParIsbn, nombreMax, cancellationToken)));
+        var suggestions = resultatsOpenLibrary.SelectMany(resultat => resultat.Suggestions).ToList();
+
+        ResultatRechercheExterne[] resultatsGoogleBooks = [];
+        if (!string.IsNullOrWhiteSpace(_options.ApiKey) && !string.IsNullOrWhiteSpace(_options.BaseUrl))
+        {
+            resultatsGoogleBooks = await Task.WhenAll(variantes.Select(variante =>
+                RecupererSuggestionsGoogleBooksAsync(variante, terme, estRechercheParIsbn, nombreMax, cancellationToken)));
+            suggestions.AddRange(resultatsGoogleBooks.SelectMany(resultat => resultat.Suggestions));
+        }
+
+        var diagnosticsAdditionnels = new List<DiagnosticRechercheLivres>();
+        if (estRechercheParIsbn && suggestions.Count == 0)
+        {
+            var resultatBnf = await _serviceRechercheLivresBnf.RechercherParIsbnAsync(terme, cancellationToken);
+            diagnosticsAdditionnels.Add(resultatBnf.Diagnostic);
+            if (resultatBnf.Suggestion is not null)
+            {
+                suggestions.Add(new SuggestionAvecScore(resultatBnf.Suggestion, 220));
+            }
+        }
+
+        var suggestionsClassees = AssistantClassementSuggestionsLivres.ClasserSuggestions(
+            suggestions,
             terme,
-            estRechercheParIsbn,
             nombreMax,
-            cancellationToken);
-
-        var suggestionsFusionnees = new List<CreerLivreDto>(resultatOpenLibrary.Suggestions);
-        var suggestionsDedupliquees = DedupliquerSuggestions(suggestionsFusionnees, nombreMax);
-
-        if (suggestionsDedupliquees.Count > 0)
+            _options.LanguePrioritaire,
+            out var estConfiant);
+        if (suggestionsClassees.Count > 0)
         {
-            return suggestionsDedupliquees;
+            return new ResultatRechercheLivresExternes(
+                suggestionsClassees,
+                estConfiant,
+                ConstruireDiagnostics(
+                    resultatsOpenLibrary.Concat(resultatsGoogleBooks),
+                    GoogleBooksEstConfigure(),
+                    diagnosticsAdditionnels));
         }
 
-        ResultatRechercheExterne? resultatGoogle = null;
-
-        if (DoitInterrogerGoogleBooks(suggestionsDedupliquees.Count, nombreMax))
+        var resultatsTousFournisseurs = resultatsOpenLibrary.Concat(resultatsGoogleBooks).ToList();
+        if (resultatsTousFournisseurs.Any(resultat => resultat.EstInterrogeAvecSucces))
         {
-            resultatGoogle = await RecupererSuggestionsGoogleBooksAsync(
-                terme,
-                estRechercheParIsbn,
-                nombreMax,
-                cancellationToken);
-
-            suggestionsFusionnees.AddRange(resultatGoogle.Suggestions);
-            suggestionsDedupliquees = DedupliquerSuggestions(suggestionsFusionnees, nombreMax);
-        }
-
-        if (suggestionsDedupliquees.Count > 0)
-        {
-            return suggestionsDedupliquees;
-        }
-
-        if (resultatOpenLibrary.EstInterrogeAvecSucces || resultatGoogle?.EstInterrogeAvecSucces == true)
-        {
-            return [];
+            return new ResultatRechercheLivresExternes(
+                [],
+                false,
+                ConstruireDiagnostics(resultatsTousFournisseurs, GoogleBooksEstConfigure(), diagnosticsAdditionnels));
         }
 
         throw ConstruireErreurPrioritaire(
-            resultatOpenLibrary.CodeStatutHttp,
-            resultatGoogle?.CodeStatutHttp);
+            resultatsTousFournisseurs.Select(resultat => resultat.CodeStatutHttp).FirstOrDefault(code => code.HasValue),
+            resultatsTousFournisseurs.Select(resultat => resultat.CodeStatutHttp).Skip(1).FirstOrDefault(code => code.HasValue),
+            ConstruireDiagnostics(resultatsTousFournisseurs, GoogleBooksEstConfigure(), diagnosticsAdditionnels));
     }
 
     private async Task<ResultatRechercheExterne> RecupererSuggestionsGoogleBooksAsync(
-        string termeRecherche,
-        bool estRechercheParIsbn,
-        int nombreMax,
-        CancellationToken cancellationToken)
+        string termeRequete, string termeRecherche, bool estRechercheParIsbn, int nombreMax, CancellationToken cancellationToken)
     {
         var corps = await RecupererReponseJsonAsync<GoogleBooksResponse>(
-            ConstruireUrlRechercheGoogleBooks(termeRecherche, estRechercheParIsbn, nombreMax),
-            cancellationToken);
+            ConstruireUrlRechercheGoogleBooks(termeRequete, estRechercheParIsbn, nombreMax), cancellationToken);
 
         if (corps.CodeStatutHttp.HasValue || corps.Corps?.Items is null)
         {
-            return new ResultatRechercheExterne([], corps.CodeStatutHttp, corps.CodeStatutHttp is null);
+            return new ResultatRechercheExterne(
+                "GoogleBooks",
+                termeRequete,
+                [],
+                corps.CodeStatutHttp,
+                corps.CodeStatutHttp is null,
+                0);
         }
 
         var suggestions = corps.Corps.Items
             .Select(item => item.VolumeInfo)
             .Where(volume => volume is not null)
+            .Where(volume => !estRechercheParIsbn
+                || AssistantVolumeGoogleBooks.ContientIsbnExact(volume!.IndustryIdentifiers, termeRecherche))
             .Select(volume => new
             {
                 Volume = volume!,
-                Score = AssistantVolumeGoogleBooks.CalculerScore(
-                    volume!,
-                    termeRecherche,
-                    estRechercheParIsbn,
-                    _options.LanguePrioritaire),
+                Score = AssistantVolumeGoogleBooks.CalculerScore(volume!, termeRecherche, estRechercheParIsbn, _options.LanguePrioritaire),
             })
             .Where(resultat => resultat.Score > 0)
-            .OrderByDescending(resultat => resultat.Score)
-            .Select(resultat => AssistantVolumeGoogleBooks.MapperLivre(
-                termeRecherche,
-                estRechercheParIsbn,
-                resultat.Volume))
-            .Where(EstSuggestionValide)
-            .Select(suggestion => suggestion!)
+            .Select(resultat => new SuggestionAvecScore(
+                AssistantVolumeGoogleBooks.MapperLivre(termeRecherche, estRechercheParIsbn, resultat.Volume),
+                resultat.Score))
+            .Where(resultat => resultat.Suggestion is not null)
+            .Select(resultat => resultat with { Suggestion = resultat.Suggestion! })
             .Take(nombreMax)
             .ToList();
 
-        return new ResultatRechercheExterne(suggestions, null, true);
+        return new ResultatRechercheExterne(
+            "GoogleBooks",
+            termeRequete,
+            suggestions,
+            null,
+            true,
+            corps.Corps.Items.Count);
     }
 
     private async Task<ResultatRechercheExterne> RecupererSuggestionsOpenLibraryAsync(
-        string termeRecherche,
-        bool estRechercheParIsbn,
-        int nombreMax,
-        CancellationToken cancellationToken)
+        string termeRequete, string termeRecherche, bool estRechercheParIsbn, int nombreMax, CancellationToken cancellationToken)
     {
         var corps = await RecupererReponseJsonAsync<OpenLibrarySearchResponse>(
-            ConstruireUrlRechercheOpenLibrary(termeRecherche, estRechercheParIsbn, nombreMax),
-            cancellationToken);
+            ConstruireUrlRechercheOpenLibrary(termeRequete, estRechercheParIsbn, nombreMax), cancellationToken);
 
         if (corps.CodeStatutHttp.HasValue || corps.Corps?.Docs is null)
         {
-            return new ResultatRechercheExterne([], corps.CodeStatutHttp, corps.CodeStatutHttp is null);
+            return new ResultatRechercheExterne(
+                "OpenLibrary",
+                termeRequete,
+                [],
+                corps.CodeStatutHttp,
+                corps.CodeStatutHttp is null,
+                0);
         }
 
         var suggestions = corps.Corps.Docs
+            .Where(document => !estRechercheParIsbn
+                || AssistantDocumentOpenLibrary.ContientIsbnExact(document, termeRecherche))
             .Select(document => new
             {
                 Document = document,
-                Score = AssistantDocumentOpenLibrary.CalculerScore(
-                    document,
-                    termeRecherche,
-                    estRechercheParIsbn),
+                Score = AssistantDocumentOpenLibrary.CalculerScore(document, termeRecherche, estRechercheParIsbn),
             })
             .Where(resultat => resultat.Score > 0)
-            .OrderByDescending(resultat => resultat.Score)
-            .Select(resultat => AssistantDocumentOpenLibrary.MapperLivre(
-                termeRecherche,
-                estRechercheParIsbn,
-                resultat.Document))
-            .Where(EstSuggestionValide)
-            .Select(suggestion => suggestion!)
+            .Select(resultat => new SuggestionAvecScore(
+                AssistantDocumentOpenLibrary.MapperLivre(termeRecherche, estRechercheParIsbn, resultat.Document),
+                resultat.Score))
+            .Where(resultat => resultat.Suggestion is not null)
+            .Select(resultat => resultat with { Suggestion = resultat.Suggestion! })
             .Take(nombreMax)
             .ToList();
 
-        return new ResultatRechercheExterne(suggestions, null, true);
+        return new ResultatRechercheExterne(
+            "OpenLibrary",
+            termeRequete,
+            suggestions,
+            null,
+            true,
+            corps.Corps.Docs.Count);
     }
 
-    private async Task<ResultatReponseJson<T>> RecupererReponseJsonAsync<T>(
-        string url,
-        CancellationToken cancellationToken)
+    private async Task<ResultatReponseJson<T>> RecupererReponseJsonAsync<T>(string url, CancellationToken cancellationToken)
     {
         using var delaiRequeteExterne = new CancellationTokenSource(DelaiMaxRequeteExterne);
-        using var annulationRequete = CancellationTokenSource.CreateLinkedTokenSource(
-            cancellationToken,
-            delaiRequeteExterne.Token);
+        using var annulationRequete = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, delaiRequeteExterne.Token);
 
         try
         {
-            using var response = await _httpClient
-                .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, annulationRequete.Token);
-
+            using var response = await _httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, annulationRequete.Token);
             if (!response.IsSuccessStatusCode)
             {
                 return new ResultatReponseJson<T>(default, (int)response.StatusCode);
@@ -177,15 +200,13 @@ public sealed class ServiceRechercheLivresExterne
 
             await using var flux = await response.Content.ReadAsStreamAsync(annulationRequete.Token);
             var corps = await JsonSerializer.DeserializeAsync<T>(flux, OptionsJson, annulationRequete.Token);
-
             return new ResultatReponseJson<T>(corps, null);
         }
         catch (HttpRequestException)
         {
             return new ResultatReponseJson<T>(default, 503);
         }
-        catch (OperationCanceledException) when (delaiRequeteExterne.IsCancellationRequested
-            && !cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (delaiRequeteExterne.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
             return new ResultatReponseJson<T>(default, 504);
         }
@@ -199,20 +220,14 @@ public sealed class ServiceRechercheLivresExterne
         }
     }
 
-    private string ConstruireUrlRechercheGoogleBooks(
-        string termeRecherche,
-        bool estRechercheParIsbn,
-        int nombreMax)
+    private string ConstruireUrlRechercheGoogleBooks(string termeRecherche, bool estRechercheParIsbn, int nombreMax)
     {
         var baseUrl = _options.BaseUrl.TrimEnd('/');
-        var q = estRechercheParIsbn
-            ? $"isbn:{ValidationIsbn.Normaliser(termeRecherche)}"
-            : termeRecherche;
-
+        var q = estRechercheParIsbn ? $"isbn:{ValidationIsbn.Normaliser(termeRecherche)}" : termeRecherche;
         var parametres = new List<string>
         {
             $"q={Uri.EscapeDataString(q)}",
-            $"maxResults={Math.Clamp(nombreMax + 2, 6, 10)}",
+            $"maxResults={Math.Clamp(nombreMax, 10, 40)}",
             "printType=books",
             "orderBy=relevance",
         };
@@ -230,101 +245,102 @@ public sealed class ServiceRechercheLivresExterne
         return $"{baseUrl}/volumes?{string.Join("&", parametres)}";
     }
 
-    private static string ConstruireUrlRechercheOpenLibrary(
-        string termeRecherche,
-        bool estRechercheParIsbn,
-        int nombreMax)
+    private static string ConstruireUrlRechercheOpenLibrary(string termeRecherche, bool estRechercheParIsbn, int nombreMax)
     {
-        var q = estRechercheParIsbn
-            ? $"isbn:{ValidationIsbn.Normaliser(termeRecherche)}"
-            : termeRecherche;
-
-        var limite = Math.Clamp(nombreMax * 2, 10, 18);
-        return $"https://openlibrary.org/search.json?q={Uri.EscapeDataString(q)}&limit={limite}";
-    }
-
-    private bool DoitInterrogerGoogleBooks(int nombreSuggestionsActuelles, int nombreMax)
-    {
-        return nombreSuggestionsActuelles < nombreMax
-            && !string.IsNullOrWhiteSpace(_options.ApiKey)
-            && !string.IsNullOrWhiteSpace(_options.BaseUrl);
-    }
-
-    private static List<CreerLivreDto> DedupliquerSuggestions(
-        IEnumerable<CreerLivreDto> suggestions,
-        int nombreMax)
-    {
-        return suggestions
-            .Where(EstSuggestionValide)
-            .Select(suggestion => suggestion!)
-            .GroupBy(ConstruireCleSuggestion)
-            .Select(groupe => groupe.First())
-            .Take(nombreMax)
-            .ToList();
-    }
-
-    private static bool EstSuggestionValide(CreerLivreDto? suggestion)
-    {
-        return suggestion is not null
-            && !string.IsNullOrWhiteSpace(suggestion.Isbn)
-            && !string.IsNullOrWhiteSpace(suggestion.Titre)
-            && !string.IsNullOrWhiteSpace(suggestion.AuteurTexte);
-    }
-
-    private static string ConstruireCleSuggestion(CreerLivreDto suggestion)
-    {
-        return string.Join(
-            "|",
-            suggestion.Isbn.Trim().ToUpperInvariant(),
-            suggestion.Titre.Trim().ToUpperInvariant(),
-            suggestion.AuteurTexte.Trim().ToUpperInvariant());
+        var q = estRechercheParIsbn ? $"isbn:{ValidationIsbn.Normaliser(termeRecherche)}" : termeRecherche;
+        var limite = Math.Clamp(nombreMax * 2, 10, 100);
+        const string champsRecherche = "title,author_name,cover_i,first_publish_year,isbn,publisher,series_name,language";
+        return $"https://openlibrary.org/search.json?q={Uri.EscapeDataString(q)}&limit={limite}&fields={Uri.EscapeDataString(champsRecherche)}";
     }
 
     private static ErreurRechercheLivresExterneException ConstruireErreurPrioritaire(
         int? codeOpenLibrary,
-        int? codeGoogle)
+        int? codeGoogle,
+        IReadOnlyList<DiagnosticRechercheLivres> diagnostics)
     {
         if (codeOpenLibrary.HasValue)
         {
-            return new ErreurRechercheLivresExterneException(
-                ConstruireMessageErreurOpenLibrary(codeOpenLibrary.Value),
-                codeOpenLibrary.Value);
+            return new ErreurRechercheLivresExterneException(ConstruireMessageErreurOpenLibrary(codeOpenLibrary.Value), codeOpenLibrary.Value, diagnostics);
         }
 
         var codeGoogleBooks = codeGoogle ?? 503;
-
-        return new ErreurRechercheLivresExterneException(
-            ConstruireMessageErreurGoogleBooks(codeGoogleBooks),
-            codeGoogleBooks);
+        return new ErreurRechercheLivresExterneException(ConstruireMessageErreurGoogleBooks(codeGoogleBooks), codeGoogleBooks, diagnostics);
     }
 
-    private static string ConstruireMessageErreurOpenLibrary(int codeStatutHttp)
+    private static IReadOnlyList<DiagnosticRechercheLivres> ConstruireDiagnostics(
+        IEnumerable<ResultatRechercheExterne> resultats,
+        bool googleBooksEstConfigure,
+        IEnumerable<DiagnosticRechercheLivres> diagnosticsAdditionnels)
     {
-        return codeStatutHttp switch
+        var diagnostics = resultats
+            .Select(resultat => new DiagnosticRechercheLivres(
+                resultat.Fournisseur,
+                resultat.TermeRequete,
+                resultat.CodeStatutHttp,
+                resultat.EstInterrogeAvecSucces,
+                resultat.NombreResultatsRecus,
+                resultat.Suggestions.Count,
+                null))
+            .ToList();
+
+        diagnostics.AddRange(diagnosticsAdditionnels);
+
+        if (!googleBooksEstConfigure)
         {
-            429 => "Open Library limite temporairement les recherches. Réessayez dans quelques instants.",
-            502 or 503 or 504 => "Open Library est temporairement indisponible. Réessayez dans quelques instants.",
-            _ => "La recherche Open Library n'a pas pu aboutir pour le moment.",
-        };
+            diagnostics.Add(new DiagnosticRechercheLivres(
+                "GoogleBooks",
+                null,
+                null,
+                false,
+                0,
+                0,
+                "NonConfigure"));
+        }
+
+        return diagnostics;
     }
 
-    private static string ConstruireMessageErreurGoogleBooks(int codeStatutHttp)
+    private bool GoogleBooksEstConfigure()
     {
-        return codeStatutHttp switch
-        {
-            401 or 403 => "La clé Google Books est refusée. Vérifiez sa configuration.",
-            429 => "Google Books limite temporairement les recherches. Réessayez dans quelques instants.",
-            502 or 503 or 504 => "Google Books est temporairement indisponible. Réessayez dans quelques instants.",
-            _ => "La recherche Google Books n'a pas pu aboutir pour le moment.",
-        };
+        return !string.IsNullOrWhiteSpace(_options.ApiKey)
+            && !string.IsNullOrWhiteSpace(_options.BaseUrl);
     }
+
+    private static string ConstruireMessageErreurOpenLibrary(int codeStatutHttp) => codeStatutHttp switch
+    {
+        429 => "Open Library limite temporairement les recherches. Réessayez dans quelques instants.",
+        502 or 503 or 504 => "Open Library est temporairement indisponible. Réessayez dans quelques instants.",
+        _ => "La recherche Open Library n'a pas pu aboutir pour le moment.",
+    };
+
+    private static string ConstruireMessageErreurGoogleBooks(int codeStatutHttp) => codeStatutHttp switch
+    {
+        401 or 403 => "La clé Google Books est refusée. Vérifiez sa configuration.",
+        429 => "Google Books limite temporairement les recherches. Réessayez dans quelques instants.",
+        502 or 503 or 504 => "Google Books est temporairement indisponible. Réessayez dans quelques instants.",
+        _ => "La recherche Google Books n'a pas pu aboutir pour le moment.",
+    };
 
     private sealed record ResultatRechercheExterne(
-        IReadOnlyList<CreerLivreDto> Suggestions,
+        string Fournisseur,
+        string TermeRequete,
+        IReadOnlyList<SuggestionAvecScore> Suggestions,
         int? CodeStatutHttp,
-        bool EstInterrogeAvecSucces);
-
-    private sealed record ResultatReponseJson<T>(
-        T? Corps,
-        int? CodeStatutHttp);
+        bool EstInterrogeAvecSucces,
+        int NombreResultatsRecus);
+    private sealed record ResultatReponseJson<T>(T? Corps, int? CodeStatutHttp);
 }
+
+public sealed record ResultatRechercheLivresExternes(
+    IReadOnlyList<SuggestionLivreDto> Suggestions,
+    bool EstConfiant,
+    IReadOnlyList<DiagnosticRechercheLivres> Diagnostics);
+
+public sealed record DiagnosticRechercheLivres(
+    string Fournisseur,
+    string? TermeRequete,
+    int? CodeStatutHttp,
+    bool EstInterrogeAvecSucces,
+    int NombreResultatsRecus,
+    int NombreSuggestionsConservees,
+    string? Motif);

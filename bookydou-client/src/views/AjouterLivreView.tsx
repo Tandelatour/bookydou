@@ -6,15 +6,16 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import FormulaireSaisieLivre from '../components/livres/FormulaireSaisieLivre'
 import PanneauRechercheLivre from '../components/livres/PanneauRechercheLivre'
+import SelecteurCollectionAjoutLivre from '../components/collections/SelecteurCollectionAjoutLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
-import type { CreerLivreDto, LivreDto, ResultatRechercheLivreDto } from '../dto/livres/LivreDto'
+import type { CreerLivreDto, LivreDto, ResultatRechercheLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import {
   ajouterLivreDansCollection,
-  ErreurCollectionsApi,
+  creerOuAjouterLivreDansCollection,
   recupererCollectionParDefaut,
 } from '../services/collections'
-import { ErreurLivresApi, creerLivre, rechercherLivre } from '../services/livres'
+import { ErreurLivresApi, creerLivre, rechercherLivre, televerserImageCouverture } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
@@ -26,6 +27,7 @@ const valeursInitiales: CreerLivreDto = {
   description: '',
   editeur: '',
   editionNom: '',
+  tome: '',
   imageUrl: '',
   datePublication: '',
   note: null,
@@ -42,7 +44,9 @@ function AjouterLivreView() {
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
   const [searchParams] = useSearchParams()
   const collectionId = searchParams.get('collectionId')
-  const [collectionIdParDefaut, setCollectionIdParDefaut] = useState<number | null>(null)
+  const [collectionIdSelectionnee, setCollectionIdSelectionnee] = useState<number | null>(
+    collectionId ? Number(collectionId) : null,
+  )
   const [modeAjout, setModeAjout] = useState<ModeAjoutLivre>('recherche')
   const [termeRecherche, setTermeRecherche] = useState('')
   const [valeurs, setValeurs] = useState<CreerLivreDto>(valeursInitiales)
@@ -50,54 +54,44 @@ function AjouterLivreView() {
   const [livreExistantInstantane, setLivreExistantInstantane] = useState<LivreDto | null>(null)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
   const [messageSucces, setMessageSucces] = useState<string | null>(null)
-  const [suggestions, setSuggestions] = useState<CreerLivreDto[]>([])
-  const [suggestionsInstantanees, setSuggestionsInstantanees] = useState<CreerLivreDto[]>([])
-  const [suggestionSelectionnee, setSuggestionSelectionnee] = useState<CreerLivreDto | null>(null)
+  const [suggestions, setSuggestions] = useState<SuggestionLivreDto[]>([])
+  const [suggestionsInstantanees, setSuggestionsInstantanees] = useState<SuggestionLivreDto[]>([])
+  const [suggestionSelectionnee, setSuggestionSelectionnee] = useState<SuggestionLivreDto | null>(null)
+  const [imageCouverture, setImageCouverture] = useState<File | null>(null)
   const [estEnCoursRecherche, setEstEnCoursRecherche] = useState(false)
   const [estEnCoursSuggestion, setEstEnCoursSuggestion] = useState(false)
   const [estEnCoursCreation, setEstEnCoursCreation] = useState(false)
   const cacheRechercheRef = useRef(new Map<string, ResultatRechercheLivreDto>())
   const identifiantRechercheInstantaneeRef = useRef(0)
-  const collectionIdAffiche = collectionId
-    ?? (collectionIdParDefaut ? String(collectionIdParDefaut) : null)
+  const collectionIdAffiche = collectionIdSelectionnee?.toString() ?? null
 
   async function obtenirCollectionIdCible(): Promise<number | null> {
-    if (collectionId) {
-      return Number(collectionId)
-    }
-
-    if (collectionIdParDefaut) {
-      return collectionIdParDefaut
+    if (collectionIdSelectionnee) {
+      return collectionIdSelectionnee
     }
 
     const collectionParDefaut = await recupererCollectionParDefaut()
-    setCollectionIdParDefaut(collectionParDefaut.collectionId)
+    setCollectionIdSelectionnee(collectionParDefaut.collectionId)
     return collectionParDefaut.collectionId
   }
 
   useEffect(() => {
-    if (collectionId || collectionIdParDefaut) {
+    if (!collectionId) {
       return
     }
 
-    recupererCollectionParDefaut()
-      .then((collection) => {
-        setCollectionIdParDefaut(collection.collectionId)
-      })
-      .catch((erreur) => {
-        if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
-          void actualiserUtilisateurConnecte()
-        }
-      })
-  }, [actualiserUtilisateurConnecte, collectionId, collectionIdParDefaut])
+    setCollectionIdSelectionnee(Number(collectionId))
+  }, [collectionId])
 
-  function appliquerSuggestion(suggestion: CreerLivreDto) {
+  function appliquerSuggestion(suggestion: SuggestionLivreDto) {
     setSuggestionSelectionnee(suggestion)
     setValeurs({
       ...suggestion,
+      isbn: suggestion.isbn ?? '',
       description: suggestion.description ?? '',
       editeur: suggestion.editeur ?? '',
       editionNom: suggestion.editionNom ?? '',
+      tome: suggestion.tome ?? '',
       imageUrl: suggestion.imageUrl ?? '',
       datePublication: suggestion.datePublication ?? '',
     })
@@ -121,16 +115,20 @@ function AjouterLivreView() {
 
   async function recupererResultatRecherche(
     terme: string,
+    estAutocompletion = false,
   ): Promise<ResultatRechercheLivreDto> {
     const termeNettoye = terme.trim()
-    const cleRecherche = termeNettoye.toLocaleLowerCase()
+    const cleRecherche = `${estAutocompletion ? 'auto' : 'complete'}:${termeNettoye.toLocaleLowerCase()}`
     const resultatEnCache = cacheRechercheRef.current.get(cleRecherche)
 
     if (resultatEnCache) {
       return resultatEnCache
     }
 
-    const resultat = await rechercherLivre({ terme: termeNettoye })
+    const resultat = await rechercherLivre({
+      terme: termeNettoye,
+      estAutocompletion,
+    })
     cacheRechercheRef.current.set(cleRecherche, resultat)
     return resultat
   }
@@ -165,6 +163,11 @@ function AjouterLivreView() {
 
       if (resultat.brouillon) {
         appliquerSuggestion(resultat.brouillon)
+      }
+
+      if (!resultat.brouillon) {
+        setMessageSucces(t('books.searchChooseSuggestion'))
+        return
       }
 
       if (resultat.suggestions.length === 0 && !resultat.brouillon) {
@@ -220,7 +223,7 @@ function AjouterLivreView() {
       setEstEnCoursSuggestion(true)
 
       try {
-        const resultat = await recupererResultatRecherche(termeNettoye)
+        const resultat = await recupererResultatRecherche(termeNettoye, true)
 
         if (identifiantRechercheInstantaneeRef.current !== identifiantRecherche) {
           return
@@ -288,7 +291,7 @@ function AjouterLivreView() {
     setMessageSucces(null)
 
     try {
-      const livre = await creerLivre({
+      const donneesNettoyees = {
         ...donnees,
         isbn: donnees.isbn.trim(),
         titre: donnees.titre.trim(),
@@ -296,18 +299,33 @@ function AjouterLivreView() {
         description: donnees.description.trim(),
         editeur: donnees.editeur.trim(),
         editionNom: donnees.editionNom.trim(),
+        tome: donnees.tome.trim(),
         imageUrl: donnees.imageUrl.trim(),
         datePublication: donnees.datePublication.trim(),
-      })
+      }
 
       const collectionIdCible = await obtenirCollectionIdCible()
 
       if (collectionIdCible) {
-        await ajouterLivreDansCollection(collectionIdCible, { livreId: livre.livreId })
+        const collection = await creerOuAjouterLivreDansCollection(collectionIdCible, donneesNettoyees)
+        if (imageCouverture) {
+          const isbnSansSeparateurs = donneesNettoyees.isbn.replace(/[\s-]/g, '')
+          const livreAjoute = collection.livres.find((livre) => (
+            livre.isbn.replace(/[\s-]/g, '') === isbnSansSeparateurs
+          ))
+
+          if (livreAjoute) {
+            await televerserImageCouverture(livreAjoute.livreId, imageCouverture)
+          }
+        }
         void navigate(`/collections/${collectionIdCible}`, { replace: true })
         return
       }
 
+      let livre = await creerLivre(donneesNettoyees)
+      if (imageCouverture) {
+        livre = await televerserImageCouverture(livre.livreId, imageCouverture)
+      }
       void navigate(`/livres/${livre.livreId}`, { replace: true })
     }
     catch (erreur) {
@@ -346,6 +364,11 @@ function AjouterLivreView() {
       <Stack className="espace-utilisateur-shell" gap="lg">
         <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
           <Stack gap="md">
+            <SelecteurCollectionAjoutLivre
+              collectionIdInitiale={collectionIdSelectionnee}
+              onCollectionIdChange={setCollectionIdSelectionnee}
+            />
+
             <SegmentedControl
               value={modeAjout}
               onChange={(valeur) => {
@@ -400,6 +423,8 @@ function AjouterLivreView() {
                 collectionId={collectionIdAffiche}
                 estEnCoursCreation={estEnCoursCreation}
                 estPreRempli={suggestionSelectionnee !== null}
+                imageCouverture={imageCouverture}
+                onImageCouvertureChange={setImageCouverture}
                 onSoumettre={soumettreLivre}
                 onValeursChange={setValeurs}
                 valeurs={valeurs}

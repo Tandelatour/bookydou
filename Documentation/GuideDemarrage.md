@@ -96,10 +96,18 @@ dotnet build C:\Users\tande\source\alpha-bookydou\Bookydou.slnx
 
 ### Migrations EF Core
 
+Toute évolution du modèle de données doit être accompagnée d'une migration dédiée. Après sa création, elle doit être appliquée à la base avant de considérer la fonctionnalité comme disponible.
+
 ```powershell
 cd C:\Users\tande\source\alpha-bookydou\bookydou-api
 dotnet-ef migrations add NomDeLaMigration --project Bookydou.Api.csproj --startup-project Bookydou.Api.csproj
 dotnet-ef database update --project Bookydou.Api.csproj --startup-project Bookydou.Api.csproj
+```
+
+Vérifier ensuite l'état des migrations :
+
+```powershell
+dotnet-ef migrations list --project Bookydou.Api.csproj --startup-project Bookydou.Api.csproj
 ```
 
 ### Build du client

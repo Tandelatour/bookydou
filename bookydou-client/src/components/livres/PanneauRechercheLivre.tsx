@@ -1,14 +1,14 @@
 import { Badge, Button, Group, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { PencilLine, ScanLine, Search } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { CreerLivreDto, LivreDto } from '../../dto/livres/LivreDto'
+import type { CreerLivreDto, LivreDto, SuggestionLivreDto } from '../../dto/livres/LivreDto'
 import { extraireAnneePublication } from '../../utils/livres'
 import CouvertureLivre from './CouvertureLivre'
 import ListeResultatsRechercheLivre from './ListeResultatsRechercheLivre'
 import MenuSuggestionsRechercheLivre from './MenuSuggestionsRechercheLivre'
-import ScannerIsbn from './ScannerIsbn'
+const ScannerIsbn = lazy(() => import('./ScannerIsbn'))
 
 type PanneauRechercheLivreProps = {
   collectionId: string | null
@@ -18,15 +18,15 @@ type PanneauRechercheLivreProps = {
   livreExistant: LivreDto | null
   livreExistantInstantane: LivreDto | null
   onAjouterLivreExistant: () => Promise<void>
-  onChoisirSuggestion: (suggestion: CreerLivreDto) => void
+  onChoisirSuggestion: (suggestion: SuggestionLivreDto) => void
   onCompleterManuellement: () => void
   onCreerDepuisSelection: () => Promise<void>
   onIsbnDetecte: (isbn: string) => void
   onRecherche: () => Promise<void>
   onTermeRechercheChange: (termeRecherche: string) => void
-  suggestionSelectionnee: CreerLivreDto | null
-  suggestions: CreerLivreDto[]
-  suggestionsInstantanees: CreerLivreDto[]
+  suggestionSelectionnee: SuggestionLivreDto | null
+  suggestions: SuggestionLivreDto[]
+  suggestionsInstantanees: SuggestionLivreDto[]
   termeRecherche: string
   valeursSelectionnees: CreerLivreDto
 }
@@ -126,16 +126,18 @@ function PanneauRechercheLivre({
         </Group>
       </form>
 
-      <ScannerIsbn
-        ouvert={scannerOuvert}
-        onFermer={() => {
-          setScannerOuvert(false)
-        }}
-        onIsbnDetecte={(isbn) => {
-          setScannerOuvert(false)
-          onIsbnDetecte(isbn)
-        }}
-      />
+      <Suspense fallback={null}>
+        <ScannerIsbn
+          ouvert={scannerOuvert}
+          onFermer={() => {
+            setScannerOuvert(false)
+          }}
+          onIsbnDetecte={(isbn) => {
+            setScannerOuvert(false)
+            onIsbnDetecte(isbn)
+          }}
+        />
+      </Suspense>
 
       {livreExistant ? (
         <Paper className="espace-utilisateur-carte espace-utilisateur-carte-secondaire" radius="xl" p="lg">
@@ -158,6 +160,7 @@ function PanneauRechercheLivre({
                 <Text className="espace-utilisateur-texte">{livreExistant.auteurTexte}</Text>
                 <Text className="espace-utilisateur-meta">
                   {livreExistant.editeur || t('bookDetail.notProvided')}
+                  {livreExistant.tome ? ` / ${livreExistant.tome}` : ''}
                   {' / '}
                   {extraireAnneePublication(livreExistant.datePublication) || t('bookDetail.notProvided')}
                 </Text>
@@ -207,7 +210,11 @@ function PanneauRechercheLivre({
                 <Badge radius="xl" variant="outline" color="forest">
                   {valeursSelectionnees.isbn}
                 </Badge>
-              ) : null}
+              ) : (
+                <Badge radius="xl" variant="light" color="gray">
+                  {t('books.isbnMissing')}
+                </Badge>
+              )}
             </Group>
 
             <Group className="espace-utilisateur-livre-apercu" wrap="nowrap">
@@ -222,6 +229,7 @@ function PanneauRechercheLivre({
                 <Text className="espace-utilisateur-texte">{valeursSelectionnees.auteurTexte}</Text>
                 <Text className="espace-utilisateur-meta">
                   {valeursSelectionnees.editeur || t('bookDetail.notProvided')}
+                  {valeursSelectionnees.tome ? ` / ${valeursSelectionnees.tome}` : ''}
                   {' / '}
                   {extraireAnneePublication(valeursSelectionnees.datePublication) || t('bookDetail.notProvided')}
                 </Text>
@@ -229,16 +237,20 @@ function PanneauRechercheLivre({
             </Group>
 
             <Group className="ajout-livre-actions-selection">
-              <Button
-                radius="xl"
-                color="forest"
-                loading={estEnCoursCreation}
-                onClick={() => {
-                  void onCreerDepuisSelection()
-                }}
-              >
-                {collectionId ? t('books.createAndAdd') : t('books.createAction')}
-              </Button>
+              {suggestionSelectionnee.estAjoutable ? (
+                <Button
+                  radius="xl"
+                  color="forest"
+                  loading={estEnCoursCreation}
+                  onClick={() => {
+                    void onCreerDepuisSelection()
+                  }}
+                >
+                  {collectionId ? t('books.createAndAdd') : t('books.createAction')}
+                </Button>
+              ) : (
+                <Text className="espace-utilisateur-meta">{t('books.manualRequiredWithoutIsbn')}</Text>
+              )}
               <Button
                 radius="xl"
                 variant="light"

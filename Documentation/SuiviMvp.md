@@ -1,0 +1,174 @@
+# Suivi MVP Bookydou
+
+Audit realise le 23 aout 2026 a partir des specs du dossier `Documentation/SPECS` et de l'etat actuel du depot `alpha-bookydou`.
+
+Ce document sert de tableau de bord simple.
+
+- `[x]` : present et coherent dans le code a la date de l'audit.
+- `[ ]` : reste a faire, a arbitrer, ou a valider fonctionnellement.
+
+## Lecture rapide
+
+Le MVP fonctionnel est deja tres avance. Les grands parcours metier sont presents cote API et cote client.
+
+Le reste a faire se concentre surtout sur :
+
+- la validation fonctionnelle de bout en bout ;
+- quelques ecarts entre la spec technique et l'implementation actuelle ;
+- la finition i18n et messages d'erreur ;
+- la stabilisation finale avant mise en production.
+
+## Deja en place dans le code
+
+### Compte utilisateur
+
+- [x] Inscription utilisateur.
+- [x] Connexion utilisateur.
+- [x] Deconnexion cote client et cote API.
+- [x] Consultation du profil.
+- [x] Modification du profil.
+- [x] Changement de mot de passe.
+- [x] Suppression logique du compte.
+- [x] Image de profil.
+- [x] Connexion externe Google et Microsoft, avec liaison possible à un compte existant par e-mail.
+
+### Livres
+
+- [x] Creation manuelle d'un livre.
+- [x] Recherche de livre par ISBN / terme avec suggestions.
+- [ ] Classement multi-fournisseurs des éditions par pertinence, langue et complétude des métadonnées.
+- [ ] Tolérance aux fautes, variantes de tome et affichage des suggestions sans ISBN.
+- [x] Reutilisation d'un livre existant si l'ISBN est deja connu.
+- [x] Consultation du detail d'un livre.
+- [x] Modification d'un livre.
+- [ ] Import d'une image de couverture JPG, PNG ou WebP depuis la création ou la modification d'un livre (implémenté, validation fonctionnelle à effectuer).
+- [x] Champs MVP presents : ISBN, titre, auteur textuel, editeur, edition, tome, note, date de publication, description, image.
+- [x] Unicite de l'ISBN cote base et cote API.
+- [x] Modele pret pour `Auteur`, `Edition`, `Genre` et relations associees.
+
+### Collections
+
+- [x] Creation d'une collection.
+- [x] Liste des collections de l'utilisateur connecte.
+- [x] Detail d'une collection.
+- [x] Suppression logique d'une collection.
+- [x] Collection par defaut.
+- [x] Ajout d'un livre dans une collection.
+- [ ] Choix de la collection et création rapide depuis l'écran d'ajout d'un livre.
+- [x] Prevention des doublons dans une collection.
+- [x] Statut lu / non lu par collection.
+- [x] Mise a jour de lecture unitaire.
+- [x] Mise a jour de lecture en masse sur plusieurs livres.
+- [x] Retrait d'un ou plusieurs livres d'une collection.
+- [x] Partage d'une collection par invitation entre utilisateurs.
+- [x] Rôles de partage : lecture, enrichissement et gestion.
+- [x] Statut de lecture indépendant pour chaque membre.
+- [ ] Validation fonctionnelle complète du partage entre deux comptes.
+- [ ] Vue centralisée « Partager » avec sélection d'une collection gérée.
+- [ ] Suggestions d'utilisateurs par préfixe de login.
+- [ ] Blocage explicite des membres et invitations déjà en attente.
+
+### Navigation et partage contextuels
+
+- [ ] Navigation centrée sur les livres avec ouverture directe de la collection principale.
+- [ ] Accès direct à la bibliothèque depuis le logo et le bouton « Ma bibliothèque ».
+- [ ] Sélecteur de collection et gestion contextuelle depuis une collection ouverte.
+- [ ] Notifications d’invitations intégrées au menu du profil.
+- [ ] Chargements réseau dédupliqués et scanner ISBN chargé à la demande.
+- [ ] Requêtes de collections séparées pour limiter les jointures coûteuses.
+- [ ] Mémorisation du mode d’affichage des livres par utilisateur.
+
+### Fondations techniques
+
+- [x] Backend ASP.NET Core Web API.
+- [x] Front React + Vite + TypeScript.
+- [x] Composants React en `.tsx`.
+- [x] i18n client avec `fr` et `en`.
+- [x] Migrations EF Core.
+- [x] Swagger / OpenAPI en developpement.
+- [x] README de lancement local.
+- [x] Socle PWA : manifeste, installation en mode autonome et service worker pour le cache de l'application.
+- [x] `yarn build` OK au 23 aout 2026.
+- [x] `yarn lint` OK au 23 aout 2026.
+
+## Reste a faire avant de considerer le MVP comme pret
+
+### Ecarts fonctionnels visibles
+
+
+### Confort non bloquant
+
+- [ ] Ajouter un point d'entree clair dans l'interface pour modifier une collection si ce besoin est confirme.
+- [ ] Valider fonctionnellement la différence visuelle entre les vues compacte et confort des livres, avec un affichage confort limité au titre et à l’auteur.
+
+### Ecarts par rapport aux specs techniques
+
+- [ ] Aligner l'authentification avec la spec MVP technique : passer a un jeton, ou valider officiellement le choix cookie/session et mettre la spec a jour.
+- [ ] Finaliser la strategie de base de donnees de production : vrai nom de base, vrai hote applicatif, configuration cible et strategie de migration/reprise.
+
+### i18n et messages utilisateur
+
+- [ ] Sortir les messages d'erreur encore codes en dur dans `bookydou-client/src/services/*.ts` vers l'i18n.
+- [ ] Verifier qu'aucun texte utilisateur important ne reste hors des fichiers de traduction.
+- [ ] S'assurer que les messages d'erreur API restent exploitables et traduisibles cote client.
+
+### Stabilisation technique
+
+- [ ] Refaire un `dotnet build` propre sans executable verrouille.
+- [ ] Corriger l'alerte de vulnerabilite sur `Microsoft.OpenApi` 2.0.0 relevee au build.
+- [ ] Verifier la configuration CORS et variables d'environnement de production.
+- [ ] Valider fonctionnellement l'installation PWA et l'ouverture hors connexion sur les navigateurs cibles.
+
+## Validation fonctionnelle a cocher au fil de l'eau
+
+### Parcours principaux
+
+- [ ] Inscription puis connexion avec un nouveau compte.
+- [ ] Deconnexion puis reconnexion avec le meme compte.
+- [ ] Consultation puis modification du profil.
+- [ ] Changement de mot de passe puis reconnexion avec le nouveau mot de passe.
+- [ ] Suppression logique du compte.
+
+### Parcours collections
+
+- [ ] Creation d'une collection.
+- [ ] Modification d'une collection depuis un acces visible dans l'interface.
+- [ ] Suppression logique d'une collection.
+- [ ] Definition d'une collection par defaut.
+- [ ] Consultation de la liste de ses collections uniquement.
+
+### Parcours livres
+
+- [ ] Recherche ISBN qui retourne un livre existant.
+- [ ] Recherche ISBN qui retourne une suggestion pre-remplie.
+- [ ] Recherche textuelle tolérante aux accents, variantes de tome et fautes mineures.
+- [ ] Classement de l’édition française la plus pertinente pour une série connue.
+- [ ] Affichage d’une suggestion sans ISBN avec bascule vers la saisie manuelle.
+- [ ] Creation manuelle d'un livre.
+- [ ] Consultation du detail d'un livre.
+- [ ] Modification d'un livre.
+
+### Parcours lecture en collection
+
+- [ ] Ajout d'un livre a une collection.
+- [ ] Choix d'une autre collection ou création d'une collection depuis l'ajout d'un livre.
+- [ ] Refus d'un doublon dans la meme collection.
+- [ ] Marquage d'un livre comme lu.
+- [ ] Marquage d'un livre comme non lu.
+- [ ] Inversion de l'etat lu / non lu depuis l'interface.
+- [ ] Marquage en masse sur plusieurs livres.
+- [ ] Marquage de toute une collection comme lue.
+- [ ] Retrait d'un livre de la collection.
+
+## Notes d'audit
+
+- Le build client passe.
+- Les recherches de livres sont journalisées au format JSONL dans `bookydou-api/logs/recherches-livres.jsonl` pour faciliter l'analyse fonctionnelle ; le dossier `logs/` reste exclu du dépôt.
+- Le journal des recherches contient désormais le diagnostic de chaque fournisseur interrogé, sans enregistrer la clé Google Books.
+- La BnF est utilisée comme fournisseur de secours pour les recherches par ISBN exact lorsque Google Books et Open Library ne renvoient aucune suggestion.
+- Le classement textuel prend désormais en compte l'éditeur, la langue, la couverture des mots, les variantes singulier/pluriel et les fautes mineures ; la sélection automatique est désactivée lorsque le résultat est ambigu.
+- Le lint client passe.
+- La recherche par ISBN filtre désormais strictement les éditions ne contenant pas l'ISBN demandé chez les fournisseurs externes ; la validation fonctionnelle reste à effectuer.
+- Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
+- Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
+- La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.

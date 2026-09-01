@@ -63,15 +63,30 @@ public sealed class ServiceAuthentificationExterne
         }
 
         var emailNormalise = email.Trim();
-        var emailDejaUtilise = await _contexte.Utilisateurs
-            .AnyAsync(
-                utilisateur =>
-                    utilisateur.Email == emailNormalise,
+        var utilisateurParEmail = await _contexte.Utilisateurs
+            .SingleOrDefaultAsync(
+                utilisateur => utilisateur.Email == emailNormalise,
                 cancellationToken);
 
-        if (emailDejaUtilise)
+        if (utilisateurParEmail is not null)
         {
-            return ResultatAuthentificationExterne.Echec(ErreurEmailDejaUtilise);
+            if (utilisateurParEmail.DateSuppression is not null)
+            {
+                return ResultatAuthentificationExterne.Echec(ErreurEmailDejaUtilise);
+            }
+
+            _contexte.ComptesAuthentificationExterne.Add(new CompteAuthentificationExterne
+            {
+                UtilisateurId = utilisateurParEmail.UtilisateurId,
+                Fournisseur = fournisseur,
+                IdentifiantFournisseur = identifiantFournisseur,
+                Email = emailNormalise,
+                DateCreation = DateTime.UtcNow,
+            });
+
+            await _contexte.SaveChangesAsync(cancellationToken);
+
+            return ResultatAuthentificationExterne.Reussite(utilisateurParEmail);
         }
 
         await using var transaction = await _contexte.Database.BeginTransactionAsync(cancellationToken);

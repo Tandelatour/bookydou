@@ -18,6 +18,9 @@ public sealed class BookydouDbContext : DbContext
     public DbSet<Edition> Editions => Set<Edition>();
     public DbSet<Genre> Genres => Set<Genre>();
     public DbSet<Livre> Livres => Set<Livre>();
+    public DbSet<CollectionMembre> CollectionMembres => Set<CollectionMembre>();
+    public DbSet<InvitationCollection> InvitationsCollections => Set<InvitationCollection>();
+    public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,6 +80,21 @@ public sealed class BookydouDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(utilisateur => utilisateur.CollectionParDefautId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasMany(utilisateur => utilisateur.CollectionsPartagees)
+                .WithOne(membre => membre.Utilisateur)
+                .HasForeignKey(membre => membre.UtilisateurId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(utilisateur => utilisateur.InvitationsCollection)
+                .WithOne(invitation => invitation.UtilisateurInvite)
+                .HasForeignKey(invitation => invitation.UtilisateurInviteId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(utilisateur => utilisateur.LecturesCollection)
+                .WithOne(lecture => lecture.Utilisateur)
+                .HasForeignKey(lecture => lecture.UtilisateurId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<CompteAuthentificationExterne>(entity =>
@@ -170,11 +188,20 @@ public sealed class BookydouDbContext : DbContext
             entity.Property(livre => livre.Editeur)
                 .HasMaxLength(255);
 
+            entity.Property(livre => livre.Tome)
+                .HasMaxLength(120);
+
             entity.Property(livre => livre.Description)
                 .HasColumnType("longtext");
 
             entity.Property(livre => livre.ImageUrl)
                 .HasMaxLength(500);
+
+            entity.Property(livre => livre.ImageCouvertureDonnees)
+                .HasColumnType("longblob");
+
+            entity.Property(livre => livre.ImageCouvertureTypeMime)
+                .HasMaxLength(100);
 
             entity.Property(livre => livre.Note);
 
@@ -242,6 +269,16 @@ public sealed class BookydouDbContext : DbContext
 
             entity.Property(collection => collection.DateCreation)
                 .IsRequired();
+
+            entity.HasMany(collection => collection.Membres)
+                .WithOne(membre => membre.Collection)
+                .HasForeignKey(membre => membre.CollectionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(collection => collection.Invitations)
+                .WithOne(invitation => invitation.Collection)
+                .HasForeignKey(invitation => invitation.CollectionId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<CollectionLivre>(entity =>
@@ -261,6 +298,42 @@ public sealed class BookydouDbContext : DbContext
             entity.HasOne(collectionLivre => collectionLivre.Livre)
                 .WithMany(livre => livre.CollectionLivres)
                 .HasForeignKey(collectionLivre => collectionLivre.LivreId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(collectionLivre => collectionLivre.Lectures)
+                .WithOne(lecture => lecture.CollectionLivre)
+                .HasForeignKey(lecture => new { lecture.CollectionId, lecture.LivreId })
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CollectionMembre>(entity =>
+        {
+            entity.ToTable("CollectionMembres");
+            entity.HasKey(membre => new { membre.CollectionId, membre.UtilisateurId });
+            entity.Property(membre => membre.Role).HasConversion<int>().IsRequired();
+            entity.HasIndex(membre => membre.UtilisateurId);
+        });
+
+        modelBuilder.Entity<InvitationCollection>(entity =>
+        {
+            entity.ToTable("InvitationsCollections");
+            entity.HasKey(invitation => invitation.InvitationCollectionId);
+            entity.Property(invitation => invitation.Role).HasConversion<int>().IsRequired();
+            entity.Property(invitation => invitation.Statut).HasConversion<int>().IsRequired();
+            entity.HasIndex(invitation => new { invitation.CollectionId, invitation.UtilisateurInviteId, invitation.Statut });
+            entity.HasOne(invitation => invitation.UtilisateurInviteur)
+                .WithMany()
+                .HasForeignKey(invitation => invitation.UtilisateurInviteurId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<LectureCollectionLivre>(entity =>
+        {
+            entity.ToTable("LecturesCollectionLivres");
+            entity.HasKey(lecture => new { lecture.CollectionId, lecture.LivreId, lecture.UtilisateurId });
+            entity.HasOne(lecture => lecture.CollectionLivre)
+                .WithMany(collectionLivre => collectionLivre.Lectures)
+                .HasForeignKey(lecture => new { lecture.CollectionId, lecture.LivreId })
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

@@ -2,9 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createTheme, MantineProvider } from '@mantine/core'
 import '@mantine/core/styles.css'
+import 'mantine-datatable/styles.css'
 import './services/i18n'
 import './styles/index.css'
 import App from './App'
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
+  })
+}
 
 const theme = createTheme({
   primaryColor: 'forest',

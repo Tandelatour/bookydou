@@ -7,6 +7,7 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - [Guide de démarrage](./GuideDemarrage.md)
 - [Conventions de développement](./Conventions.md)
 - [Plan d'action](./PlanAction.md)
+- [Suivi MVP](./SuiviMvp.md)
 - [Specifications fonctionnelles et techniques](./SPECS/README.md)
 
 ## Structure
@@ -14,5 +15,6 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - `GuideDemarrage.md` : commandes utiles pour installer, lancer et vérifier l'application.
 - `Conventions.md` : règles de structure, de nommage et de collaboration du projet.
 - `PlanAction.md` : decoupage des phases de développement jusqu'à la mise en production.
+- `SuiviMvp.md` : audit du MVP, reste à faire et checklist de validation.
 - `SPECS/` : vision métier, domaine, contraintes techniques et cadrage MVP.
 

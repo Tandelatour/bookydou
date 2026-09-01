@@ -18,15 +18,18 @@ public sealed class LivresController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
+    private readonly JournalRechercheLivres _journalRechercheLivres;
     private readonly ServiceRechercheLivresExterne _serviceRechercheLivresExterne;
 
     public LivresController(
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
+        JournalRechercheLivres journalRechercheLivres,
         ServiceRechercheLivresExterne serviceRechercheLivresExterne)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
+        _journalRechercheLivres = journalRechercheLivres;
         _serviceRechercheLivresExterne = serviceRechercheLivresExterne;
     }
 
@@ -73,7 +76,7 @@ public sealed class LivresController : ControllerBase
 
         if (await _contexte.Livres.AnyAsync(livre => livre.Isbn == isbnNormalise, cancellationToken))
         {
-            return Conflict(new { message = "Un livre avec cet ISBN existe déjà." });
+            return Conflict(new { message = "Un livre avec cet ISBN existe dÃ©jÃ ." });
         }
 
         var edition = await TrouverOuCreerEditionAsync(demande.EditionNom, cancellationToken);
@@ -85,6 +88,7 @@ public sealed class LivresController : ControllerBase
             Description = demande.Description?.Trim(),
             Editeur = demande.Editeur?.Trim(),
             Edition = edition,
+            Tome = demande.Tome?.Trim(),
             ImageUrl = demande.ImageUrl?.Trim(),
             DatePublication = demande.DatePublication,
             Note = demande.Note,
@@ -125,6 +129,7 @@ public sealed class LivresController : ControllerBase
         livre.Description = demande.Description?.Trim();
         livre.Editeur = demande.Editeur?.Trim();
         livre.Edition = await TrouverOuCreerEditionAsync(demande.EditionNom, cancellationToken);
+        livre.Tome = demande.Tome?.Trim();
         livre.ImageUrl = demande.ImageUrl?.Trim();
         livre.DatePublication = demande.DatePublication;
         livre.Note = demande.Note;
@@ -161,39 +166,80 @@ public sealed class LivresController : ControllerBase
 
             if (livreExistant is not null)
             {
+                await _journalRechercheLivres.EnregistrerAsync(
+                    terme,
+                    demande.EstAutocompletion,
+                    estRechercheParIsbn,
+                StatusCodes.Status200OK,
+                new
+                {
+                    EstExistant = true,
+                    Livre = LivreDto.DepuisEntite(livreExistant),
+                });
                 return Ok(new ResultatRechercheLivreDto(
                     true,
                     LivreDto.DepuisEntite(livreExistant),
                     null,
                     [],
-                    "Le livre existe déjà."));
+                    "Le livre existe dÃ©jÃ ."));
             }
         }
 
-        IReadOnlyList<CreerLivreDto> suggestions;
+        ResultatRechercheLivresExternes resultatExterne;
 
         try
         {
-            suggestions = await _serviceRechercheLivresExterne.RechercherSuggestionsAsync(
+            resultatExterne = await _serviceRechercheLivresExterne.RechercherSuggestionsAsync(
                 terme,
+                demande.EstAutocompletion,
                 cancellationToken);
         }
         catch (ErreurRechercheLivresExterneException erreur)
         {
+            await _journalRechercheLivres.EnregistrerAsync(
+                terme,
+                demande.EstAutocompletion,
+                estRechercheParIsbn,
+                erreur.CodeStatutHttp,
+                null,
+                erreur.Message,
+                erreur.Diagnostics);
             return StatusCode(erreur.CodeStatutHttp, new { message = erreur.Message });
         }
 
+        var suggestions = resultatExterne.Suggestions;
         if (suggestions.Count == 0)
         {
-            return NotFound(new { message = "Aucun résultat n'a été trouvé pour cette recherche." });
+            const string messageAucunResultat = "Aucun rÃ©sultat n'a Ã©tÃ© trouvÃ© pour cette recherche.";
+            await _journalRechercheLivres.EnregistrerAsync(
+                terme,
+                demande.EstAutocompletion,
+                estRechercheParIsbn,
+                StatusCodes.Status404NotFound,
+                null,
+                messageAucunResultat,
+                resultatExterne.Diagnostics);
+            return NotFound(new { message = "Aucun rÃ©sultat n'a Ã©tÃ© trouvÃ© pour cette recherche." });
         }
 
+        await _journalRechercheLivres.EnregistrerAsync(
+            terme,
+            demande.EstAutocompletion,
+            estRechercheParIsbn,
+            StatusCodes.Status200OK,
+            new
+            {
+                EstExistant = false,
+                Brouillon = resultatExterne.EstConfiant ? suggestions[0] : null,
+                Suggestions = suggestions,
+            },
+            diagnostics: resultatExterne.Diagnostics);
         return Ok(new ResultatRechercheLivreDto(
             false,
             null,
-            suggestions[0],
+            resultatExterne.EstConfiant ? suggestions[0] : null,
             suggestions,
-            suggestions.Count > 1 ? "Plusieurs suggestions ont été trouvées." : null));
+            suggestions.Count > 1 ? "Plusieurs suggestions ont Ã©tÃ© trouvÃ©es." : null));
     }
 
     private bool VerifierConfiguration() => _baseDeDonneesOptions.EstComplete();
@@ -202,7 +248,7 @@ public sealed class LivresController : ControllerBase
     {
         return StatusCode(StatusCodes.Status503ServiceUnavailable, new
         {
-            message = "La configuration de la base de données est incomplète."
+            message = "La configuration de la base de donnÃ©es est incomplÃ¨te."
         });
     }
 

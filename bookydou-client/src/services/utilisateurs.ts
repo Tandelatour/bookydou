@@ -1,4 +1,5 @@
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
+import type { UtilisateurSuggestionDto } from '../dto/utilisateurs/UtilisateurSuggestionDto'
 import type { InscriptionUtilisateurDto } from '../dto/utilisateurs/InscriptionUtilisateurDto'
 import type {
   ChangerMotDePasseUtilisateurDto,
@@ -41,6 +42,35 @@ export class ErreurUtilisateursApi extends Error {
     this.codeStatut = codeStatut
     this.erreursParChamp = erreursParChamp
   }
+}
+
+export async function rechercherSuggestionsUtilisateurs(
+  prefixe: string,
+  collectionId: number,
+): Promise<UtilisateurSuggestionDto[]> {
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi(
+      `/utilisateurs/suggestions?prefixe=${encodeURIComponent(prefixe)}&collectionId=${collectionId}`,
+    )
+  }
+  catch {
+    throw new ErreurUtilisateursApi('Impossible de rechercher les utilisateurs.')
+  }
+
+  const corps = await lireCorpsJson<UtilisateurSuggestionDto[] | CorpsErreurApi>(response)
+  if (response.ok && Array.isArray(corps)) {
+    return corps
+  }
+
+  throw new ErreurUtilisateursApi(
+    extraireMessageErreur(
+      Array.isArray(corps) ? null : corps,
+      'Impossible de rechercher les utilisateurs.',
+    ),
+    response.status,
+  )
 }
 
 function mapperNomChampApi(

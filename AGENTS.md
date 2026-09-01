@@ -6,6 +6,8 @@ Ce fichier definit les règles a appliquer par defaut pour toute intervention de
 
 - Ne pas lancer, ecrire, ajouter ou modifier des tests sans demande explicite de l'utilisateur.
 - Pendant la phase MVP, privilegier la livraison fonctionnelle ; la phase de tests viendra plus tard sur demande explicite de l'utilisateur.
+- A chaque evolution qui modifie le perimetre, l'etat ou la disponibilite d'une fonctionnalite MVP, mettre a jour `Documentation/SuiviMvp.md` dans la meme intervention.
+- Ne cocher une fonctionnalite comme validee dans `Documentation/SuiviMvp.md` qu'apres verification fonctionnelle reelle ou validation explicite de l'utilisateur.
 
 - Ne pas depasser 350 lignes pour une classe sauf necessite reelle.
 - Si une classe doit depasser 350 lignes, prevenir avant la modification et expliquer pourquoi la decomposition n'est pas raisonnable.

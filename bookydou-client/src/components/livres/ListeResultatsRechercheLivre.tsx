@@ -1,14 +1,14 @@
 import { Badge, Group, Paper, Stack, Text } from '@mantine/core'
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { CreerLivreDto } from '../../dto/livres/LivreDto'
+import type { SuggestionLivreDto } from '../../dto/livres/LivreDto'
 import { extraireAnneePublication } from '../../utils/livres'
 import CouvertureLivre from './CouvertureLivre'
 
 type ListeResultatsRechercheLivreProps = {
-  onChoisirSuggestion: (suggestion: CreerLivreDto) => void
-  suggestionSelectionnee: CreerLivreDto | null
-  suggestions: CreerLivreDto[]
+  onChoisirSuggestion: (suggestion: SuggestionLivreDto) => void
+  suggestionSelectionnee: SuggestionLivreDto | null
+  suggestions: SuggestionLivreDto[]
 }
 
 function ListeResultatsRechercheLivre({
@@ -36,8 +36,9 @@ function ListeResultatsRechercheLivre({
           const estSelectionnee = suggestionSelectionneeCle === cleSuggestion
           const metaSecondaire = construireMetaSecondaire(
             suggestion.editeur,
+            suggestion.tome,
             extraireAnneePublication(suggestion.datePublication),
-            suggestion.isbn,
+            suggestion.isbn ?? t('books.isbnMissing'),
             t('bookDetail.notProvided'),
           )
 
@@ -59,7 +60,7 @@ function ListeResultatsRechercheLivre({
               <Group wrap="nowrap" gap="sm" className="ajout-livre-resultat-ligne">
                 <CouvertureLivre format="compact" imageUrl={suggestion.imageUrl} titre={suggestion.titre || suggestion.isbn} />
                 <Stack gap={4} className="ajout-livre-resultat-corps">
-                  <Text className="ajout-livre-titre-carte">{suggestion.titre || suggestion.isbn}</Text>
+                  <Text className="ajout-livre-titre-carte">{suggestion.titre || suggestion.isbn || t('books.isbnMissing')}</Text>
                   <Text className="ajout-livre-resultat-auteur">{suggestion.auteurTexte}</Text>
                   <Text className="ajout-livre-resultat-meta">{metaSecondaire}</Text>
                 </Stack>
@@ -75,17 +76,18 @@ function ListeResultatsRechercheLivre({
   )
 }
 
-function construireCleSuggestion(suggestion: CreerLivreDto) {
-  return `${suggestion.isbn}|${suggestion.titre}|${suggestion.auteurTexte}`
+function construireCleSuggestion(suggestion: SuggestionLivreDto) {
+  return `${suggestion.isbn ?? ''}|${suggestion.titre}|${suggestion.auteurTexte}`
 }
 
 function construireMetaSecondaire(
   editeur: string,
+  tome: string,
   annee: string | null,
-  isbn: string,
+  isbn: string | null,
   valeurParDefaut: string,
 ) {
-  return [editeur || valeurParDefaut, annee || valeurParDefaut, isbn]
+  return [editeur || valeurParDefaut, tome || null, annee || valeurParDefaut, isbn || valeurParDefaut]
     .filter(Boolean)
     .join(' / ')
 }

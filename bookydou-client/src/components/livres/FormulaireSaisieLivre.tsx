@@ -1,4 +1,4 @@
-import { Button, NumberInput, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Button, FileInput, NumberInput, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CreerLivreDto } from '../../dto/livres/LivreDto'
@@ -8,6 +8,8 @@ type FormulaireSaisieLivreProps = {
   collectionId: string | null
   estEnCoursCreation: boolean
   estPreRempli: boolean
+  imageCouverture: File | null
+  onImageCouvertureChange: (image: File | null) => void
   onSoumettre: (event: FormEvent<HTMLFormElement>) => Promise<void>
   onValeursChange: Dispatch<SetStateAction<CreerLivreDto>>
   valeurs: CreerLivreDto
@@ -17,6 +19,8 @@ function FormulaireSaisieLivre({
   collectionId,
   estEnCoursCreation,
   estPreRempli,
+  imageCouverture,
+  onImageCouvertureChange,
   onSoumettre,
   onValeursChange,
   valeurs,
@@ -104,6 +108,14 @@ function FormulaireSaisieLivre({
             radius="xl"
           />
           <TextInput
+            label={t('books.fields.tome')}
+            value={valeurs.tome}
+            onChange={(event) => {
+              mettreAJourChampTexte('tome', event.currentTarget.value)
+            }}
+            radius="xl"
+          />
+          <TextInput
             label={t('books.fields.imageUrl')}
             value={valeurs.imageUrl}
             onChange={(event) => {
@@ -141,6 +153,16 @@ function FormulaireSaisieLivre({
             mettreAJourChampTexte('description', event.currentTarget.value)
           }}
           minRows={6}
+          radius="xl"
+        />
+
+        <FileInput
+          label={t('books.fields.imageUpload')}
+          placeholder={t('books.fields.imageUploadPlaceholder')}
+          accept="image/jpeg,image/png,image/webp"
+          clearable
+          value={imageCouverture}
+          onChange={onImageCouvertureChange}
           radius="xl"
         />
 

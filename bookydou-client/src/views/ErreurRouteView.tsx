@@ -35,7 +35,7 @@ function ErreurRouteView() {
             <Button component={Link} to="/" radius="xl" color="forest">
               {t('routeError.retryHome')}
             </Button>
-            <Button component={Link} to="/mes-collections" radius="xl" variant="light" color="forest">
+            <Button component={Link} to="/collections/gestion" radius="xl" variant="light" color="forest">
               {t('routeError.retryCollections')}
             </Button>
           </Group>

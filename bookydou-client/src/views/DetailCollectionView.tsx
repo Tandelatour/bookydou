@@ -1,38 +1,72 @@
 import { Alert, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
-import { BookOpenCheck, CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CircleAlert, Plus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import GrilleLivresCollection from '../components/collections/GrilleLivresCollection'
 import ListeLivresCollection from '../components/collections/ListeLivresCollection'
+import MenuCollection from '../components/collections/MenuCollection'
+import PanneauPartageCollection from '../components/collections/PanneauPartageCollection'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import SelecteurAffichageLivresCollection, {
   type ModeAffichageLivresCollection,
 } from '../components/collections/SelecteurAffichageLivresCollection'
-import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
-import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import type { CollectionDetailDto, CollectionDto } from '../dto/collections/CollectionDto'
+import type { ModifierLivreDto } from '../dto/livres/LivreDto'
+import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
 import {
+  ajouterLivreDansCollection,
   ErreurCollectionsApi,
-  marquerTouteCollectionCommeLue,
+  listerCollections,
+  mettreEtatLectureLivresCollection,
   mettreEtatLectureCollection,
   recupererCollection,
+  retirerLivresDeCollection,
   supprimerCollection,
+  quitterCollectionPartagee,
+  invaliderCacheCollections,
 } from '../services/collections'
+import { ErreurLivresApi, modifierLivre } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
 
 function DetailCollectionView() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const { collectionId } = useParams()
+  const navigate = useNavigate()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
+  const utilisateur = useUtilisateurConnecte()
   const [collection, setCollection] = useState<CollectionDetailDto | null>(null)
+  const [collections, setCollections] = useState<CollectionDto[]>([])
   const [chargement, setChargement] = useState(true)
   const [modeAffichage, setModeAffichage] = useState<ModeAffichageLivresCollection>('liste')
+  const modeAffichageInitialisePour = useRef<number | null>(null)
+  const [livresFiltres, setLivresFiltres] = useState<CollectionDetailDto['livres']>([])
+  const [tailleTexteCollection, setTailleTexteCollection] = useState<'normale' | 'grande'>('normale')
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
-  const [modalSuppressionOuverte, setModalSuppressionOuverte] = useState(false)
-  const [suppressionEnCours, setSuppressionEnCours] = useState(false)
+  const [partageOuvert, setPartageOuvert] = useState(false)
+  const [suppressionOuverte, setSuppressionOuverte] = useState(false)
+
+  useEffect(() => {
+    if (!utilisateur || modeAffichageInitialisePour.current === utilisateur.utilisateurId) {
+      return
+    }
+
+    const modeMemorise = localStorage.getItem(`bookydou.mode-affichage-livres.${utilisateur.utilisateurId}`)
+    if (modeMemorise === 'liste' || modeMemorise === 'cartesPetites' || modeMemorise === 'cartesMoyennes') {
+      setModeAffichage(modeMemorise)
+    }
+    modeAffichageInitialisePour.current = utilisateur.utilisateurId
+  }, [utilisateur])
+
+  useEffect(() => {
+    if (!utilisateur || modeAffichageInitialisePour.current !== utilisateur.utilisateurId) {
+      return
+    }
+
+    localStorage.setItem(`bookydou.mode-affichage-livres.${utilisateur.utilisateurId}`, modeAffichage)
+  }, [modeAffichage, utilisateur])
 
   useEffect(() => {
     async function chargerCollection() {
@@ -40,7 +74,14 @@ function DetailCollectionView() {
       setMessageErreur(null)
 
       try {
-        setCollection(await recupererCollection(Number(collectionId)))
+        const [collectionChargee, collectionsChargees] = await Promise.all([
+          recupererCollection(Number(collectionId)),
+          listerCollections(),
+        ])
+        setCollection(collectionChargee)
+        if (utilisateur) localStorage.setItem(`bookydou.derniere-collection.${utilisateur.utilisateurId}`, String(collectionChargee.collectionId))
+        setLivresFiltres(collectionChargee.livres)
+        setCollections(collectionsChargees)
       }
       catch (erreur) {
         if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
@@ -60,7 +101,7 @@ function DetailCollectionView() {
     }
 
     void chargerCollection()
-  }, [actualiserUtilisateurConnecte, collectionId, t])
+  }, [actualiserUtilisateurConnecte, collectionId, t, utilisateur])
 
   async function inverserLecture(livreId: number, lu: boolean) {
     if (!collectionId) {
@@ -79,58 +120,96 @@ function DetailCollectionView() {
     }
   }
 
-  async function toutMarquerCommeLu() {
+  async function mettreLectureLivres(livreIds: number[], lu: boolean) {
     if (!collectionId) {
       return
     }
 
     try {
-      setCollection(await marquerTouteCollectionCommeLue(Number(collectionId)))
+      setCollection(await mettreEtatLectureLivresCollection(Number(collectionId), { livreIds, lu }))
     }
     catch (erreur) {
       setMessageErreur(
         erreur instanceof ErreurCollectionsApi
           ? erreur.message
-          : t('collectionDetail.readAllError'),
+          : t('collectionDetail.readError'),
       )
     }
   }
 
-  async function supprimerCetteCollection() {
+  async function retirerLivres(livreIds: number[]) {
     if (!collectionId) {
       return
     }
 
-    setSuppressionEnCours(true)
-
     try {
-      await supprimerCollection(Number(collectionId))
-      void navigate('/mes-collections', { replace: true })
+      setCollection(await retirerLivresDeCollection(Number(collectionId), { livreIds }))
     }
     catch (erreur) {
       setMessageErreur(
         erreur instanceof ErreurCollectionsApi
           ? erreur.message
-          : t('collectionDetail.deleteError'),
+          : t('collectionDetail.removeError'),
       )
     }
-    finally {
-      setSuppressionEnCours(false)
+  }
+
+  async function ajouterLivresACollection(collectionIdCible: number, livreIds: number[]) {
+    try {
+      for (const livreId of livreIds) {
+        await ajouterLivreDansCollection(collectionIdCible, { livreId })
+      }
+    }
+    catch (erreur) {
+      setMessageErreur(
+        erreur instanceof ErreurCollectionsApi
+          ? erreur.message
+          : t('collectionDetail.addToCollectionError'),
+      )
+    }
+  }
+
+  async function modifierLivreDepuisTableau(livreId: number, donnees: ModifierLivreDto) {
+    try {
+      const livreModifie = await modifierLivre(livreId, donnees)
+      setCollection((collectionActuelle) => collectionActuelle
+        ? {
+            ...collectionActuelle,
+            livres: collectionActuelle.livres.map((livre) => (
+              livre.livreId === livreModifie.livreId
+                ? {
+                    ...livre,
+                    auteurTexte: livreModifie.auteurTexte,
+                    dateCreationLivre: livreModifie.dateCreation,
+                    datePublication: livreModifie.datePublication,
+                    description: livreModifie.description,
+                    editeur: livreModifie.editeur,
+                    editionNom: livreModifie.editionNom,
+                    imageUrl: livreModifie.imageUrl,
+                    note: livreModifie.note,
+                    tome: livreModifie.tome,
+                    titre: livreModifie.titre,
+                  }
+                : livre
+            )),
+          }
+        : collectionActuelle)
+    }
+    catch (erreur) {
+      setMessageErreur(
+        erreur instanceof ErreurLivresApi
+          ? erreur.message
+          : t('bookEdit.saveError'),
+      )
     }
   }
 
   return (
     <MainView
-      tailleContenu="xl"
-      classeContenu="page-publique-main"
+      tailleContenu="112rem"
+      classeContenu="page-publique-main collection-detail-main"
     >
-      <Stack className="espace-utilisateur-shell espace-utilisateur-shell-large" gap="lg">
-        {collection ? (
-          <Title order={1} className="espace-utilisateur-titre">
-            {collection.nom}
-          </Title>
-        ) : null}
-
+      <Stack className="espace-utilisateur-shell espace-utilisateur-shell-tableau" gap="lg">
         {chargement ? (
           <div className="liste-utilisateurs-etat">
             <Loader color="forest" size="sm" />
@@ -146,103 +225,98 @@ function DetailCollectionView() {
 
         {collection ? (
           <>
-            <Paper className="espace-utilisateur-carte collection-detail-outils" radius="xl" p="lg">
-              <Group justify="space-between" align="center" className="collection-detail-barre-actions">
-                <Group className="collection-detail-actions">
-                  <Button
-                    className="collection-detail-action-principale"
-                    component={Link}
-                    to={`/livres/ajout?collectionId=${collection.collectionId}`}
-                    color="forest"
-                    radius="xl"
-                    leftSection={<Plus size={18} aria-hidden="true" />}
-                  >
-                    {t('collectionDetail.addBook')}
-                  </Button>
-                  <Button
-                    component={Link}
-                    to={`/collections/${collection.collectionId}/modifier`}
-                    radius="xl"
-                    variant="light"
-                    color="forest"
-                    leftSection={<Pencil size={18} aria-hidden="true" />}
-                  >
-                    {t('collectionDetail.edit')}
-                  </Button>
-                  <Button
-                    radius="xl"
-                    variant="subtle"
-                    color="forest"
-                    leftSection={<BookOpenCheck size={18} aria-hidden="true" />}
-                    onClick={() => void toutMarquerCommeLu()}
-                  >
-                    {t('collectionDetail.markAllRead')}
-                  </Button>
-                  <Button
-                    className="collection-detail-action-danger"
-                    radius="xl"
-                    variant="light"
-                    color="red"
-                    leftSection={<Trash2 size={18} aria-hidden="true" />}
-                    onClick={() => {
-                      setModalSuppressionOuverte(true)
-                    }}
-                  >
-                    {t('collectionDetail.delete')}
-                  </Button>
-                </Group>
-
-                {collection.livres.length > 0 ? (
-                  <SelecteurAffichageLivresCollection
-                    modeAffichage={modeAffichage}
-                    onModeAffichageChange={setModeAffichage}
-                  />
-                ) : null}
+            <div className="collection-detail-workspace-entete">
+              <Group justify="space-between" align="flex-end" className="collection-detail-ligne-titre">
+                <div className="collection-detail-identite">
+                  <Title order={1} className="espace-utilisateur-titre collection-detail-titre-toolbar">
+                    {collection.nom}
+                  </Title>
+                </div>
+                <Text className="collection-detail-compteur-principal">
+                  {t(collection.livres.length > 1 ? 'collectionDetail.bookCountMany' : 'collectionDetail.bookCountOne', { count: collection.livres.length })}
+                </Text>
               </Group>
-            </Paper>
+
+              <Group justify="space-between" align="center" className="collection-detail-barre-actions collection-detail-barre-actions-secondaire">
+                {collection.role !== 'Lecture' ? <Button
+                  className="collection-detail-action-principale"
+                  component={Link}
+                  to={`/livres/ajout?collectionId=${collection.collectionId}`}
+                  color="forest"
+                  radius="md"
+                  leftSection={<Plus size={18} aria-hidden="true" />}
+                >
+                  {t('collectionDetail.addBook')}
+                </Button> : <span />}
+
+                <Group className="collection-detail-actions collection-detail-actions-collection">
+                    {collection.livres.length > 0 ? (
+                      <SelecteurAffichageLivresCollection
+                        modeAffichage={modeAffichage}
+                        onModeAffichageChange={setModeAffichage}
+                      />
+                    ) : null}
+                    <MenuCollection
+                      collection={collection}
+                      collections={collections}
+                      onPartager={() => setPartageOuvert(true)}
+                      onSupprimer={() => setSuppressionOuverte(true)}
+                      onQuitter={() => { if (window.confirm(t('collectionMenu.leaveConfirm'))) void quitterCollectionPartagee(collection.collectionId).then(() => { invaliderCacheCollections(); navigate('/collections/gestion') }) }}
+                    />
+                </Group>
+              </Group>
+            </div>
 
             {collection.livres.length > 0 ? (
-              modeAffichage === 'liste' ? (
-                <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
+              <>
+                <div className={modeAffichage === 'liste' ? 'collection-tableau-conteneur' : 'collection-tableau-outils-communs'}>
                   <ListeLivresCollection
                     collectionId={collection.collectionId}
+                    peutModifier={collection.role !== 'Lecture'}
+                    collections={collections}
                     livres={collection.livres}
-                    onLectureChange={(livreId, lu) => {
-                      void inverserLecture(livreId, lu)
-                    }}
+                    afficherTableau={modeAffichage === 'liste'}
+                    onLivresFiltresChange={setLivresFiltres}
+                    onTailleTypographieChange={setTailleTexteCollection}
+                    onAjouterLivresACollection={ajouterLivresACollection}
+                    onLectureMasseChange={mettreLectureLivres}
+                    onLivreModifier={modifierLivreDepuisTableau}
+                    onRetirerLivres={retirerLivres}
                   />
-                </Paper>
-              ) : (
+                </div>
+                {modeAffichage !== 'liste' ? (
                 <GrilleLivresCollection
                   collectionId={collection.collectionId}
-                  livres={collection.livres}
+                  livres={livresFiltres}
+                  tailleTexte={tailleTexteCollection}
+                  peutModifier={collection.role !== 'Lecture'}
                   onLectureChange={(livreId, lu) => {
                     void inverserLecture(livreId, lu)
                   }}
                   tailleCartes={modeAffichage === 'cartesMoyennes' ? 'moyenne' : 'petite'}
                 />
-              )
+                ) : null}
+              </>
             ) : (
               <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
-                <Text className="espace-utilisateur-texte">{t('collectionDetail.empty')}</Text>
+                <Stack gap="md">
+                  <Text className="espace-utilisateur-texte">{t('collectionDetail.empty')}</Text>
+                  {collection.role !== 'Lecture' ? <Button component={Link} to={`/livres/ajout?collectionId=${collection.collectionId}`} color="forest" radius="md" leftSection={<Plus size={18} aria-hidden="true" />}>{t('collectionDetail.addBook')}</Button> : null}
+                </Stack>
               </Paper>
             )}
 
+            <PanneauPartageCollection collectionId={collection.collectionId} ouvert={partageOuvert} onFermer={() => setPartageOuvert(false)} />
             <ModalSuppressionCollection
-              ouverte={modalSuppressionOuverte}
+              ouverte={suppressionOuverte}
               nomCollection={collection.nom}
               nombreLivres={collection.livres.length}
               estCollectionParDefaut={collection.estParDefaut}
-              suppressionEnCours={suppressionEnCours}
-              onFermer={() => {
-                if (!suppressionEnCours) {
-                  setModalSuppressionOuverte(false)
-                }
-              }}
-              onConfirmer={() => {
-                void supprimerCetteCollection()
-              }}
+              suppressionEnCours={false}
+              onFermer={() => setSuppressionOuverte(false)}
+              onConfirmer={() => void supprimerCollection(collection.collectionId).then(() => navigate('/collections/gestion'))}
             />
+
           </>
         ) : null}
       </Stack>

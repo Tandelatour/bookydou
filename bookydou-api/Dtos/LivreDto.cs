@@ -10,13 +10,14 @@ public sealed record LivreDto(
     string? Description,
     string? Editeur,
     string? EditionNom,
+    string? Tome,
     string? ImageUrl,
     DateTime? DatePublication,
     int? Note,
     DateTime DateCreation,
     DateTime? DateModification)
 {
-    public static LivreDto DepuisEntite(Livre livre)
+    public static LivreDto DepuisEntite(Livre livre, string? imageUrl = null)
     {
         return new LivreDto(
             livre.LivreId,
@@ -26,7 +27,8 @@ public sealed record LivreDto(
             livre.Description,
             livre.Editeur,
             livre.Edition?.Nom,
-            livre.ImageUrl,
+            livre.Tome,
+            imageUrl ?? livre.ImageUrl,
             livre.DatePublication,
             livre.Note,
             livre.DateCreation,

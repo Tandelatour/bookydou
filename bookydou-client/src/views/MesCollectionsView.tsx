@@ -210,6 +210,12 @@ function MesCollectionsView() {
                     <Text className="espace-utilisateur-texte collection-carte-description">
                       {collection.description || t('collections.noDescription')}
                     </Text>
+                    <Text size="sm" className="espace-utilisateur-meta">
+                      {collection.estProprietaire
+                        ? t('collectionsInfo.personal')
+                        : t('collectionsInfo.sharedBy', { login: collection.proprietaireLogin })}
+                      {' · '}{t(`roles.${collection.role}`)}
+                    </Text>
 
                     <Group justify="space-between" align="end" gap="sm" className="collection-carte-bas">
                       <Group gap="xs" className="collection-carte-metriques">

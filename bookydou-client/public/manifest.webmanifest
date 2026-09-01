@@ -1,0 +1,20 @@
+{
+  "name": "Bookydou",
+  "short_name": "Bookydou",
+  "description": "Bookydou, votre bibliothèque personnelle.",
+  "lang": "fr-FR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f0df",
+  "theme_color": "#6b8d46",
+  "icons": [
+    {
+      "src": "/imageSite/LogoBookydouIconNoText.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

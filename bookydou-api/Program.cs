@@ -87,6 +87,13 @@ builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisat
 builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
 builder.Services.AddScoped<ServiceAuthentificationExterne>();
 builder.Services.AddScoped<ServiceGestionCollections>();
+builder.Services.AddScoped<ServiceAutorisationCollections>();
+builder.Services.AddScoped<ServiceLivresCollection>();
+builder.Services.AddSingleton<JournalRechercheLivres>();
+builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient =>
+{
+    httpClient.Timeout = Timeout.InfiniteTimeSpan;
+});
 builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient =>
 {
     httpClient.Timeout = Timeout.InfiniteTimeSpan;

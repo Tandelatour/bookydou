@@ -21,6 +21,27 @@
   box-shadow: 0 18px 38px rgba(0, 0, 0, 0.32);
 }
 
+.ajout-livre-collection {
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--green) 18%, var(--border));
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--green) 5%, var(--panel-bg));
+}
+
+.ajout-livre-collection-selecteur {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 42rem) {
+  .ajout-livre-collection > .mantine-Group-root {
+    flex-wrap: wrap;
+  }
+
+  .ajout-livre-collection-selecteur {
+    flex-basis: 100%;
+  }
+}
+
 .espace-utilisateur-carte-danger {
   border-color: rgba(196, 96, 96, 0.22);
 }
@@ -350,6 +371,7 @@
 
 .ajout-livre-bouton-recherche {
   min-width: 11rem;
+  flex: 0 0 auto;
 }
 
 .ajout-livre-actions-recherche {
@@ -580,7 +602,6 @@
   border: 1px solid var(--border);
   background: var(--panel-bg-soft);
   text-align: left;
-  cursor: pointer;
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
@@ -737,6 +758,48 @@
   white-space: nowrap;
 }
 
+.collection-detail-main {
+  width: 100%;
+}
+
+.collection-detail-workspace-entete {
+  display: block;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  padding: 0.15rem 0.25rem 1.25rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+}
+
+.collection-detail-identite {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: min(100%, 18rem);
+}
+
+.collection-detail-ligne-titre {
+  gap: 1rem;
+}
+
+.collection-detail-barre-actions-secondaire {
+  display: flex;
+  min-height: 0;
+  height: auto;
+  margin-top: 1rem;
+}
+
+.collection-detail-compteur-principal {
+  color: var(--muted);
+  font-family: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .collection-detail-outils,
 .collection-detail-outils-affichage {
   overflow: hidden;
@@ -753,8 +816,17 @@
   align-items: center;
 }
 
+.collection-detail-actions-collection {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
 .collection-detail-actions .mantine-Button-root {
   min-height: 2.35rem;
+}
+
+.collection-detail-titre-toolbar {
+  margin: 0;
 }
 
 .collection-detail-action-principale {
@@ -848,17 +920,229 @@
   font-weight: 700;
 }
 
+.collection-tableau-zone {
+  --collection-tableau-bordure: color-mix(in srgb, var(--border) 78%, var(--green));
+  width: 100%;
+  min-width: 0;
+  font-family: var(--accent);
+}
+
+.collection-tableau-toolbar {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0;
+}
+
+.collection-tableau-selection {
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--collection-tableau-bordure);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--panel-bg-strong) 84%, var(--green) 4%);
+}
+
+.collection-tableau-outils {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.collection-tableau-recherche {
+  flex: 1 1 24rem;
+  min-width: min(100%, 18rem);
+}
+
+.collection-tableau-compteur,
+.collection-tableau-selection-texte {
+  color: var(--green-deep);
+  font-family: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.collection-tableau-compteur {
+  align-self: center;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.collection-tableau-filtres-actifs {
+  flex-wrap: wrap;
+  min-height: 1.6rem;
+  margin-top: 0;
+}
+
+.collection-tableau-filtres-actifs .mantine-Badge-root {
+  cursor: pointer;
+}
+
+.collection-tableau {
+  border-color: var(--collection-tableau-bordure);
+  background: var(--panel-bg);
+  font-family: var(--accent);
+  box-shadow: 0 8px 18px rgba(31, 35, 28, 0.06);
+}
+
+.collection-tableau :where(th) {
+  color: var(--green-deep);
+  background: color-mix(in srgb, var(--panel-bg-strong) 96%, var(--green) 4%);
+  font-family: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.collection-tableau :where(td) {
+  color: var(--ink);
+  font-size: 0.88rem;
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.collection-tableau-dense :where(td) {
+  font-size: 0.82rem;
+}
+
+.collection-tableau-confortable :where(td) {
+  font-size: 0.94rem;
+}
+
+.collection-tableau-texte-grande :where(th) {
+  font-size: 0.82rem;
+}
+
+.collection-tableau-texte-grande :where(td) {
+  font-size: 0.96rem;
+}
+
+.collection-tableau-texte-grande .collection-tableau-cellule-editable {
+  min-height: 1.9rem;
+}
+
+.collection-tableau .mantine-datatable-row[data-selected] td {
+  background: color-mix(in srgb, var(--green) 13%, var(--panel-bg));
+}
+
+.collection-tableau .mantine-datatable-row:hover td {
+  background: color-mix(in srgb, var(--green) 8%, var(--panel-bg-strong));
+}
+
+.collection-tableau-cellule-editable {
+  display: block;
+  width: 100%;
+  min-height: 1.65rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.collection-tableau-cellule-titre {
+  color: var(--green-deep);
+  font-family: var(--sans);
+  font-weight: 700;
+}
+
+.collection-tableau .mantine-datatable-header-cell-toggleable-icon {
+  display: none;
+}
+
+.collection-tableau .mantine-datatable-header-cell-draggable-action-icon {
+  opacity: 0.45;
+}
+
+.collection-tableau .mantine-datatable-header-resizable-handle {
+  opacity: 0;
+}
+
+.collection-tableau-statut-lecture {
+  min-width: 5.8rem;
+  height: 1.55rem;
+  padding-inline: 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--panel-bg-strong) 86%, transparent);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.collection-tableau-texte-grande .collection-tableau-statut-lecture {
+  min-width: 6.4rem;
+  height: 1.75rem;
+  font-size: 0.85rem;
+}
+
+.collection-tableau-miniature,
+.collection-tableau-miniature-vide {
+  display: block;
+  width: 1.45rem;
+  height: 2.15rem;
+  margin-inline: auto;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, var(--green));
+  border-radius: 0.16rem;
+  background: var(--cover-bg);
+  box-shadow: 0 2px 5px rgba(31, 35, 28, 0.12);
+}
+
+.collection-tableau-texte-grande .collection-tableau-miniature,
+.collection-tableau-texte-grande .collection-tableau-miniature-vide {
+  width: 1.65rem;
+  height: 2.45rem;
+}
+
+.collection-tableau-miniature {
+  object-fit: cover;
+}
+
+.collection-tableau-miniature-vide {
+  background:
+    linear-gradient(90deg, transparent 42%, color-mix(in srgb, var(--border) 68%, transparent) 42% 48%, transparent 48%),
+    color-mix(in srgb, var(--panel-bg-soft) 80%, var(--green) 20%);
+}
+
+.collection-tableau-menu-espace {
+  display: inline-block;
+  width: 0.875rem;
+}
+
+.collection-tableau-menu-cible {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.espace-utilisateur-shell-tableau {
+  width: min(100%, 112rem);
+  min-height: calc(100vh - 14rem);
+}
+
+.collection-tableau-conteneur {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
 .collection-detail-grille {
   display: grid;
-  gap: 0.85rem;
+  align-items: stretch;
+  gap: 1rem;
 }
 
 .collection-detail-grille-petite {
-  grid-template-columns: repeat(auto-fill, minmax(9.8rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.65rem;
 }
 
 .collection-detail-grille-moyenne {
-  grid-template-columns: repeat(auto-fill, minmax(11.6rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.15rem;
 }
 
 .collection-detail-carte-livre {
@@ -871,6 +1155,9 @@
 
 .collection-detail-carte-livre-petite {
   border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--panel-bg) 94%, var(--green) 6%);
+  box-shadow: 0 5px 14px rgba(31, 35, 28, 0.06);
 }
 
 .collection-detail-carte-livre-petite .couverture-livre {
@@ -892,6 +1179,56 @@
 .collection-detail-carte-livre-moyenne .couverture-livre {
   width: 100%;
   min-width: 0;
+  border-radius: 1.15rem;
+  box-shadow: 0 14px 28px rgba(31, 35, 28, 0.18);
+}
+
+.collection-detail-carte-livre-moyenne {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--green) 30%, var(--border));
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--green) 16%, transparent), transparent 42%),
+    linear-gradient(145deg, color-mix(in srgb, var(--panel-bg-strong) 96%, var(--green) 4%), var(--panel-bg));
+  box-shadow: 0 12px 28px rgba(31, 35, 28, 0.11);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.collection-detail-carte-livre-moyenne::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.24rem;
+  background: linear-gradient(90deg, var(--green), var(--accent), var(--green));
+  content: '';
+}
+
+.collection-detail-carte-livre-moyenne .collection-detail-carte-titre {
+  font-size: 1.2rem;
+  line-height: 1.28;
+}
+
+.collection-detail-carte-livre-moyenne .collection-detail-carte-auteur {
+  color: var(--green-deep);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.collection-detail-carte-livre-moyenne .collection-detail-carte-meta {
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+  font-size: 0.9rem;
+}
+
+.collection-detail-carte-livre-moyenne .collection-detail-carte-actions {
+  padding-top: 0.35rem;
+}
+
+@media (hover: hover) {
+  .collection-detail-carte-livre-moyenne:hover {
+    border-color: color-mix(in srgb, var(--green) 58%, var(--border));
+    box-shadow: 0 20px 38px rgba(31, 35, 28, 0.18);
+    transform: translateY(-4px);
+  }
 }
 
 .collection-detail-carte-titre {
@@ -940,7 +1277,21 @@
 }
 
 .collection-detail-carte-livre-moyenne .collection-detail-carte-titre {
+  font-size: 1.2rem;
+}
+
+.collection-detail-grille-texte-grande .collection-detail-carte-titre {
   font-size: 1.12rem;
+  line-height: 1.4;
+}
+
+.collection-detail-grille-texte-grande .collection-detail-carte-auteur {
+  font-size: 1rem;
+}
+
+.collection-detail-grille-texte-grande .collection-detail-carte-meta,
+.collection-detail-grille-texte-grande .collection-detail-carte-actions {
+  font-size: 0.94rem;
 }
 
 @media (max-width: 48rem) {
@@ -960,6 +1311,7 @@
   }
 
   .collection-detail-actions,
+  .collection-detail-actions-collection,
   .collection-detail-actions .mantine-Button-root,
   .collection-detail-statistiques,
   .collection-detail-statistiques > * {
@@ -973,6 +1325,10 @@
   .collection-detail-selecteur-affichage,
   .collection-detail-selecteur-affichage [role='radiogroup'] {
     width: 100%;
+  }
+
+  .collection-detail-actions-collection .collection-detail-compteur-principal {
+    align-self: flex-start;
   }
 
   .ajout-livre-formulaire-recherche,
@@ -1005,7 +1361,11 @@
 
   .collection-detail-grille-petite,
   .collection-detail-grille-moyenne {
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(8.3rem, 1fr));
+  }
+
+  .collection-detail-grille-moyenne {
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   }
 
   .couverture-livre-medium,

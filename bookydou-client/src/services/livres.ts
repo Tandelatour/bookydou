@@ -4,6 +4,7 @@ import type {
   ModifierLivreDto,
   RechercheLivreDto,
   ResultatRechercheLivreDto,
+  SuggestionLivreDto,
 } from '../dto/livres/LivreDto'
 import {
   envoyerRequeteApi,
@@ -38,6 +39,38 @@ function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
   )
 }
 
+function normaliserLivre(livre: LivreDto): LivreDto {
+  return {
+    ...livre,
+    tome: livre.tome ?? null,
+  }
+}
+
+function normaliserSuggestionLivre(livre: SuggestionLivreDto): SuggestionLivreDto {
+  return {
+    ...livre,
+    isbn: livre.isbn ?? null,
+    langue: livre.langue ?? null,
+    estAjoutable: Boolean(livre.estAjoutable && livre.isbn),
+    description: livre.description ?? '',
+    editeur: livre.editeur ?? '',
+    editionNom: livre.editionNom ?? '',
+    tome: livre.tome ?? '',
+    imageUrl: livre.imageUrl ?? '',
+    datePublication: livre.datePublication ?? '',
+    note: livre.note ?? null,
+  }
+}
+
+function normaliserResultatRecherche(resultat: ResultatRechercheLivreDto): ResultatRechercheLivreDto {
+  return {
+    ...resultat,
+    livre: resultat.livre ? normaliserLivre(resultat.livre) : null,
+    brouillon: resultat.brouillon ? normaliserSuggestionLivre(resultat.brouillon) : null,
+    suggestions: resultat.suggestions.map(normaliserSuggestionLivre),
+  }
+}
+
 export async function recupererLivre(livreId: number): Promise<LivreDto> {
   let response: Response
 
@@ -51,7 +84,7 @@ export async function recupererLivre(livreId: number): Promise<LivreDto> {
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return corps
+    return normaliserLivre(corps)
   }
 
   throw new ErreurLivresApi(
@@ -79,7 +112,7 @@ export async function creerLivre(donnees: CreerLivreDto): Promise<LivreDto> {
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return corps
+    return normaliserLivre(corps)
   }
 
   throw new ErreurLivresApi(
@@ -110,11 +143,45 @@ export async function modifierLivre(
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return corps
+    return normaliserLivre(corps)
   }
 
   throw new ErreurLivresApi(
     extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
+    response.status,
+  )
+}
+
+export async function televerserImageCouverture(
+  livreId: number,
+  image: File,
+): Promise<LivreDto> {
+  const donnees = new FormData()
+  donnees.append('image', image)
+
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi(`/livres/${livreId}/image`, {
+      method: 'POST',
+      body: donnees,
+    })
+  }
+  catch {
+    throw new ErreurLivresApi("Impossible d'enregistrer la couverture du livre.")
+  }
+
+  const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'livreId' in corps) {
+    return normaliserLivre(corps)
+  }
+
+  throw new ErreurLivresApi(
+    extraireMessageErreur(
+      estCorpsErreurApi(corps) ? corps : null,
+      "Impossible d'enregistrer la couverture du livre.",
+    ),
     response.status,
   )
 }
@@ -146,7 +213,7 @@ export async function rechercherLivre(
   const corps = await lireCorpsJson<ResultatRechercheLivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'estExistant' in corps) {
-    return corps
+    return normaliserResultatRecherche(corps)
   }
 
   throw new ErreurLivresApi(

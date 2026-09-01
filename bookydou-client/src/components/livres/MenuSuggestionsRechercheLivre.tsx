@@ -1,14 +1,14 @@
 import { Badge, Loader, Paper, Text } from '@mantine/core'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { CreerLivreDto, LivreDto } from '../../dto/livres/LivreDto'
+import type { LivreDto, SuggestionLivreDto } from '../../dto/livres/LivreDto'
 
 type MenuSuggestionsRechercheLivreProps = {
   estEnCoursRecherche: boolean
   estVisible: boolean
   livreExistant: LivreDto | null
-  onChoisirSuggestion: (suggestion: CreerLivreDto) => void
-  suggestions: CreerLivreDto[]
+  onChoisirSuggestion: (suggestion: SuggestionLivreDto) => void
+  suggestions: SuggestionLivreDto[]
   termeRecherche: string
 }
 
@@ -63,7 +63,7 @@ function MenuSuggestionsRechercheLivre({
       ) : null}
 
       {suggestions.map((suggestion, index) => {
-        const titreSuggestion = suggestion.titre || suggestion.isbn
+        const titreSuggestion = suggestion.titre || suggestion.isbn || t('books.isbnMissing')
 
         return (
           <button
@@ -87,7 +87,7 @@ function MenuSuggestionsRechercheLivre({
                 {rendreTexteSuggestion(titreSuggestion, termeRecherche)}
               </Text>
               <Text component="span" className="ajout-livre-menu-meta">
-                {construireMetaSuggestion(suggestion)}
+              {construireMetaSuggestion(suggestion, t('books.isbnMissing'))}
               </Text>
             </div>
           </button>
@@ -127,11 +127,12 @@ function rendreTexteSuggestion(titreSuggestion: string, termeRecherche: string) 
   )
 }
 
-function construireMetaSuggestion(suggestion: CreerLivreDto) {
+function construireMetaSuggestion(suggestion: SuggestionLivreDto, isbnManquant: string) {
   return [
     suggestion.auteurTexte,
     suggestion.editeur,
-    suggestion.isbn,
+    suggestion.tome,
+    suggestion.isbn || isbnManquant,
   ]
     .filter(Boolean)
     .join(' · ')

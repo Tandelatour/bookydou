@@ -18,15 +18,18 @@ public sealed class CollectionsController : ControllerBase
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
+    private readonly ServiceAutorisationCollections _serviceAutorisationCollections;
 
     public CollectionsController(
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
-        ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur)
+        ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
+        ServiceAutorisationCollections serviceAutorisationCollections)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
+        _serviceAutorisationCollections = serviceAutorisationCollections;
     }
 
     [HttpGet]
@@ -44,17 +47,9 @@ public sealed class CollectionsController : ControllerBase
             return ConnexionRequise();
         }
 
-        var collections = await _contexte.Collections
-            .AsNoTracking()
-            .Include(collection => collection.Utilisateur)
-            .Include(collection => collection.CollectionLivres)
-            .Where(collection =>
-                collection.UtilisateurId == utilisateur.UtilisateurId
-                && collection.DateSuppression == null)
-            .OrderBy(collection => collection.Nom)
-            .ToListAsync(cancellationToken);
+        var collections = await _serviceAutorisationCollections.ListerAccessiblesAsync(utilisateur.UtilisateurId, cancellationToken);
 
-        return Ok(collections.Select(CollectionDto.DepuisEntite).ToList());
+        return Ok(collections.Select(collection => CollectionDto.DepuisEntite(collection, utilisateur.UtilisateurId)).ToList());
     }
 
     [HttpGet("defaut")]
@@ -78,7 +73,7 @@ public sealed class CollectionsController : ControllerBase
 
         return collection is null
             ? NotFound(new { message = "Collection par défaut introuvable." })
-            : Ok(CollectionDetailDto.DepuisEntite(collection));
+            : Ok(CollectionDetailDto.DepuisEntite(collection, utilisateur.UtilisateurId));
     }
 
     [HttpGet("{collectionId:int}")]
@@ -98,7 +93,7 @@ public sealed class CollectionsController : ControllerBase
             return NotFound(new { message = "Collection introuvable." });
         }
 
-        return Ok(CollectionDetailDto.DepuisEntite(collection));
+        return Ok(CollectionDetailDto.DepuisEntite(collection, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
     }
 
     [HttpPost]
@@ -130,7 +125,7 @@ public sealed class CollectionsController : ControllerBase
         _contexte.Collections.Add(collection);
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Created($"/collections/{collection.CollectionId}", CollectionDto.DepuisEntite(collection));
+        return Created($"/collections/{collection.CollectionId}", CollectionDto.DepuisEntite(collection, utilisateur.UtilisateurId));
     }
 
     [HttpPatch("{collectionId:int}")]
@@ -151,13 +146,18 @@ public sealed class CollectionsController : ControllerBase
             return NotFound(new { message = "Collection introuvable." });
         }
 
+        if (await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken) != RoleMembreCollection.Gestion)
+        {
+            return Forbid();
+        }
+
         collection.Nom = demande.Nom.Trim();
         collection.Description = demande.Description?.Trim();
         collection.DateModification = DateTime.UtcNow;
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Ok(CollectionDto.DepuisEntite(collection));
+        return Ok(CollectionDto.DepuisEntite(collection, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value));
     }
 
     [HttpPut("{collectionId:int}/defaut")]
@@ -184,11 +184,16 @@ public sealed class CollectionsController : ControllerBase
             return NotFound(new { message = "Collection introuvable." });
         }
 
+        if (_serviceAutorisationCollections.ObtenirUtilisateurId(User) != collection.UtilisateurId)
+        {
+            return Forbid();
+        }
+
         utilisateur.CollectionParDefautId = collection.CollectionId;
         utilisateur.CollectionParDefaut = collection;
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Ok(CollectionDto.DepuisEntite(collection));
+        return Ok(CollectionDto.DepuisEntite(collection, utilisateur.UtilisateurId));
     }
 
     [HttpDelete("{collectionId:int}")]
@@ -204,6 +209,12 @@ public sealed class CollectionsController : ControllerBase
         if (collection is null)
         {
             return NotFound(new { message = "Collection introuvable." });
+        }
+
+        var role = await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken);
+        if (!role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
+        {
+            return Forbid();
         }
 
         if (EstCollectionParDefaut(collection))
@@ -260,15 +271,21 @@ public sealed class CollectionsController : ControllerBase
         {
             CollectionId = collection.CollectionId,
             LivreId = livre.LivreId,
-            Lu = false,
             DateCreation = DateTime.UtcNow,
+        });
+
+        _contexte.LecturesCollectionLivres.Add(new LectureCollectionLivre
+        {
+            CollectionId = collection.CollectionId,
+            LivreId = livre.LivreId,
+            UtilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value,
         });
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
         var collectionRechargee = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
-        return Ok(CollectionDetailDto.DepuisEntite(collectionRechargee!));
+        return Ok(CollectionDetailDto.DepuisEntite(collectionRechargee!, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
     }
 
     [HttpPatch("{collectionId:int}/livres/{livreId:int}/lecture")]
@@ -283,30 +300,31 @@ public sealed class CollectionsController : ControllerBase
             return ConfigurationInvalide();
         }
 
+        var role = await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken);
         var elementCollection = await _contexte.CollectionLivres
-            .Include(element => element.Collection)
-            .ThenInclude(collection => collection.CollectionLivres)
-            .ThenInclude(element => element.Livre)
-            .SingleOrDefaultAsync(
-                element =>
-                    element.CollectionId == collectionId
-                    && element.LivreId == livreId
-                    && element.Collection.DateSuppression == null,
-                cancellationToken);
+            .Include(element => element.Lectures)
+            .SingleOrDefaultAsync(element => element.CollectionId == collectionId && element.LivreId == livreId, cancellationToken);
 
-        if (elementCollection is null || !EstCollectionUtilisateur(elementCollection.Collection))
+        if (elementCollection is null || !role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
         {
             return NotFound(new { message = "Livre de collection introuvable." });
         }
 
-        elementCollection.Lu = demande.Lu;
-        elementCollection.DateModification = DateTime.UtcNow;
+        var utilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value;
+        var lecture = elementCollection.Lectures.FirstOrDefault(element => element.UtilisateurId == utilisateurId);
+        if (lecture is null)
+        {
+            lecture = new LectureCollectionLivre { CollectionId = collectionId, LivreId = livreId, UtilisateurId = utilisateurId };
+            _contexte.LecturesCollectionLivres.Add(lecture);
+        }
+        lecture.Lu = demande.Lu;
+        lecture.DateModification = DateTime.UtcNow;
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
         var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
-        return Ok(CollectionDetailDto.DepuisEntite(collection!));
+        return Ok(CollectionDetailDto.DepuisEntite(collection!, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
     }
 
     [HttpPost("{collectionId:int}/lecture/tout-lu")]
@@ -328,15 +346,22 @@ public sealed class CollectionsController : ControllerBase
 
         foreach (var element in collection.CollectionLivres)
         {
-            element.Lu = true;
-            element.DateModification = DateTime.UtcNow;
+            var utilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value;
+            var lecture = element.Lectures.FirstOrDefault(element => element.UtilisateurId == utilisateurId);
+            if (lecture is null)
+            {
+                lecture = new LectureCollectionLivre { CollectionId = collectionId, LivreId = element.LivreId, UtilisateurId = utilisateurId };
+                _contexte.LecturesCollectionLivres.Add(lecture);
+            }
+            lecture.Lu = true;
+            lecture.DateModification = DateTime.UtcNow;
         }
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
         var collectionRechargee = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
-        return Ok(CollectionDetailDto.DepuisEntite(collectionRechargee!));
+        return Ok(CollectionDetailDto.DepuisEntite(collectionRechargee!, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
     }
 
     private bool VerifierConfiguration() => _baseDeDonneesOptions.EstComplete();
@@ -365,28 +390,7 @@ public sealed class CollectionsController : ControllerBase
         CancellationToken cancellationToken,
         bool suivi = false)
     {
-        var utilisateurId = _serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User);
-
-        if (!utilisateurId.HasValue)
-        {
-            return Task.FromResult<Collection?>(null);
-        }
-
-        var requete = suivi
-            ? _contexte.Collections.AsQueryable()
-            : _contexte.Collections.AsNoTracking();
-
-        return requete
-            .Include(collection => collection.Utilisateur)
-            .Include(collection => collection.CollectionLivres)
-            .ThenInclude(element => element.Livre)
-            .ThenInclude(livre => livre.Edition)
-            .SingleOrDefaultAsync(
-                collection =>
-                    collection.CollectionId == collectionId
-                    && collection.UtilisateurId == utilisateurId.Value
-                    && collection.DateSuppression == null,
-                cancellationToken);
+        return _serviceAutorisationCollections.ChargerAsync(collectionId, User, cancellationToken, suivi);
     }
 
     private bool EstCollectionParDefaut(Collection collection)

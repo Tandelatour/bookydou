@@ -19,4 +19,8 @@ public sealed class Collection
     public Utilisateur? Utilisateur { get; set; }
 
     public ICollection<CollectionLivre> CollectionLivres { get; set; } = [];
+
+    public ICollection<CollectionMembre> Membres { get; set; } = [];
+
+    public ICollection<InvitationCollection> Invitations { get; set; } = [];
 }

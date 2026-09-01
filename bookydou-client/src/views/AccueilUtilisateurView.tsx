@@ -1,18 +1,25 @@
 import { Loader } from '@mantine/core'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import { ErreurCollectionsApi, recupererCollectionParDefaut } from '../services/collections'
+import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
+import { ErreurCollectionsApi, listerCollections } from '../services/collections'
 
 function AccueilUtilisateurView() {
   const navigate = useNavigate()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
+  const utilisateur = useUtilisateurConnecte()
 
   useEffect(() => {
-    async function ouvrirCollectionParDefaut() {
+    async function ouvrirCollection() {
       try {
-        const collection = await recupererCollectionParDefaut()
-        void navigate(`/collections/${collection.collectionId}`, { replace: true })
+        const collections = await listerCollections()
+        const collectionParDefaut = collections.find(collection => collection.estParDefaut)
+        const cleDerniereCollection = utilisateur ? `bookydou.derniere-collection.${utilisateur.utilisateurId}` : null
+        const derniereCollectionId = cleDerniereCollection ? Number(localStorage.getItem(cleDerniereCollection)) : null
+        const derniereCollection = collections.find(collection => collection.collectionId === derniereCollectionId)
+        const collection = collectionParDefaut ?? derniereCollection ?? collections[0]
+        if (collection) void navigate(`/collections/${collection.collectionId}`, { replace: true })
+        else void navigate('/collections/gestion', { replace: true })
       }
       catch (erreur) {
         if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
@@ -20,17 +27,12 @@ function AccueilUtilisateurView() {
           return
         }
 
-        if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 404) {
-          void navigate('/mes-collections', { replace: true })
-          return
-        }
-
-        void navigate('/mes-collections', { replace: true })
+        void navigate('/collections/gestion', { replace: true })
       }
     }
 
-    void ouvrirCollectionParDefaut()
-  }, [actualiserUtilisateurConnecte, navigate])
+    if (utilisateur) void ouvrirCollection()
+  }, [actualiserUtilisateurConnecte, navigate, utilisateur])
 
   return <Loader color="forest" size="sm" />
 }

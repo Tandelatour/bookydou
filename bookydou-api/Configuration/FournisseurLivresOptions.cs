@@ -10,5 +10,7 @@ public sealed class FournisseurLivresOptions
 
     public string LanguePrioritaire { get; init; } = "fr";
 
-    public int NombreResultatsMax { get; init; } = 8;
+    public int NombreResultatsMax { get; init; } = 50;
+
+    public int NombreResultatsAutocompletion { get; init; } = 8;
 }
