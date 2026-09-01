@@ -1,9 +1,10 @@
 using Bookydou.Api.Entites;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace Bookydou.Api.Donnees;
 
-public sealed class BookydouDbContext : DbContext
+public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
 {
     public BookydouDbContext(DbContextOptions<BookydouDbContext> options)
         : base(options)
@@ -21,6 +22,7 @@ public sealed class BookydouDbContext : DbContext
     public DbSet<CollectionMembre> CollectionMembres => Set<CollectionMembre>();
     public DbSet<InvitationCollection> InvitationsCollections => Set<InvitationCollection>();
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

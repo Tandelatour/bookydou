@@ -3,6 +3,7 @@ using Bookydou.Api.Donnees;
 using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -108,6 +109,9 @@ builder.Services.AddDbContext<BookydouDbContext>(options =>
         configurationBaseDeDonnees.ConstruireChaineConnexion(),
         configurationBaseDeDonnees.ObtenirVersionServeur());
 });
+builder.Services
+    .AddDataProtection()
+    .PersistKeysToDbContext<BookydouDbContext>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApp", policy =>
