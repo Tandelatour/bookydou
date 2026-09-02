@@ -6,8 +6,8 @@ include:
 stages:
   - validation
   - test
-  - security
   - build
+  - security
   - deploy
   - verify
   - rollback
