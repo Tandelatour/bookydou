@@ -174,6 +174,10 @@ Le reste a faire se concentre surtout sur :
 
 ## Notes d'audit
 
+## Suites prévues après le MVP
+
+- [ ] Étudier l'utilisation de Firebase Authentication pour remplacer ou faire évoluer l'authentification actuelle, avec migration des comptes, gestion des fournisseurs externes, vérification des jetons et plan de retour arrière.
+
 - La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
 
 - Le build client passe.

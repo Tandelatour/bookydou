@@ -242,6 +242,24 @@ Definition of done :
 - la base est connectée sans secret commite ;
 - l'inscription, la connexion, l'ajout de livre et la gestion des collections fonctionnent en production.
 
+## Travaux Différés Après Le MVP
+
+### Étudier Firebase Authentication
+
+Objectif : évaluer puis, si le choix est confirmé, migrer la gestion des authentifications vers Firebase Authentication.
+
+Travail à faire :
+
+- comparer Firebase Authentication avec l'authentification actuelle par cookie/session et avec la cible par jeton décrite dans les specs ;
+- choisir les fournisseurs à conserver : e-mail/mot de passe, Google et Microsoft ;
+- définir la stratégie de migration des comptes existants et des mots de passe, sans exposer ni récupérer les hashes actuels ;
+- définir la gestion des comptes liés, de la réinitialisation du mot de passe et de la suppression de compte ;
+- définir le flux de vérification des jetons Firebase entre le client et l'API ;
+- documenter les variables d'environnement, les domaines autorisés et les projets Firebase local/staging/production ;
+- prévoir une phase de coexistence, une validation fonctionnelle complète et un plan de retour arrière avant bascule.
+
+Cette évolution est hors périmètre du MVP. L'authentification actuelle reste la référence tant que l'étude et la migration ne sont pas validées.
+
 ## Ordre De Priorité Recommande
 
 1. Phase 0 - Cadrage et nettoyage initial.

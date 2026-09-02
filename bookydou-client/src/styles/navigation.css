@@ -54,3 +54,25 @@
   }
   .navigation-mobile-lien-central .navigation-mobile-libelle { padding: 0.18rem 0.4rem; border-radius: var(--radius-pill); color: var(--green-deep); background: var(--surface-elevated); }
 }
+
+@media (max-width: 48rem) {
+  .navigation-mobile {
+    border-top-color: var(--border);
+    box-shadow: none;
+    backdrop-filter: blur(14px);
+  }
+
+  .navigation-mobile-lien {
+    border-radius: 0.55rem;
+  }
+
+  .navigation-mobile-lien-central .navigation-mobile-icone {
+    border: 2px solid var(--page-bg);
+    background: var(--green-action);
+    box-shadow: none;
+  }
+
+  .navigation-mobile-lien-central .navigation-mobile-libelle {
+    background: transparent;
+  }
+}

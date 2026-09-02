@@ -1341,3 +1341,53 @@
     width: 100%;
   }
 }
+
+/* Surfaces fonctionnelles uniquement : les cartes ne portent plus la composition. */
+.espace-utilisateur-carte {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.espace-utilisateur-carte-secondaire {
+  background: color-mix(in srgb, var(--surface) 52%, transparent);
+}
+
+.espace-utilisateur-carte-selectionnee {
+  border-color: var(--green);
+  box-shadow: none;
+}
+
+.collection-carte {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  box-shadow: none;
+}
+
+.collection-carte:hover,
+.collection-detail-carte-livre:hover {
+  box-shadow: none;
+}
+
+.collection-carte:hover {
+  border-color: var(--green);
+}
+
+.collection-creation-bouton {
+  box-shadow: none;
+}
+
+.collection-detail-carte-livre {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-mantine-color-scheme='dark'] .espace-utilisateur-shell :where(
+  .espace-utilisateur-titre,
+  .collection-carte-titre,
+  .ajout-livre-titre-carte,
+  .collection-detail-tableau-titre,
+  .collection-detail-carte-titre
+) {
+  color: #c5e39a;
+}

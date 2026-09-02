@@ -49,26 +49,27 @@
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--border);
-  background: var(--nav-bg);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 6px 18px rgba(31, 35, 28, 0.12);
+  background: color-mix(in srgb, var(--nav-bg) 88%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px rgba(31, 35, 28, 0.1);
 }
 
 .header-inner {
-  padding-right: clamp(18px, 7.3vw, 140px);
-  padding-left: clamp(18px, 7.3vw, 140px);
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-right: clamp(14px, 6vw, 96px);
+  padding-left: clamp(14px, 6vw, 96px);
+  padding-top: 9px;
+  padding-bottom: 9px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
+  padding: 0;
 }
 
 .brand img {
   display: block;
-  width: 128px;
+  width: clamp(142px, 13vw, 174px);
   max-width: 100%;
   height: auto;
 }
@@ -124,8 +125,26 @@
 }
 
 :root[data-mantine-color-scheme='dark'] .site-header {
-  --nav-bg: rgba(30, 39, 30, 0.96);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --nav-bg: rgba(13, 28, 20, 0.94);
+  border-bottom-color: rgba(207, 207, 90, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+}
+
+:root[data-mantine-color-scheme='dark'] .brand {
+  padding: 0;
+  background: transparent;
+}
+
+:root[data-mantine-color-scheme='dark'] .app-shell :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .mantine-Title-root
+) {
+  color: #b7d88f;
 }
 
 :root[data-mantine-color-scheme='dark'] .site-header .header-button-secondaire {
@@ -483,4 +502,52 @@
   .header-button {
     width: auto;
   }
+}
+
+/* Direction editoriale : le contenu prime sur les conteneurs. */
+.site-header {
+  border-bottom-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: none;
+}
+
+.brand {
+  min-height: 2.5rem;
+}
+
+.site-header .header-button-secondaire {
+  border: 1px solid color-mix(in srgb, var(--green-deep) 54%, transparent);
+  background: transparent;
+  color: var(--ink);
+}
+
+.site-header .header-button-primaire {
+  border: 1px solid color-mix(in srgb, var(--green-action) 82%, var(--ink));
+  background: var(--green-action);
+  color: #fff;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-primaire {
+  border-color: color-mix(in srgb, var(--gold) 78%, var(--ink));
+  background: var(--gold);
+  color: #17332d;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-secondaire {
+  border-color: color-mix(in srgb, var(--green) 62%, transparent);
+}
+
+:root[data-mantine-color-scheme='dark'] .brand {
+  background: transparent;
+}
+
+:root[data-mantine-color-scheme='dark'] .app-shell :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .mantine-Title-root
+) {
+  color: #c5e39a;
 }

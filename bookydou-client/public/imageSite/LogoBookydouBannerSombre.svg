@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180" role="img" aria-labelledby="title desc">
+  <title id="title">BookyDou</title>
+  <desc id="desc">Logo BookyDou compose de quatre livres et du nom BookyDou.</desc>
+  <style>
+    @font-face { font-family: "Afacad"; src: url("/fonts/Afacad-Regular.woff2") format("woff2"); }
+    .mot-symbole { fill: #f3f1df; font: 400 72px Afacad, Verdana, sans-serif; }
+  </style>
+  <g aria-hidden="true">
+    <rect x="25" y="25" width="31" height="130" rx="2" fill="#f3f1df" />
+    <path d="M77 26h32l25 129h-32z" fill="#f27d78" />
+    <rect x="155" y="25" width="33" height="130" rx="2" fill="#a6cf7d" />
+    <rect x="212" y="25" width="35" height="130" rx="2" fill="#f0cf63" />
+  </g>
+  <text class="mot-symbole" x="282" y="132">BookyDou</text>
+</svg>

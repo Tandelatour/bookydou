@@ -26,6 +26,11 @@
   box-shadow: none;
 }
 
+.page-publique-banniere-sans-cadre .page-publique-banniere-contenu {
+  padding-top: clamp(8px, 2vw, 18px);
+  padding-bottom: clamp(8px, 2vw, 18px);
+}
+
 .page-publique-banniere-contenu {
   padding: clamp(18px, 3vw, 28px);
   text-align: center;
@@ -109,6 +114,10 @@
   line-height: 0.96;
   letter-spacing: -0.03em;
   text-wrap: balance;
+}
+
+:root[data-mantine-color-scheme='dark'] .page-publique-titre {
+  color: #b7d88f;
 }
 
 .page-publique-description {
@@ -426,4 +435,44 @@
   .page-editoriale-visuel {
     min-height: clamp(15rem, 48vw, 22rem);
   }
+}
+
+/* Les pages publiques utilisent l'espace et la typographie comme structure. */
+.page-publique-main {
+  padding-top: clamp(10px, 2vw, 24px);
+}
+
+.page-publique-carte,
+.page-publique-banniere:not(.page-publique-banniere-sans-cadre),
+.inscription-formulaire-shell {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page-publique-banniere-contenu {
+  padding-inline: 0;
+}
+
+.page-publique-titre,
+.connexion-page-titre,
+.page-information-titre-section,
+.page-editoriale-titre,
+.inscription-point-cle-titre {
+  color: var(--green);
+}
+
+:root[data-mantine-color-scheme='dark'] .page-publique-titre,
+:root[data-mantine-color-scheme='dark'] .connexion-page-titre,
+:root[data-mantine-color-scheme='dark'] .page-information-titre-section,
+:root[data-mantine-color-scheme='dark'] .page-editoriale-titre,
+:root[data-mantine-color-scheme='dark'] .inscription-point-cle-titre {
+  color: #c5e39a;
+}
+
+.inscription-point-cle {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
 }

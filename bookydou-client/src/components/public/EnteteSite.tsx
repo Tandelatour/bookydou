@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, Container, Flex, Group, Menu, UnstyledButton } from '@mantine/core'
+import { Avatar, Box, Button, Container, Flex, Group, Menu, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -15,10 +15,14 @@ function EnteteSite() {
   const navigate = useNavigate()
   const location = useLocation()
   const utilisateurConnecte = useUtilisateurConnecte()
+  const themeActif = useComputedColorScheme('light')
   const { definirUtilisateurConnecte, sessionChargee } = useSessionUtilisateur()
   const afficherActionsConnecte = sessionChargee && utilisateurConnecte !== null
   const afficherAjoutLivreGlobal = !/^\/collections\/\d+(\/|$)/.test(location.pathname)
   const imageProfilUrl = utilisateurConnecte?.imageProfilUrl ?? null
+  const logoUrl = themeActif === 'dark'
+    ? '/imageSite/LogoBookydouBannerSombre.svg'
+    : '/imageSite/LogoBookydouBanner.svg'
 
   const gererDeconnexion = async () => {
     await deconnecterUtilisateur()
@@ -36,7 +40,7 @@ function EnteteSite() {
             to={afficherActionsConnecte ? '/accueil-utilisateur' : '/'}
             aria-label={t('header.homeAriaLabel')}
           >
-            <img src="/imageSite/LogoBookydouBanner.svg" alt={t('header.logoAlt')} />
+            <img src={logoUrl} alt={t('header.logoAlt')} />
           </Link>
 
           <Group gap="sm" className="header-actions">
