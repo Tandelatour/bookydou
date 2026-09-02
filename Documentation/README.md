@@ -8,6 +8,9 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - [Conventions de développement](./Conventions.md)
 - [Plan d'action](./PlanAction.md)
 - [Suivi MVP](./SuiviMvp.md)
+- [Déploiement et sécurité GitLab](./Automatisation/Deploiement.md)
+- [Rôles des agents](./Automatisation/Agents.md)
+- [Indépendance de production](./Automatisation/IndependanceProd.md)
 - [Specifications fonctionnelles et techniques](./SPECS/README.md)
 
 ## Structure

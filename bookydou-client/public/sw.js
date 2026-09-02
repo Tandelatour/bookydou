@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bookydou-app-v1'
+const CACHE_NAME = 'bookydou-app-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

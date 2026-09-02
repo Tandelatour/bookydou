@@ -91,6 +91,17 @@ Le reste a faire se concentre surtout sur :
 - [x] `yarn build` OK au 23 aout 2026.
 - [x] `yarn lint` OK au 23 aout 2026.
 
+### Automatisation et mise en production
+
+- [x] Pipeline GitLab ajouté pour les validations client/API, la construction des images et les contrôles de sécurité.
+- [x] Déploiement staging automatique depuis `dev` avec vérification de `/api/health`.
+- [x] Déploiement production manuel depuis `main`.
+- [x] Job manuel de rollback Vercel documenté.
+- [x] Variables et secrets de déploiement documentés sans secret commité.
+- [x] Rôles et limites des agents documentés : branches et Merge Requests uniquement.
+- [ ] Configurer les variables GitLab et protéger effectivement les branches dans le projet distant.
+- [ ] Valider fonctionnellement le déploiement staging puis production.
+
 ## Reste a faire avant de considerer le MVP comme pret
 
 ### Ecarts fonctionnels visibles
@@ -173,4 +184,5 @@ Le reste a faire se concentre surtout sur :
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
 - La configuration de deploiement Vercel avec services Docker pour le client et l'API est presente ; le Framework Preset Vercel doit etre regle sur `Services` et la validation fonctionnelle en production reste a effectuer.
+- Le pipeline GitLab et les rôles d'agents sont désormais décrits dans `Documentation/Automatisation/`; sa mise en service dépend encore de la configuration du projet GitLab, du runner et des variables Vercel.
 - Les cles de protection des cookies d'authentification sont desormais persistees dans MariaDB afin de rester valides entre les instances Vercel ; la migration a ete appliquee a la base de production.

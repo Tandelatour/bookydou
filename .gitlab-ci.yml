@@ -1,0 +1,181 @@
+include:
+  - template: Security/Secret-Detection.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Security/SAST.gitlab-ci.yml
+
+stages:
+  - validation
+  - test
+  - security
+  - build
+  - deploy
+  - verify
+  - rollback
+
+variables:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+  GIT_DEPTH: "20"
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_HOST: "tcp://docker:2376"
+  DOCKER_TLS_VERIFY: "1"
+  DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  CS_IMAGE: "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA"
+  VERCEL_CLI_VERSION: "59.11.2"
+
+verifier_client:
+  stage: validation
+  image: node:22-alpine
+  cache:
+    key:
+      files:
+        - bookydou-client/yarn.lock
+    paths:
+      - bookydou-client/node_modules/
+  script:
+    - cd bookydou-client
+    - corepack enable
+    - corepack prepare yarn@1.22.19 --activate
+    - yarn install --frozen-lockfile
+    - yarn lint
+    - yarn build
+
+verifier_api:
+  stage: validation
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  script:
+    - dotnet restore bookydou-api/Bookydou.Api.csproj
+    - dotnet build bookydou-api/Bookydou.Api.csproj --configuration Release --no-restore
+
+construire_images:
+  stage: build
+  image: docker:27.5.1-cli
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  needs:
+    - verifier_client
+    - verifier_api
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" --username "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker build --file bookydou-api/Dockerfile.vercel --tag "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA" bookydou-api
+    - docker build --file bookydou-client/Dockerfile.vercel --tag "$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA" bookydou-client
+    - docker push "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA"
+
+analyse_images:
+  stage: security
+  image: aquasec/trivy:0.66.0
+  needs:
+    - construire_images
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  variables:
+    TRIVY_NO_PROGRESS: "true"
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  script:
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA"
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA"
+
+deployer_staging:
+  stage: deploy
+  image: node:22-alpine
+  needs:
+    - verifier_client
+    - verifier_api
+    - analyse_images
+  environment:
+    name: staging
+    url: $DEPLOYMENT_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  script:
+    - test -n "$VERCEL_TOKEN"
+    - test -n "$VERCEL_PROJECT_NAME"
+    - test -n "$VERCEL_SCOPE"
+    - npm install --global "vercel@$VERCEL_CLI_VERSION"
+    - vercel link --project "$VERCEL_PROJECT_NAME" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" --yes
+    - vercel deploy --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" --yes > deployment-url.txt
+    - grep -Eo 'https://[^[:space:]]+' deployment-url.txt | tail -n 1 | sed 's/[[:punct:]]*$//' > deployment-url-only.txt
+    - test -s deployment-url-only.txt
+    - echo "DEPLOYMENT_URL=$(cat deployment-url-only.txt)" > deployment.env
+  artifacts:
+    reports:
+      dotenv: deployment.env
+    paths:
+      - deployment-url.txt
+    expire_in: 7 days
+
+verifier_staging:
+  stage: verify
+  image: curlimages/curl:8.15.0
+  needs:
+    - job: deployer_staging
+      artifacts: true
+  environment:
+    name: staging
+    url: $DEPLOYMENT_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  script:
+    - test -n "$STAGING_HEALTHCHECK_URL"
+    - test "$(curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-connrefused "$STAGING_HEALTHCHECK_URL" | sed -n 's/.*"status":"\([^"]*\)".*/\1/p')" = "ok"
+
+deployer_production:
+  stage: deploy
+  image: node:22-alpine
+  needs:
+    - verifier_client
+    - verifier_api
+    - analyse_images
+  environment:
+    name: production
+    url: $PRODUCTION_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+      allow_failure: false
+  script:
+    - test -n "$VERCEL_TOKEN"
+    - test -n "$VERCEL_PROJECT_NAME"
+    - test -n "$VERCEL_SCOPE"
+    - npm install --global "vercel@$VERCEL_CLI_VERSION"
+    - vercel link --project "$VERCEL_PROJECT_NAME" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" --yes
+    - vercel deploy --prod --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" --yes
+
+verifier_production:
+  stage: verify
+  image: curlimages/curl:8.15.0
+  needs:
+    - deployer_production
+  environment:
+    name: production
+    url: $PRODUCTION_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - test -n "$PRODUCTION_HEALTHCHECK_URL"
+    - curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-connrefused "$PRODUCTION_HEALTHCHECK_URL"
+
+rollback_production:
+  stage: rollback
+  image: node:22-alpine
+  environment:
+    name: production
+    url: $PRODUCTION_URL
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+  script:
+    - test -n "$VERCEL_TOKEN"
+    - test -n "$VERCEL_PROJECT_NAME"
+    - test -n "$VERCEL_SCOPE"
+    - npm install --global "vercel@$VERCEL_CLI_VERSION"
+    - vercel link --project "$VERCEL_PROJECT_NAME" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN" --yes
+    - if [ -n "$VERCEL_ROLLBACK_DEPLOYMENT_URL" ]; then vercel rollback "$VERCEL_ROLLBACK_DEPLOYMENT_URL" --token "$VERCEL_TOKEN" --yes; else vercel rollback --token "$VERCEL_TOKEN" --yes; fi

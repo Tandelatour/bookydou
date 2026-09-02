@@ -1,0 +1,49 @@
+.ecran-chargement {
+  min-height: 100svh;
+  background: var(--page-bg);
+}
+
+.ecran-chargement-animation {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+}
+
+.ecran-chargement-livre {
+  color: var(--green);
+  animation: ecran-chargement-flottement 1.5s ease-in-out infinite;
+}
+
+.ecran-chargement-points {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.ecran-chargement-points span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: ecran-chargement-point 1.2s ease-in-out infinite;
+}
+
+.ecran-chargement-points span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.ecran-chargement-points span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ecran-chargement-flottement {
+  50% {
+    transform: translateY(-0.35rem);
+  }
+}
+
+@keyframes ecran-chargement-point {
+  50% {
+    opacity: 0.35;
+    transform: translateY(-0.2rem);
+  }
+}
