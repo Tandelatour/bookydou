@@ -4,7 +4,9 @@ import type {
 } from '../dto/utilisateurs/ConnexionUtilisateurDto'
 import {
   API_BASE_URL,
+  estCorpsErreurApi,
   envoyerRequeteApi,
+  extraireMessageErreurApi,
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
@@ -17,19 +19,6 @@ export class ErreurAuthentificationApi extends Error {
     this.name = 'ErreurAuthentificationApi'
     this.codeStatut = codeStatut
   }
-}
-
-function extraireMessageErreur(
-  corpsErreur: CorpsErreurApi | null,
-  messageParDefaut: string,
-): string {
-  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
-}
-
-function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
-  return typeof corps === 'object' && corps !== null && (
-    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
-  )
 }
 
 export async function connecterUtilisateur(
@@ -65,7 +54,7 @@ export async function connecterUtilisateur(
   }
 
   throw new ErreurAuthentificationApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Identifiants incorrects.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Identifiants incorrects.'),
     response.status,
   )
 }
@@ -104,7 +93,7 @@ export async function deconnecterUtilisateur(): Promise<void> {
   const corps = await lireCorpsJson<CorpsErreurApi>(response)
 
   throw new ErreurAuthentificationApi(
-    extraireMessageErreur(corps, 'Déconnexion impossible pour le moment.'),
+    extraireMessageErreurApi(corps, 'Déconnexion impossible pour le moment.'),
     response.status,
   )
 }
@@ -126,7 +115,7 @@ export async function recupererUtilisateurCourant(): Promise<UtilisateurConnecte
   }
 
   throw new ErreurAuthentificationApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Connexion requise.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Connexion requise.'),
     response.status,
   )
 }

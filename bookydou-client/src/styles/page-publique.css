@@ -370,8 +370,13 @@
   }
 
   .page-publique-carte {
+    padding: 20px 16px;
     border-radius: var(--radius-panel);
   }
+
+  .page-publique-titre { font-size: clamp(2.2rem, 12vw, 3.2rem); }
+  .connexion-page-titre { font-size: clamp(2.25rem, 12vw, 3.2rem); }
+  .inscription-formulaire-shell { box-shadow: none; }
 
   .page-publique-actions {
     width: 100%;

@@ -42,6 +42,7 @@ function EnteteSite() {
           <Group gap="sm" className="header-actions">
             {afficherActionsConnecte ? (
               <>
+                <span className="header-actions-connecte">
                 {afficherAjoutLivreGlobal ? <Button
                   component={Link}
                   to="/accueil-utilisateur"
@@ -64,6 +65,7 @@ function EnteteSite() {
                 >
                   {t('header.addBook')}
                 </Button>
+                </span>
                 <Menu
                   shadow="lg"
                   width={220}

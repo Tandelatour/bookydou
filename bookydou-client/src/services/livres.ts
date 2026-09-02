@@ -1,5 +1,4 @@
 import type {
-  CreerLivreDto,
   CreerLivreApiDto,
   LivreDto,
   ModifierLivreDto,
@@ -8,7 +7,9 @@ import type {
   SuggestionLivreDto,
 } from '../dto/livres/LivreDto'
 import {
+  estCorpsErreurApi,
   envoyerRequeteApi,
+  extraireMessageErreurApi,
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
@@ -25,19 +26,6 @@ export class ErreurLivresApi extends Error {
 
 function estErreurAnnulation(erreur: unknown) {
   return erreur instanceof Error && erreur.name === 'AbortError'
-}
-
-function extraireMessageErreur(
-  corpsErreur: CorpsErreurApi | null,
-  messageParDefaut: string,
-): string {
-  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
-}
-
-function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
-  return typeof corps === 'object' && corps !== null && (
-    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
-  )
 }
 
 function normaliserLivre(livre: LivreDto): LivreDto {
@@ -89,7 +77,7 @@ export async function recupererLivre(livreId: number): Promise<LivreDto> {
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de charger le livre.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de charger le livre.'),
     response.status,
   )
 }
@@ -117,7 +105,7 @@ export async function creerLivre(donnees: CreerLivreApiDto): Promise<LivreDto> {
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de créer le livre.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de créer le livre.'),
     response.status,
   )
 }
@@ -148,7 +136,7 @@ export async function modifierLivre(
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
     response.status,
   )
 }
@@ -179,7 +167,7 @@ export async function televerserImageCouverture(
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       estCorpsErreurApi(corps) ? corps : null,
       "Impossible d'enregistrer la couverture du livre.",
     ),
@@ -218,7 +206,7 @@ export async function rechercherLivre(
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible d'effectuer la recherche de livre."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible d'effectuer la recherche de livre."),
     response.status,
   )
 }

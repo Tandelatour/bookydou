@@ -3,6 +3,7 @@ import type { ContainerProps } from '@mantine/core'
 import type { ReactNode } from 'react'
 import EnteteSite from '../components/public/EnteteSite'
 import PiedPageSite from '../components/public/PiedPageSite'
+import NavigationMobile from '../components/navigation/NavigationMobile'
 import '../styles/main-view.css'
 
 type MainViewProps = {
@@ -40,6 +41,7 @@ function MainView({
       </Container>
 
       <PiedPageSite />
+      <NavigationMobile />
     </Box>
   )
 }

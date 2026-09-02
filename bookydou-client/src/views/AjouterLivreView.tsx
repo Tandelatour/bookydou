@@ -342,7 +342,6 @@ function AjouterLivreView() {
   }
 
   async function traiterIsbnDetecte(isbn: string) {
-    console.info('[Scanner ISBN] Recherche lancée avec l’ISBN détecté.', isbn)
     setModeAjout('recherche')
     setTermeRecherche(isbn)
     await lancerRecherche(isbn)

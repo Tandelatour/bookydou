@@ -17,6 +17,10 @@
                    "notifications":  "Notifications and invitations",
                    "collections":  "My collections",
                    "myLibrary":  "My library",
+                   "mobileLibrary":  "Library",
+                   "mobileLibraryAriaLabel":  "Open my library",
+                   "mobileCollectionsAriaLabel":  "Open my collections",
+                   "mobileNavigationAriaLabel":  "Main navigation",
                    "languageLabel":  "Language",
                    "switchToLightTheme":  "Switch to light theme",
                    "switchToDarkTheme":  "Switch to dark theme"

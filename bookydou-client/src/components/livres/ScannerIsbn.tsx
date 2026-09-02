@@ -40,7 +40,6 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
       setMessageCodeBarres(t('books.scanner.invalidBarcode'))
     },
     onIsbnDetecte: (isbn) => {
-      console.info('[Scanner ISBN] Composant averti de la détection.', isbn)
       setIsbnDetecte(isbn)
       setMessageCodeBarres(null)
 
@@ -64,7 +63,6 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
       return
     }
 
-    console.info('[Scanner ISBN] Recherche validÃ©e manuellement.', isbnDetecte)
     onIsbnDetecte(isbnDetecte)
   }, [isbnDetecte, onIsbnDetecte])
 
@@ -86,12 +84,10 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
       const isbn = await reconnaitreIsbnDepuisImage(image, setProgressionOcr)
 
       if (!isbn) {
-        console.info('[Scanner ISBN] OCR terminé sans ISBN valide.')
         setMessageOcr(t('books.scanner.ocrNoResult'))
         return
       }
 
-      console.info('[Scanner ISBN] ISBN trouvé par OCR.', isbn)
       setIsbnDetecte(isbn)
     }
     catch {
@@ -106,15 +102,10 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
     const image = capturerImageFixe()
 
     if (!image) {
-      console.warn('[Scanner ISBN] Capture manuelle impossible : vidéo sans image exploitable.')
       setMessageOcr(t('books.scanner.imageUnavailable'))
       return
     }
 
-    console.info('[Scanner ISBN] Capture fixe depuis la caméra effectuée.', {
-      hauteur: image.height,
-      largeur: image.width,
-    })
     setImagePourOcr(image)
     setMessageCodeBarres(null)
     setMessageOcr(null)
@@ -127,7 +118,6 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
       return
     }
 
-    console.info('[Scanner ISBN] Code-barres non lu, lancement de l OCR sur la capture caméra.')
     void lancerOcrSurImage(image)
   }, [capturerImageFixe, lancerOcrSurImage, lireCodeBarresDepuisImage, t])
 
@@ -173,16 +163,10 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
       setMessageOcr(null)
       setIsbnDetecte(null)
 
-      console.info('[Scanner ISBN] Photo chargée pour analyse.', {
-        hauteur: canvas.height,
-        largeur: canvas.width,
-        nom: fichier.name,
-      })
 
       const isbn = await lireCodeBarresDepuisImage(canvas)
 
       if (isbn) {
-        console.info('[Scanner ISBN] ISBN trouvé sur la photo.', isbn)
         setIsbnDetecte(isbn)
         return
       }

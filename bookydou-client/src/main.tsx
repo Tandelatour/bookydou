@@ -5,6 +5,7 @@ import '@mantine/core/styles.css'
 import 'mantine-datatable/styles.css'
 import './services/i18n'
 import './styles/index.css'
+import './styles/navigation.css'
 import App from './App'
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

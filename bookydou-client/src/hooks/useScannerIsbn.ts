@@ -45,6 +45,10 @@ type UseScannerIsbnOptions = {
 const PREFIXE_LOG_SCANNER = '[Scanner ISBN]'
 
 function journaliserScanner(message: string, donnees?: unknown) {
+  if (!import.meta.env.DEV) {
+    return
+  }
+
   if (donnees === undefined) {
     console.info(`${PREFIXE_LOG_SCANNER} ${message}`)
     return

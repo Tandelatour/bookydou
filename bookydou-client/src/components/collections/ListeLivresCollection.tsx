@@ -40,6 +40,7 @@ import { useNavigate } from 'react-router-dom'
 import type { CollectionDto, CollectionLivreDto } from '../../dto/collections/CollectionDto'
 import type { ModifierLivreDto } from '../../dto/livres/LivreDto'
 import { extraireAnneePublication } from '../../utils/livres'
+import { useEtatLocal } from '../../hooks/useEtatLocal'
 
 type ListeLivresCollectionProps = {
   collectionId: number
@@ -1059,30 +1060,6 @@ function normaliserFiltresTableau(filtres: FiltresTableau): FiltresTableau {
     anneeMax: typeof filtres.anneeMax === 'number' ? filtres.anneeMax : null,
     anneeMin: typeof filtres.anneeMin === 'number' ? filtres.anneeMin : null,
   }
-}
-
-function useEtatLocal<T>(cle: string, valeurInitiale: T) {
-  const [valeur, setValeur] = useState<T>(() => {
-    const valeurStockee = window.localStorage.getItem(cle)
-
-    if (!valeurStockee) {
-      return valeurInitiale
-    }
-
-    try {
-      return JSON.parse(valeurStockee) as T
-    }
-    catch {
-      return valeurInitiale
-    }
-  })
-
-  function definirValeur(prochaineValeur: T) {
-    setValeur(prochaineValeur)
-    window.localStorage.setItem(cle, JSON.stringify(prochaineValeur))
-  }
-
-  return [valeur, definirValeur] as const
 }
 
 export default ListeLivresCollection

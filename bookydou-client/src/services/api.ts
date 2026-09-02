@@ -17,6 +17,28 @@ export async function lireCorpsJson<T>(response: Response): Promise<T | null> {
   }
 }
 
+export function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
+  return typeof corps === 'object' && corps !== null && (
+    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
+  )
+}
+
+export function extraireMessageErreurApi(
+  corpsErreur: CorpsErreurApi | null,
+  messageParDefaut: string,
+): string {
+  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
+}
+
+export async function envoyerRequeteApiAvecCorps<T>(
+  chemin: string,
+  init: RequestInit = {},
+): Promise<{ response: Response, corps: T | null }> {
+  const response = await envoyerRequeteApi(chemin, init)
+  const corps = await lireCorpsJson<T>(response)
+  return { response, corps }
+}
+
 export async function envoyerRequeteApi(
   chemin: string,
   init: RequestInit = {},

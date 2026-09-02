@@ -80,6 +80,8 @@
   margin-left: auto;
 }
 
+.header-actions-connecte { display: contents; }
+
 .header-button {
   min-width: auto;
   min-height: 2.35rem;
@@ -395,8 +397,13 @@
 }
 
 @media (max-width: 768px) {
+  .header-inner {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 8px;
+  }
+
   .brand img {
-    width: min(220px, 64vw);
+    width: min(132px, 42vw);
   }
 
   .header-actions {
@@ -412,7 +419,17 @@
 
   .header-avatar-bouton {
     margin-left: auto;
+    min-width: 44px;
+    min-height: 44px;
   }
+
+  .header-actions-connecte {
+    display: none;
+  }
+
+  .main-view-contenu { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
+
+  .site-footer { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
 
   .site-footer-inner {
     grid-template-columns: 1fr;
@@ -439,7 +456,8 @@
   }
 
   .main-view-contenu {
-    padding-bottom: 56px;
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
   .header-button {

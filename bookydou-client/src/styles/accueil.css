@@ -446,6 +446,12 @@
     font-size: clamp(2.65rem, 14vw, 4rem);
   }
 
+  .hero-description-principale { font-size: 1rem; }
+
+  .features-section { margin-top: 12px; }
+
+  .features-grille { gap: 18px; }
+
   .apercu-produit {
     padding: 8px;
   }

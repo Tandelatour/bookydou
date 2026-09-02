@@ -23,9 +23,7 @@
 
 .ajout-livre-collection {
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--green) 18%, var(--border));
-  border-radius: 1.15rem;
-  background: color-mix(in srgb, var(--green) 5%, var(--panel-bg));
+  background: color-mix(in srgb, var(--green) 5%, transparent);
 }
 
 .ajout-livre-collection-selecteur {
@@ -1243,6 +1241,16 @@
 }
 
 @media (max-width: 48rem) {
+  .espace-utilisateur-shell,
+  .espace-utilisateur-shell-large,
+  .espace-utilisateur-carte-form { width: 100%; }
+
+  .espace-utilisateur-carte { box-shadow: 0 12px 26px rgba(31, 35, 28, 0.08); }
+  .espace-utilisateur-titre { font-size: clamp(1.75rem, 8vw, 2.35rem); }
+  .collection-carte { min-height: 11.5rem; }
+  .collection-carte-contenu { padding: 0.9rem; }
+  .collection-detail-carte-livre-moyenne { min-height: 18rem; }
+
   .profil-entete {
     align-items: stretch;
     flex-direction: column;
@@ -1324,6 +1332,10 @@
 }
 
 @media (max-width: 576px) {
+  .espace-utilisateur-carte { border-radius: 1rem; }
+  .collection-grille { gap: 0.75rem; }
+  .collection-detail-grille-petite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .ajout-livre-selecteur-mode,
   .ajout-livre-selecteur-mode [role='radiogroup'] {
     width: 100%;

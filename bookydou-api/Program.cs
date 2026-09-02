@@ -93,11 +93,11 @@ builder.Services.AddScoped<ServiceLivresCollection>();
 builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient =>
 {
-    httpClient.Timeout = Timeout.InfiniteTimeSpan;
+    httpClient.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient =>
 {
-    httpClient.Timeout = Timeout.InfiniteTimeSpan;
+    httpClient.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.Configure<BaseDeDonneesOptions>(
     builder.Configuration.GetSection(BaseDeDonneesOptions.NomSection));

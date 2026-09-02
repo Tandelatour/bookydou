@@ -70,6 +70,7 @@ Le reste a faire se concentre surtout sur :
 
 ### Navigation et partage contextuels
 
+- [ ] Refonte responsive mobile Pixel 7 avec navigation basse PWA et prise en compte des zones sûres Android.
 - [ ] Navigation centrée sur les livres avec ouverture directe de la collection principale.
 - [ ] Accès direct à la bibliothèque depuis le logo et le bouton « Ma bibliothèque ».
 - [ ] Sélecteur de collection et gestion contextuelle depuis une collection ouverte.
@@ -172,6 +173,8 @@ Le reste a faire se concentre surtout sur :
 - [ ] Retrait d'un livre de la collection.
 
 ## Notes d'audit
+
+- La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
 
 - Le build client passe.
 - Les recherches de livres sont journalisées au format JSONL dans `bookydou-api/logs/recherches-livres.jsonl` pour faciliter l'analyse fonctionnelle ; le dossier `logs/` reste exclu du dépôt.

@@ -19,7 +19,6 @@ import {
   ErreurCollectionsApi,
   listerCollections,
   mettreEtatLectureLivresCollection,
-  mettreEtatLectureCollection,
   recupererCollection,
   retirerLivresDeCollection,
   supprimerCollection,
@@ -102,23 +101,6 @@ function DetailCollectionView() {
 
     void chargerCollection()
   }, [actualiserUtilisateurConnecte, collectionId, t, utilisateur])
-
-  async function inverserLecture(livreId: number, lu: boolean) {
-    if (!collectionId) {
-      return
-    }
-
-    try {
-      setCollection(await mettreEtatLectureCollection(Number(collectionId), livreId, { lu }))
-    }
-    catch (erreur) {
-      setMessageErreur(
-        erreur instanceof ErreurCollectionsApi
-          ? erreur.message
-          : t('collectionDetail.readError'),
-      )
-    }
-  }
 
   async function mettreLectureLivres(livreIds: number[], lu: boolean) {
     if (!collectionId) {

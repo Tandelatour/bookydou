@@ -55,7 +55,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
 
     chargementInitialLance.current = true
     void actualiserUtilisateurConnecte()
-  })
+  }, [])
 
   return createElement(
     ContexteSessionUtilisateur.Provider,
