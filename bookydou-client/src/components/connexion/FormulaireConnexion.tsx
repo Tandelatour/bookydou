@@ -11,6 +11,7 @@ import {
 } from '../../services/authentification'
 import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
 import BoutonsConnexionExterne from './BoutonsConnexionExterne'
+import EcranChargement from '../public/EcranChargement'
 
 type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, string>>
 
@@ -97,6 +98,10 @@ function FormulaireConnexion() {
     finally {
       setEstEnCoursConnexion(false)
     }
+  }
+
+  if (estEnCoursConnexion) {
+    return <EcranChargement />
   }
 
   return (

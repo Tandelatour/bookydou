@@ -1,6 +1,6 @@
-import { Loader } from '@mantine/core'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import EcranChargement from '../components/public/EcranChargement'
 import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
 import { ErreurCollectionsApi, listerCollections } from '../services/collections'
 
@@ -34,7 +34,7 @@ function AccueilUtilisateurView() {
     if (utilisateur) void ouvrirCollection()
   }, [actualiserUtilisateurConnecte, navigate, utilisateur])
 
-  return <Loader color="forest" size="sm" />
+  return <EcranChargement />
 }
 
 export default AccueilUtilisateurView
