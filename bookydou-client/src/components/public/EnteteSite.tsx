@@ -1,4 +1,4 @@
-import { Avatar, Button, Container, Flex, Group, Menu, Paper, UnstyledButton } from '@mantine/core'
+import { Avatar, Box, Button, Container, Flex, Group, Menu, UnstyledButton } from '@mantine/core'
 import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -28,7 +28,7 @@ function EnteteSite() {
   }
 
   return (
-    <Paper component="header" radius={0} className="site-header">
+    <Box component="header" className="site-header">
       <Container fluid className="header-inner">
         <Flex justify="space-between" align="center" gap="md" wrap="wrap">
           <Link
@@ -149,7 +149,7 @@ function EnteteSite() {
           </Group>
         </Flex>
       </Container>
-    </Paper>
+    </Box>
   )
 }
 
