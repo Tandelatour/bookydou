@@ -43,7 +43,6 @@ La réintroduction de Trivy devra aussi inclure la mise à jour des dépendances
 | Variable | Environnement | Protection |
 | --- | --- | --- |
 | `VERCEL_TOKEN` | production | masquée, protégée |
-| `VERCEL_SCOPE` | production | masquée, protégée |
 | `VERCEL_PROJECT_NAME` | production | protégée |
 | `PRODUCTION_URL` | production | protégée |
 
