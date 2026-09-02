@@ -1146,96 +1146,60 @@
 }
 
 .collection-detail-carte-livre {
-  height: 100%;
-}
-
-.collection-detail-carte-livre .couverture-livre {
-  margin-inline: auto;
-}
-
-.collection-detail-carte-livre-petite {
-  border-radius: var(--radius-card);
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  background: color-mix(in srgb, var(--panel-bg) 94%, var(--green) 6%);
-  box-shadow: 0 5px 14px rgba(31, 35, 28, 0.06);
-}
-
-.collection-detail-carte-livre-petite .couverture-livre {
-  width: 100%;
-  min-width: 0;
-  border-radius: 0.9rem;
-}
-
-@media (hover: hover) {
-  .collection-detail-carte-livre-petite .couverture-livre:hover {
-    transform: scale(1.04);
-  }
-}
-
-.collection-detail-carte-livre-petite .mantine-Checkbox-label {
-  font-size: 0.82rem;
-}
-
-.collection-detail-carte-livre-moyenne .couverture-livre {
-  width: 100%;
-  min-width: 0;
-  border-radius: 1.15rem;
-  box-shadow: 0 14px 28px rgba(31, 35, 28, 0.18);
-}
-
-.collection-detail-carte-livre-moyenne {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 15rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--green) 30%, var(--border));
-  background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--green) 16%, transparent), transparent 42%),
-    linear-gradient(145deg, color-mix(in srgb, var(--panel-bg-strong) 96%, var(--green) 4%), var(--panel-bg));
-  box-shadow: 0 12px 28px rgba(31, 35, 28, 0.11);
+  border: 1px solid color-mix(in srgb, var(--green) 34%, var(--border));
+  background-color: var(--panel-bg-strong);
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  isolation: isolate;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
-.collection-detail-carte-livre-moyenne::before {
+.collection-detail-carte-livre::after {
   position: absolute;
-  inset: 0 0 auto;
-  height: 0.24rem;
-  background: linear-gradient(90deg, var(--green), var(--accent), var(--green));
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11, 15, 11, 0.94) 0%, rgba(11, 15, 11, 0.68) 34%, rgba(11, 15, 11, 0.08) 72%);
   content: '';
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-titre {
-  font-size: 1.2rem;
-  line-height: 1.28;
+.collection-detail-carte-livre-petite {
+  min-height: 12rem;
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-auteur {
-  color: var(--green-deep);
-  font-size: 1rem;
-  font-weight: 700;
+.collection-detail-carte-livre-moyenne {
+  min-height: 22rem;
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-meta {
-  padding-top: 0.45rem;
-  border-top: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
-  font-size: 0.9rem;
-}
-
-.collection-detail-carte-livre-moyenne .collection-detail-carte-actions {
-  padding-top: 0.35rem;
+.collection-detail-carte-contenu {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1.1rem;
 }
 
 @media (hover: hover) {
-  .collection-detail-carte-livre-moyenne:hover {
-    border-color: color-mix(in srgb, var(--green) 58%, var(--border));
-    box-shadow: 0 20px 38px rgba(31, 35, 28, 0.18);
+  .collection-detail-carte-livre:hover {
+    border-color: var(--gold);
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.3);
     transform: translateY(-4px);
   }
 }
 
 .collection-detail-carte-titre {
   margin: 0;
-  color: var(--green);
+  color: #fff;
   font-family: var(--accent);
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.2;
   display: -webkit-box;
@@ -1245,8 +1209,9 @@
 }
 
 .collection-detail-carte-auteur {
-  color: var(--ink);
-  font-size: 0.95rem;
+  margin-top: 0.25rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
   line-height: 1.45;
   display: -webkit-box;
   overflow: hidden;
@@ -1264,25 +1229,8 @@
   margin-top: auto;
 }
 
-.collection-detail-carte-livre-petite .collection-detail-carte-titre {
-  font-size: 0.98rem;
-}
-
 .collection-detail-carte-livre-petite .collection-detail-carte-auteur {
-  font-size: 0.88rem;
-}
-
-.collection-detail-carte-livre-petite .collection-detail-carte-meta {
-  font-size: 0.8rem;
-}
-
-.collection-detail-carte-livre-moyenne .collection-detail-carte-titre {
-  font-size: 1.2rem;
-}
-
-.collection-detail-grille-texte-grande .collection-detail-carte-titre {
-  font-size: 1.12rem;
-  line-height: 1.4;
+  font-size: 0.76rem;
 }
 
 .collection-detail-grille-texte-grande .collection-detail-carte-auteur {

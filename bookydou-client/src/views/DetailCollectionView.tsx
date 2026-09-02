@@ -289,10 +289,6 @@ function DetailCollectionView() {
                   collectionId={collection.collectionId}
                   livres={livresFiltres}
                   tailleTexte={tailleTexteCollection}
-                  peutModifier={collection.role !== 'Lecture'}
-                  onLectureChange={(livreId, lu) => {
-                    void inverserLecture(livreId, lu)
-                  }}
                   tailleCartes={modeAffichage === 'cartesMoyennes' ? 'moyenne' : 'petite'}
                 />
                 ) : null}

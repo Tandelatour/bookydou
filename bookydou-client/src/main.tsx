@@ -15,6 +15,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 const theme = createTheme({
   primaryColor: 'forest',
+  autoContrast: true,
   defaultRadius: 'md',
   fontFamily: '"Marcellus", serif',
   headings: {

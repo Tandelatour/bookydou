@@ -5,11 +5,9 @@ function EcranChargement() {
   return (
     <Center className="ecran-chargement" aria-label="Chargement en cours" role="status">
       <div className="ecran-chargement-animation" aria-hidden="true">
-        <img
-          className="ecran-chargement-logo"
-          src="/imageSite/LogoBookydouBanner.svg"
-          alt=""
-        />
+        <div className="ecran-chargement-logo">
+          <img src="/imageSite/LogoBookydouBanner.svg" alt="" />
+        </div>
         <div className="ecran-chargement-points">
           <span />
           <span />

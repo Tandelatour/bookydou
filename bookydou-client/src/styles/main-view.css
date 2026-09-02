@@ -112,7 +112,7 @@
 
 .site-header .header-button-primaire {
   border-color: rgba(78, 106, 48, 0.24);
-  background: linear-gradient(135deg, var(--green), var(--green-deep));
+  background: var(--green-action);
   color: #fff;
   box-shadow: none;
 }
