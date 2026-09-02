@@ -1,4 +1,4 @@
-import { createContext, createElement, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
 import {
@@ -24,7 +24,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
   const [sessionChargee, setSessionChargee] = useState(false)
   const chargementInitialLance = useRef(false)
 
-  async function actualiserUtilisateurConnecte() {
+  const actualiserUtilisateurConnecte = useCallback(async () => {
     try {
       const utilisateur = await recupererUtilisateurCourant()
       setUtilisateurConnecte(utilisateur)
@@ -41,12 +41,12 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
     finally {
       setSessionChargee(true)
     }
-  }
+  }, [])
 
-  function definirUtilisateurConnecte(utilisateur: UtilisateurConnecteDto | null) {
+  const definirUtilisateurConnecte = useCallback((utilisateur: UtilisateurConnecteDto | null) => {
     setUtilisateurConnecte(utilisateur)
     setSessionChargee(true)
-  }
+  }, [])
 
   useEffect(() => {
     if (chargementInitialLance.current) {
@@ -55,7 +55,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
 
     chargementInitialLance.current = true
     void actualiserUtilisateurConnecte()
-  }, [])
+  }, [actualiserUtilisateurConnecte])
 
   return createElement(
     ContexteSessionUtilisateur.Provider,

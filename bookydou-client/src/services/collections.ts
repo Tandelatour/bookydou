@@ -17,6 +17,7 @@ import {
   envoyerRequeteApi,
   envoyerRequeteApiAvecCorps,
   extraireMessageErreurApi,
+  lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
 
