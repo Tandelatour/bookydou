@@ -4,6 +4,7 @@
   inset: 0;
   width: 100%;
   min-height: 100svh;
+  overflow: hidden;
   background: var(--page-bg);
 }
 
@@ -13,8 +14,9 @@
   gap: 0.8rem;
 }
 
-.ecran-chargement-livre {
-  color: var(--green);
+.ecran-chargement-logo {
+  width: clamp(9.5rem, 42vw, 15rem);
+  height: auto;
   animation: ecran-chargement-flottement 1.5s ease-in-out infinite;
 }
 

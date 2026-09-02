@@ -11,7 +11,7 @@ import type {
   InviterUtilisateurCollectionDto,
   CollectionMembreDto,
 } from '../dto/collections/CollectionDto'
-import type { CreerLivreDto } from '../dto/livres/LivreDto'
+import type { CreerLivreApiDto } from '../dto/livres/LivreDto'
 import {
   envoyerRequeteApi,
   lireCorpsJson,
@@ -485,7 +485,7 @@ export async function retirerLivresDeCollection(
 
 export async function creerOuAjouterLivreDansCollection(
   collectionId: number,
-  donnees: CreerLivreDto,
+  donnees: CreerLivreApiDto,
 ): Promise<CollectionDetailDto> {
   let response: Response
 

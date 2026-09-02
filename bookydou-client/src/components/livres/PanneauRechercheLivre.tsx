@@ -186,14 +186,6 @@ function PanneauRechercheLivre({
         </Paper>
       ) : null}
 
-      {suggestions.length > 0 ? (
-        <ListeResultatsRechercheLivre
-          onChoisirSuggestion={onChoisirSuggestion}
-          suggestionSelectionnee={suggestionSelectionnee}
-          suggestions={suggestions}
-        />
-      ) : null}
-
       {suggestionSelectionnee ? (
         <Paper
           className="espace-utilisateur-carte espace-utilisateur-carte-selectionnee ajout-livre-selection"
@@ -263,6 +255,14 @@ function PanneauRechercheLivre({
             </Group>
           </Stack>
         </Paper>
+      ) : null}
+
+      {suggestions.length > 0 ? (
+        <ListeResultatsRechercheLivre
+          onChoisirSuggestion={onChoisirSuggestion}
+          suggestionSelectionnee={suggestionSelectionnee}
+          suggestions={suggestions}
+        />
       ) : null}
     </Stack>
   )

@@ -124,16 +124,17 @@ public sealed class ServiceLivresCollection
             throw new ErreurLivresCollectionException("Ce livre est deja present dans la collection.", StatusCodes.Status409Conflict);
         }
 
-        collection.CollectionLivres.Add(new CollectionLivre
+        var collectionLivre = new CollectionLivre
         {
             CollectionId = collection.CollectionId,
             Livre = livre,
             DateCreation = DateTime.UtcNow,
-        });
+        };
+        collection.CollectionLivres.Add(collectionLivre);
+
         _contexte.LecturesCollectionLivres.Add(new LectureCollectionLivre
         {
-            CollectionId = collection.CollectionId,
-            LivreId = livre.LivreId,
+            CollectionLivre = collectionLivre,
             UtilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value,
         });
         collection.DateModification = DateTime.UtcNow;

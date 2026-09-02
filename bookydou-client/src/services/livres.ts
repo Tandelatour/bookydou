@@ -1,5 +1,6 @@
 import type {
   CreerLivreDto,
+  CreerLivreApiDto,
   LivreDto,
   ModifierLivreDto,
   RechercheLivreDto,
@@ -93,7 +94,7 @@ export async function recupererLivre(livreId: number): Promise<LivreDto> {
   )
 }
 
-export async function creerLivre(donnees: CreerLivreDto): Promise<LivreDto> {
+export async function creerLivre(donnees: CreerLivreApiDto): Promise<LivreDto> {
   let response: Response
 
   try {

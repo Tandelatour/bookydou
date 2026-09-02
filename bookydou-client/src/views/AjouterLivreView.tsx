@@ -8,7 +8,7 @@ import FormulaireSaisieLivre from '../components/livres/FormulaireSaisieLivre'
 import PanneauRechercheLivre from '../components/livres/PanneauRechercheLivre'
 import SelecteurCollectionAjoutLivre from '../components/collections/SelecteurCollectionAjoutLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
-import type { CreerLivreDto, LivreDto, ResultatRechercheLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
+import type { CreerLivreApiDto, CreerLivreDto, LivreDto, ResultatRechercheLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import {
   ajouterLivreDansCollection,
@@ -291,7 +291,7 @@ function AjouterLivreView() {
     setMessageSucces(null)
 
     try {
-      const donneesNettoyees = {
+      const donneesNettoyees: CreerLivreApiDto = {
         ...donnees,
         isbn: donnees.isbn.trim(),
         titre: donnees.titre.trim(),
@@ -301,7 +301,7 @@ function AjouterLivreView() {
         editionNom: donnees.editionNom.trim(),
         tome: donnees.tome.trim(),
         imageUrl: donnees.imageUrl.trim(),
-        datePublication: donnees.datePublication.trim(),
+        datePublication: donnees.datePublication.trim() || null,
       }
 
       const collectionIdCible = await obtenirCollectionIdCible()

@@ -39,11 +39,6 @@
   --accueil-ombre-produit: 0 18px 34px rgba(0, 0, 0, 0.24);
 }
 
-.accueil-shell::before,
-.accueil-shell::after {
-  display: none;
-}
-
 .accueil-shell .main-view-banniere {
   width: 100%;
   max-width: min(82rem, calc(100vw - 2rem));
