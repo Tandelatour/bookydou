@@ -70,7 +70,7 @@ Le reste a faire se concentre surtout sur :
 
 ### Navigation et partage contextuels
 
-- [ ] Refonte responsive mobile Pixel 7 avec navigation basse PWA et prise en compte des zones sûres Android.
+- [ ] Refonte responsive mobile Pixel 7 avec navigation basse PWA à trois entrées et prise en compte des zones sûres Android.
 - [ ] Navigation centrée sur les livres avec ouverture directe de la collection principale.
 - [ ] Accès direct à la bibliothèque depuis le logo et le bouton « Ma bibliothèque ».
 - [ ] Sélecteur de collection et gestion contextuelle depuis une collection ouverte.

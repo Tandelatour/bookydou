@@ -15,7 +15,7 @@
     backdrop-filter: blur(18px) saturate(1.1);
   }
 
-  .navigation-mobile-contenu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 30rem; margin-inline: auto; }
+  .navigation-mobile-contenu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 24rem; margin-inline: auto; }
   .navigation-mobile-lien {
     display: flex;
     min-width: 0;

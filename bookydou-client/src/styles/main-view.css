@@ -112,11 +112,31 @@
   box-shadow: none;
 }
 
+.site-header .header-button-secondaire .mantine-Button-label {
+  color: var(--ink);
+}
+
 .site-header .header-button-primaire {
   border-color: rgba(78, 106, 48, 0.24);
   background: var(--green-action);
   color: #fff;
   box-shadow: none;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header {
+  --nav-bg: rgba(30, 39, 30, 0.96);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-secondaire {
+  border-color: rgba(201, 210, 193, 0.2);
+  background: rgba(57, 70, 55, 0.9);
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-primaire {
+  border-color: rgba(126, 160, 90, 0.45);
+  background: #7ea05a;
+  color: #152015;
 }
 
 .site-header .header-button-compte {
