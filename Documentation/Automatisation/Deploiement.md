@@ -1,16 +1,17 @@
-# Déploiement GitLab vers Vercel
+# Déploiement direct Vercel
 
 ## Flux actuel
 
-- Chaque push sur la branche `main` déclenche automatiquement le job `deployer_production`.
-- Le job transmet le projet à Vercel, qui construit et publie la version de production.
-- Aucun contrôle de compilation, scan de sécurité, construction d’image Docker, staging, vérification de disponibilité ou rollback automatique n’est exécuté pour le moment.
+- Vercel est relié directement au dépôt GitLab.
+- Chaque push sur la branche de production configurée dans Vercel déclenche un déploiement Vercel.
+- Vercel construit et publie directement la version de production.
+- GitLab CI est désactivé : il n’y a ni contrôle de compilation, ni scan de sécurité, ni image Docker, ni staging, ni vérification de disponibilité, ni rollback GitLab.
 
-Ce choix permet de publier rapidement pendant le MVP. Les contrôles pourront être réintroduits lorsque l’automatisation de livraison sera reprise.
+Ce choix permet de publier rapidement pendant le MVP. Les contrôles pourront être réintroduits plus tard, sans créer un second déploiement concurrent avec Vercel.
 
 ## À réintroduire plus tard
 
-Le flux actuel est volontairement minimal. Avant une mise en production stabilisée, rétablir les contrôles suivants dans `.gitlab-ci.yml` :
+Avant une mise en production stabilisée, recréer un fichier `.gitlab-ci.yml` qui ajoute les contrôles suivants avant le déploiement :
 
 | Phase | Job | Rôle |
 | --- | --- | --- |
@@ -22,7 +23,7 @@ Le flux actuel est volontairement minimal. Avant une mise en production stabilis
 | Sécurité des images | `analyse_images` | Analyser les images avec Trivy et bloquer les vulnérabilités `HIGH` ou `CRITICAL` corrigibles. |
 | Staging | `deployer_staging` | Déployer la branche `dev` dans Vercel. |
 | Vérification staging | `verifier_staging` | Interroger l’endpoint de santé du staging après déploiement. |
-| Production | `deployer_production` | Déployer `main`, d’abord manuellement si une validation humaine est souhaitée. |
+| Production | `deployer_production` | Déployer `main`, manuellement si une validation humaine est souhaitée. |
 | Vérification production | `verifier_production` | Interroger l’endpoint de santé de production après déploiement. |
 | Retour arrière | `rollback_production` | Restaurer un déploiement Vercel depuis GitLab. |
 
@@ -32,33 +33,28 @@ L’ordre des étapes devra être le suivant :
 validation → test → build → security → deploy → verify → rollback
 ```
 
-`analyse_images` dépend de `construire_images`. La phase `build` doit donc impérativement précéder la phase `security`, sinon GitLab rejette la configuration avant de lancer la pipeline.
+`analyse_images` dépend de `construire_images`. La phase `build` doit impérativement précéder la phase `security`, sinon GitLab rejette la configuration avant de lancer la pipeline.
 
-La réintroduction de Trivy devra aussi inclure la mise à jour des dépendances vulnérables, notamment `Microsoft.OpenApi 2.0.0`, actuellement signalé par la compilation de l’API.
+La réintroduction de Trivy devra inclure la mise à jour des dépendances vulnérables, notamment `Microsoft.OpenApi 2.0.0`, actuellement signalé par la compilation de l’API.
 
-## Variables GitLab à configurer
+## Variables GitLab
 
-À créer dans **Settings > CI/CD > Variables**, jamais dans le dépôt :
+Le flux actuel n’utilise aucune variable GitLab. Les variables `VERCEL_TOKEN`, `VERCEL_PROJECT_NAME` et `VERCEL_SCOPE` peuvent être supprimées dans **Settings > CI/CD > Variables** : Vercel s’authentifie directement grâce à son intégration Git.
 
-| Variable | Environnement | Protection |
-| --- | --- | --- |
-| `VERCEL_TOKEN` | production | masquée, protégée |
-| `VERCEL_PROJECT_NAME` | production | protégée |
-| `PRODUCTION_URL` | production | protégée |
-
-Les variables supplémentaires ci-dessous seront nécessaires lors du rétablissement du flux complet :
+Les variables suivantes seront nécessaires si une CI GitLab est réintroduite :
 
 | Variable | Usage |
 | --- | --- |
+| `VERCEL_TOKEN` | Déploiement Vercel depuis GitLab, si ce chemin est retenu. |
+| `VERCEL_PROJECT_NAME` | Projet Vercel ciblé par une CI GitLab. |
+| `VERCEL_SCOPE` | Équipe ou compte Vercel ciblé par une CI GitLab, si nécessaire. |
 | `STAGING_HEALTHCHECK_URL` | Vérification de disponibilité du staging. |
 | `PRODUCTION_HEALTHCHECK_URL` | Vérification de disponibilité de la production. |
 | `VERCEL_ROLLBACK_DEPLOYMENT_URL` | Cible facultative d’un retour arrière Vercel. |
 | `CI_REGISTRY_USER` et `CI_REGISTRY_PASSWORD` | Publication des images Docker dans le registre GitLab. |
 
-La version utilisée par la CI est `vercel@59.11.2`. Elle est épinglée dans `.gitlab-ci.yml` et doit être mise à jour volontairement après vérification de compatibilité.
-
-Les secrets applicatifs de Vercel et de la base de données restent configurés dans Vercel ou dans le gestionnaire de secrets de l’hébergeur, pas dans les journaux CI.
+Les secrets applicatifs de Vercel et de la base de données restent configurés dans Vercel ou dans le gestionnaire de secrets de l’hébergeur, pas dans le dépôt.
 
 ## Retour arrière
 
-En cas de problème, utiliser le menu `...` du déploiement concerné dans Vercel puis choisir `Redeploy` ou le déploiement précédent. Le rollback GitLab n’est pas actif dans le flux actuel.
+En cas de problème, utiliser le menu `...` du déploiement concerné dans Vercel puis choisir `Redeploy` ou le déploiement précédent.
