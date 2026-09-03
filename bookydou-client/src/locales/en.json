@@ -2,6 +2,13 @@
     "meta":  {
                  "title":  "Bookydou"
              },
+    "pwa":  {
+                 "installTitle":  "Install the Bookydou app",
+                 "installDescription":  "Add Bookydou to your home screen.",
+                 "installButton":  "Install the app",
+                 "iphoneInstructions":  "In Safari, open the Share button, then choose “Add to Home Screen”.",
+                 "close":  "Close the installation prompt"
+             },
     "header":  {
                    "homeAriaLabel":  "Bookydou home",
                    "logoAlt":  "Bookydou logo",

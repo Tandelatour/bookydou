@@ -2,6 +2,13 @@
   "meta": {
     "title": "Bookydou"
   },
+  "pwa": {
+    "installTitle": "Installer l’application Bookydou",
+    "installDescription": "Ajoutez Bookydou à votre écran d’accueil.",
+    "installButton": "Installer l’application",
+    "iphoneInstructions": "Dans Safari, ouvrez le bouton Partager puis choisissez « Sur l’écran d’accueil ».",
+    "close": "Fermer la proposition d’installation"
+  },
   "header": {
     "homeAriaLabel": "Accueil de Bookydou",
     "logoAlt": "Logo Bookydou",

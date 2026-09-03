@@ -89,6 +89,8 @@ Le reste a faire se concentre surtout sur :
 - [x] Swagger / OpenAPI en developpement.
 - [x] README de lancement local.
 - [x] Socle PWA : manifeste, installation en mode autonome et service worker pour le cache de l'application.
+- [x] Périmètre fonctionnel V1 de la PWA documenté dans `Documentation/ScopePwa.md`.
+- [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil (implémenté, validation fonctionnelle à effectuer).
 - [x] `yarn build` OK au 23 aout 2026.
 - [x] `yarn lint` OK au 23 aout 2026.
 
@@ -129,7 +131,7 @@ Le reste a faire se concentre surtout sur :
 - [ ] Refaire un `dotnet build` propre sans executable verrouille.
 - [ ] Corriger l'alerte de vulnerabilite sur `Microsoft.OpenApi` 2.0.0 relevee au build.
 - [ ] Verifier la configuration CORS et variables d'environnement de production.
-- [ ] Valider fonctionnellement l'installation PWA et l'ouverture hors connexion sur les navigateurs cibles.
+- [ ] Valider fonctionnellement l'installation PWA et l'ouverture en mode autonome sur les navigateurs cibles.
 
 ## Validation fonctionnelle a cocher au fil de l'eau
 
@@ -175,6 +177,8 @@ Le reste a faire se concentre surtout sur :
 ## Notes d'audit
 
 ## Suites prévues après le MVP
+
+- [ ] Étudier la consultation hors connexion, la synchronisation différée et les notifications push après validation du périmètre V1 PWA.
 
 - [ ] Étudier l'utilisation de Firebase Authentication pour remplacer ou faire évoluer l'authentification actuelle, avec migration des comptes, gestion des fournisseurs externes, vérification des jetons et plan de retour arrière.
 

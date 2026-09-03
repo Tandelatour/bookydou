@@ -8,6 +8,7 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - [Conventions de développement](./Conventions.md)
 - [Plan d'action](./PlanAction.md)
 - [Suivi MVP](./SuiviMvp.md)
+- [Périmètre PWA](./ScopePwa.md)
 - [Déploiement et sécurité GitLab](./Automatisation/Deploiement.md)
 - [Rôles des agents](./Automatisation/Agents.md)
 - [Indépendance de production](./Automatisation/IndependanceProd.md)
@@ -19,5 +20,6 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - `Conventions.md` : règles de structure, de nommage et de collaboration du projet.
 - `PlanAction.md` : decoupage des phases de développement jusqu'à la mise en production.
 - `SuiviMvp.md` : audit du MVP, reste à faire et checklist de validation.
+- `ScopePwa.md` : périmètre V1, critères de validation et feuille de route de la PWA.
 - `SPECS/` : vision métier, domaine, contraintes techniques et cadrage MVP.
 
