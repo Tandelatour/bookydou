@@ -31,22 +31,24 @@ function MainView({
   const classeMain = ['main-view-contenu', classeContenu].filter(Boolean).join(' ')
 
   return (
-    <Box key={contexteTransition?.cleVue ?? location.key} className={classeAppShell}>
-      <EnteteSite />
+    <>
+      <Box key={contexteTransition?.cleVue ?? location.key} className={classeAppShell}>
+        <EnteteSite />
 
-      {banniere ? (
-        <Container size={tailleBanniere ?? tailleContenu} className="main-view-banniere">
-          {banniere}
+        {banniere ? (
+          <Container size={tailleBanniere ?? tailleContenu} className="main-view-banniere">
+            {banniere}
+          </Container>
+        ) : null}
+
+        <Container component="main" size={tailleContenu} className={classeMain}>
+          {children}
         </Container>
-      ) : null}
 
-      <Container component="main" size={tailleContenu} className={classeMain}>
-        {children}
-      </Container>
-
-      <PiedPageSite />
+        <PiedPageSite />
+      </Box>
       <NavigationMobile />
-    </Box>
+    </>
   )
 }
 

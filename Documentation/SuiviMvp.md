@@ -90,7 +90,7 @@ Le reste a faire se concentre surtout sur :
 - [x] README de lancement local.
 - [x] Socle PWA : manifeste, installation en mode autonome et service worker pour le cache de l'application.
 - [x] Périmètre fonctionnel V1 de la PWA documenté dans `Documentation/ScopePwa.md`.
-- [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil (implémenté, validation fonctionnelle à effectuer).
+- [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil, y compris sur ordinateur pour signaler la version téléphone (implémenté, validation fonctionnelle à effectuer).
 - [x] `yarn build` OK au 23 aout 2026.
 - [x] `yarn lint` OK au 23 aout 2026.
 
@@ -183,11 +183,13 @@ Le reste a faire se concentre surtout sur :
 - [ ] Étudier l'utilisation de Firebase Authentication pour remplacer ou faire évoluer l'authentification actuelle, avec migration des comptes, gestion des fournisseurs externes, vérification des jetons et plan de retour arrière.
 
 - La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
+- La proposition d’installation de l’application est aussi visible sur ordinateur afin de signaler l’existence de la version téléphone ; sa validation fonctionnelle reste à effectuer.
 - Le lancement de la PWA pointe désormais directement vers l’écran de connexion ; la validation fonctionnelle sur appareil reste à effectuer.
 - Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
 - La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
 - L’écran de connexion mobile utilise désormais une largeur centrée et adaptée au téléphone, sans visuel desktop inutile.
 - Les chargements de vues utilisent désormais l’écran Bookydou unifié avec logo et animation, y compris sur mobile.
+- Les transitions entre les vues ne déclenchent plus l’écran de chargement plein écran ; celui-ci reste réservé aux chargements réellement bloquants.
 - La connexion mobile présente désormais le logo Bookydou au-dessus d’un titre remonté et mieux hiérarchisé.
 - L’interface mobile utilise un fond unifié, une connexion sans entête et un menu de profil plein écran.
 - L’ajout de livre n’affiche plus de sur-titre ni de surface de sélection encadrée sur mobile ; la modal de suppression utilise un overlay allégé.
@@ -196,9 +198,14 @@ Le reste a faire se concentre surtout sur :
 - Une icône PWA dédiée au téléphone, avec les livres réduits et centrés, est utilisée pour Android et iPhone.
 - L'écran de chargement utilise désormais l'animation SVG du livre qui s'ouvre à sa vitesse initiale, sur un fond jaune Bookydou avec le logo au-dessus ; il est rendu au-dessus de toute l'application et conserve un repli accessible lorsque les animations réduites sont demandées.
 - L'écran de chargement n'anime désormais que le mouvement des pages ; le logo, les points et les effets d'ombre ont été retirés.
-- Sur mobile, le bouton profil ouvre directement la vue complète du profil ; le menu détaillé reste réservé à l'ordinateur.
+- Sur mobile, le bouton profil ouvre un menu détaillé plein écran, adapté à la navigation tactile.
+- Le menu mobile du profil distingue désormais clairement les actions principales, les liens d’information et les réglages.
+- La navigation basse mobile est rendue hors du conteneur animé afin de rester fixe pendant le défilement des vues.
+- Dans la bibliothèque mobile, l’action d’ajout du haut est retirée au profit de l’action centrale de la navigation basse.
+- L’en-tête de la bibliothèque mobile affiche le titre et son nombre de livres, puis le menu contextuel ; les choix d’affichage sont regroupés dans le menu des options de la liste.
 - Les photos de profil stockées par l'API génèrent désormais une URL complète sous `/api` et sont chargées avec les identifiants nécessaires.
 - Le mode tableur de la bibliothèque est désormais adapté au mobile : recherche pleine largeur, actions compactes, colonnes essentielles et hauteur ajustée au contenu.
+- Le tableau mobile ne fige plus ses colonnes, afin d’éviter une boucle de rendu sur les écrans compacts.
 - Le parcours mobile d'ajout de livre est structuré en trois étapes visuelles : rechercher, vérifier puis ajouter ; les résultats affichent clairement la couverture, le titre et l'auteur.
 - La restauration de session distingue désormais une session réellement expirée d'une erreur réseau temporaire, et les tailles typographiques mobiles s'appuient davantage sur la taille système.
 - Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.

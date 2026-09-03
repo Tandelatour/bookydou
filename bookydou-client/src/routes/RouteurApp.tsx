@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import TransitionVuesMobile from '../components/navigation/TransitionVuesMobile'
 import RouteProtegee from '../components/public/RouteProtegee'
-import EcranChargement from '../components/public/EcranChargement'
 import AProposView from '../views/AProposView'
 import AccueilView from '../views/AccueilView'
 import AccueilUtilisateurView from '../views/AccueilUtilisateurView'
@@ -164,7 +163,7 @@ const routeur = createBrowserRouter([
 ])
 
 function RouteurApp() {
-  return <Suspense fallback={<EcranChargement />}><RouterProvider router={routeur} /></Suspense>
+  return <Suspense fallback={null}><RouterProvider router={routeur} /></Suspense>
 }
 
 export default RouteurApp

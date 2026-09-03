@@ -3,7 +3,7 @@
 @media (max-width: 48rem) {
   .navigation-mobile {
     position: fixed;
-    z-index: 30;
+    z-index: 100;
     right: 0;
     bottom: 0;
     left: 0;
@@ -40,7 +40,7 @@
   .navigation-mobile-lien-central { position: relative; margin-top: -1.15rem; color: #fff; }
   .navigation-mobile-lien-central:hover,
   .navigation-mobile-lien-central:focus-visible,
-  .navigation-mobile-lien-central.navigation-mobile-lien-actif { color: #fff; background: transparent; }
+  .navigation-mobile-lien-central.navigation-mobile-lien-actif { color: #fff; background: transparent; box-shadow: none; }
   .navigation-mobile-lien-central .navigation-mobile-icone {
     display: inline-flex;
     width: 3.25rem;

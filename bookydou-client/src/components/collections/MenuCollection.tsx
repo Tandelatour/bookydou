@@ -19,7 +19,7 @@ function MenuCollection({ collection, collections, onPartager, onSupprimer, onQu
   return (
     <Menu shadow="lg" width={260} position="bottom-end" withinPortal>
       <Menu.Target>
-        <Button variant="subtle" color="forest" radius="xl" aria-label={t('collectionMenu.open')}>
+        <Button className="menu-collection-bouton" variant="subtle" color="forest" radius="xl" aria-label={t('collectionMenu.open')}>
           <MoreHorizontal size={20} aria-hidden="true" />
         </Button>
       </Menu.Target>

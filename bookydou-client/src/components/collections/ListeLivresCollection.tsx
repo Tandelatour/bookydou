@@ -29,6 +29,7 @@ import {
   Pencil,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react'
@@ -54,6 +55,7 @@ type ListeLivresCollectionProps = {
   afficherTableau?: boolean
   onLivresFiltresChange?: (livres: CollectionLivreDto[]) => void
   onTailleTypographieChange?: (taille: TailleTypographieTableau) => void
+  choixAffichageMenu?: ReactNode
 }
 
 type ChampEditable = 'titre' | 'auteurTexte' | 'editeur' | 'editionNom' | 'tome' | 'datePublication' | 'note'
@@ -113,6 +115,7 @@ function ListeLivresCollection({
   afficherTableau = true,
   onLivresFiltresChange,
   onTailleTypographieChange,
+  choixAffichageMenu,
 }: ListeLivresCollectionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -335,6 +338,7 @@ function ListeLivresCollection({
       .filter((colonne) => ['imageUrl', 'titre', 'actions'].includes(String(colonne.accessor)))
       .map((colonne) => ({
         ...colonne,
+        pinned: undefined,
         width: colonne.accessor === 'imageUrl' ? 48 : colonne.accessor === 'titre' ? 190 : 52,
       }))
   }, [effectiveColumns, estAffichageMobile])
@@ -651,64 +655,69 @@ function ListeLivresCollection({
           </Popover>
 
           {afficherTableau ? (
-            <Menu withinPortal shadow="md" position="bottom-start">
+            <div className="collection-tableau-colonnes">
+              <Menu withinPortal shadow="md" position="bottom-start">
+                <Menu.Target>
+                  <Button variant="light" color="forest" radius="md" leftSection={<Columns3 size={16} aria-hidden="true" />}>
+                    {t('collectionDetail.columns')}
+                  </Button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  {columnsToggle.filter((colonne) => colonne.toggleable).map((colonne) => (
+                    <Menu.Item
+                      key={colonne.accessor}
+                      leftSection={colonne.toggled ? <Check size={14} aria-hidden="true" /> : <span className="collection-tableau-menu-espace" />}
+                      onClick={() => {
+                        setColumnsToggle(columnsToggle.map((element) => (
+                          element.accessor === colonne.accessor ? { ...element, toggled: !element.toggled } : element
+                        )))
+                      }}
+                    >
+                      {nomColonne(colonne.accessor, t)}
+                    </Menu.Item>
+                  ))}
+                  <Menu.Divider />
+                  <Menu.Item leftSection={<RotateCcw size={14} aria-hidden="true" />} onClick={resetColumnsToggle}>
+                    {t('collectionDetail.resetColumns')}
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            </div>
+          ) : null}
+
+          <div className="collection-tableau-actions-supplementaires">
+            <Menu withinPortal shadow="md" position="bottom-end">
               <Menu.Target>
-                <Button variant="light" color="forest" radius="md" leftSection={<Columns3 size={16} aria-hidden="true" />}>
-                  {t('collectionDetail.columns')}
-                </Button>
+                <ActionIcon variant="light" color="forest" radius="md" size="lg" aria-label={t('collectionDetail.moreActions')}>
+                  <SlidersHorizontal size={16} aria-hidden="true" />
+                </ActionIcon>
               </Menu.Target>
               <Menu.Dropdown>
-                {columnsToggle.filter((colonne) => colonne.toggleable).map((colonne) => (
-                  <Menu.Item
-                    key={colonne.accessor}
-                    leftSection={colonne.toggled ? <Check size={14} aria-hidden="true" /> : <span className="collection-tableau-menu-espace" />}
-                    onClick={() => {
-                      setColumnsToggle(columnsToggle.map((element) => (
-                        element.accessor === colonne.accessor ? { ...element, toggled: !element.toggled } : element
-                      )))
-                    }}
-                  >
-                    {nomColonne(colonne.accessor, t)}
-                  </Menu.Item>
-                ))}
+                {choixAffichageMenu}
+                <Menu.Item leftSection={<Download size={14} aria-hidden="true" />} onClick={exporterCsv}>
+                  {t('collectionDetail.exportCsv')}
+                </Menu.Item>
                 <Menu.Divider />
-                <Menu.Item leftSection={<RotateCcw size={14} aria-hidden="true" />} onClick={resetColumnsToggle}>
-                  {t('collectionDetail.resetColumns')}
+                <Menu.Label>{t('collectionDetail.tableTextSize')}</Menu.Label>
+                <Menu.Item
+                  leftSection={tailleTypographie === 'normale' ? <Check size={14} aria-hidden="true" /> : <ALargeSmall size={14} aria-hidden="true" />}
+                  onClick={() => setTailleTypographie('normale')}
+                >
+                  {t('collectionDetail.standardTextSize')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={tailleTypographie === 'grande' ? <Check size={14} aria-hidden="true" /> : <ALargeSmall size={14} aria-hidden="true" />}
+                  onClick={() => setTailleTypographie('grande')}
+                >
+                  {t('collectionDetail.largeTextSize')}
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item leftSection={<Eraser size={14} aria-hidden="true" />} onClick={reinitialiserAffichage}>
+                  {t('collectionDetail.resetDisplay')}
                 </Menu.Item>
               </Menu.Dropdown>
             </Menu>
-          ) : null}
-
-          <Menu withinPortal shadow="md" position="bottom-end">
-            <Menu.Target>
-              <ActionIcon variant="light" color="forest" radius="md" size="lg" aria-label={t('collectionDetail.moreActions')}>
-                <MoreHorizontal size={16} aria-hidden="true" />
-              </ActionIcon>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item leftSection={<Download size={14} aria-hidden="true" />} onClick={exporterCsv}>
-                {t('collectionDetail.exportCsv')}
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Label>{t('collectionDetail.tableTextSize')}</Menu.Label>
-              <Menu.Item
-                leftSection={tailleTypographie === 'normale' ? <Check size={14} aria-hidden="true" /> : <ALargeSmall size={14} aria-hidden="true" />}
-                onClick={() => setTailleTypographie('normale')}
-              >
-                {t('collectionDetail.standardTextSize')}
-              </Menu.Item>
-              <Menu.Item
-                leftSection={tailleTypographie === 'grande' ? <Check size={14} aria-hidden="true" /> : <ALargeSmall size={14} aria-hidden="true" />}
-                onClick={() => setTailleTypographie('grande')}
-              >
-                {t('collectionDetail.largeTextSize')}
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item leftSection={<Eraser size={14} aria-hidden="true" />} onClick={reinitialiserAffichage}>
-                {t('collectionDetail.resetDisplay')}
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
+          </div>
 
           {livresSontFiltres ? (
             <Text className="collection-tableau-compteur">
@@ -771,8 +780,8 @@ function ListeLivresCollection({
         getRecordSelectionCheckboxProps={(livre) => ({ 'aria-label': t('collectionDetail.selectBook', { titre: livre.titre }) })}
         rowBackgroundColor={(livre) => selectedIds.has(livre.livreId) ? 'rgba(126, 160, 90, 0.16)' : undefined}
         rowStyle={() => ({ height: hauteurLigne })}
-        pinFirstColumn
-        pinLastColumn
+        pinFirstColumn={!estAffichageMobile}
+        pinLastColumn={!estAffichageMobile}
         horizontalSpacing="xs"
         sortStatus={tri}
         onSortStatusChange={setTri}

@@ -1,5 +1,5 @@
-import { ActionIcon, Group, Tooltip } from '@mantine/core'
-import { Grid2x2, LayoutGrid, Rows3 } from 'lucide-react'
+import { ActionIcon, Group, Menu, Tooltip } from '@mantine/core'
+import { Check, Grid2x2, LayoutGrid, Rows3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 export type ModeAffichageLivresCollection = 'liste' | 'cartesPetites' | 'cartesMoyennes'
@@ -7,13 +7,42 @@ export type ModeAffichageLivresCollection = 'liste' | 'cartesPetites' | 'cartesM
 type SelecteurAffichageLivresCollectionProps = {
   modeAffichage: ModeAffichageLivresCollection
   onModeAffichageChange: (modeAffichage: ModeAffichageLivresCollection) => void
+  variante?: 'boutons' | 'menu'
 }
 
 function SelecteurAffichageLivresCollection({
   modeAffichage,
   onModeAffichageChange,
+  variante = 'boutons',
 }: SelecteurAffichageLivresCollectionProps) {
   const { t } = useTranslation()
+
+  if (variante === 'menu') {
+    return (
+      <>
+        <Menu.Label>{t('collectionDetail.displayMode')}</Menu.Label>
+        <Menu.Item
+          leftSection={modeAffichage === 'liste' ? <Check size={14} aria-hidden="true" /> : <Rows3 size={14} aria-hidden="true" />}
+          onClick={() => onModeAffichageChange('liste')}
+        >
+          {t('collectionDetail.listView')}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={modeAffichage === 'cartesPetites' ? <Check size={14} aria-hidden="true" /> : <Grid2x2 size={14} aria-hidden="true" />}
+          onClick={() => onModeAffichageChange('cartesPetites')}
+        >
+          {t('collectionDetail.smallCards')}
+        </Menu.Item>
+        <Menu.Item
+          leftSection={modeAffichage === 'cartesMoyennes' ? <Check size={14} aria-hidden="true" /> : <LayoutGrid size={14} aria-hidden="true" />}
+          onClick={() => onModeAffichageChange('cartesMoyennes')}
+        >
+          {t('collectionDetail.mediumCards')}
+        </Menu.Item>
+        <Menu.Divider />
+      </>
+    )
+  }
 
   return (
     <Group gap="xs" className="collection-detail-selecteur-affichage" aria-label={t('collectionDetail.displayMode')}>

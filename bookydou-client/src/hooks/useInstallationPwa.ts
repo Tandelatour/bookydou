@@ -28,11 +28,16 @@ export function useInstallationPwa() {
   const [estAutonome, definirEstAutonome] = useState(false)
   const [invitationFermee, definirInvitationFermee] = useState(false)
   const [estIphone, definirEstIphone] = useState(false)
+  const [estEcranBureau, definirEstEcranBureau] = useState(false)
 
   useEffect(() => {
     definirEstAutonome(estApplicationAutonome())
     definirEstIphone(estSafariIphone())
     definirInvitationFermee(window.localStorage.getItem(CLE_INVITATION_FERMEE) === 'true')
+
+    const mediaQueryBureau = window.matchMedia('(min-width: 48.0625rem)')
+    const mettreAJourEcranBureau = () => definirEstEcranBureau(mediaQueryBureau.matches)
+    mettreAJourEcranBureau()
 
     const recevoirEvenementInstallation = (evenement: Event) => {
       evenement.preventDefault()
@@ -45,10 +50,12 @@ export function useInstallationPwa() {
 
     window.addEventListener('beforeinstallprompt', recevoirEvenementInstallation)
     window.addEventListener('appinstalled', confirmerInstallation)
+    mediaQueryBureau.addEventListener('change', mettreAJourEcranBureau)
 
     return () => {
       window.removeEventListener('beforeinstallprompt', recevoirEvenementInstallation)
       window.removeEventListener('appinstalled', confirmerInstallation)
+      mediaQueryBureau.removeEventListener('change', mettreAJourEcranBureau)
     }
   }, [])
 
@@ -75,7 +82,7 @@ export function useInstallationPwa() {
   return {
     estIphone,
     installationAutomatiqueDisponible,
-    peutAfficherInvitation: peutAfficherInvitation && (installationAutomatiqueDisponible || estIphone),
+    peutAfficherInvitation: peutAfficherInvitation && (installationAutomatiqueDisponible || estIphone || estEcranBureau),
     fermerInvitation,
     lancerInstallation,
   }

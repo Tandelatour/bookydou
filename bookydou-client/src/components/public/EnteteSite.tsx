@@ -105,22 +105,14 @@ function EnteteSite() {
                   {t('header.addBook')}
                 </Button>
                 </span>
-                <Link
-                  to="/profil"
-                  className="header-avatar-bouton header-avatar-mobile"
-                  aria-label={t('header.profile')}
-                >
-                  {avatar}
-                </Link>
                 <Menu
-                  className="header-menu-profil"
                   opened={menuProfilOuvert}
                   onChange={definirMenuProfilOuvert}
                   shadow="lg"
                   width={220}
                   position="bottom-end"
                   offset={8}
-                  withinPortal={false}
+                  withinPortal
                 >
                   <Menu.Target>
                     <UnstyledButton
@@ -144,26 +136,30 @@ function EnteteSite() {
                         <span aria-hidden="true">×</span>
                       </ActionIcon>
                     </Group>
-                    <Menu.Label>{utilisateurConnecte?.login}</Menu.Label>
-                    <Menu.Item
-                      component={Link}
-                      to="/profil"
-                      className="header-menu-item"
-                      leftSection={<UserRound size={17} aria-hidden="true" />}
-                    >
-                      {t('header.profile')}
-                    </Menu.Item>
-                    <Menu.Item
-                      component={Link}
-                      to="/collections/gestion"
-                      className="header-menu-item"
-                      leftSection={<BookOpen size={17} aria-hidden="true" />}
-                    >
-                      {t('header.collections')}
-                    </Menu.Item>
-                    <PanneauInvitations />
+                    <Menu.Label className="menu-profil-identifiant">{utilisateurConnecte?.login}</Menu.Label>
+                    <div className="menu-profil-actions-principales">
+                      <Menu.Item
+                        component={Link}
+                        to="/profil"
+                        className="header-menu-item"
+                        leftSection={<UserRound size={17} aria-hidden="true" />}
+                      >
+                        {t('header.profile')}
+                      </Menu.Item>
+                      <Menu.Item
+                        component={Link}
+                        to="/collections/gestion"
+                        className="header-menu-item"
+                        leftSection={<BookOpen size={17} aria-hidden="true" />}
+                      >
+                        {t('header.collections')}
+                      </Menu.Item>
+                      <PanneauInvitations />
+                    </div>
                     <Menu.Divider />
-                    <LiensInformationsSite />
+                    <div className="menu-profil-informations">
+                      <LiensInformationsSite />
+                    </div>
                     <Menu.Divider />
                     <Menu.Item
                       className="header-menu-item"
