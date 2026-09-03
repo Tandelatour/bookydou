@@ -1,9 +1,10 @@
-import { Alert, Loader, Stack, Text, Title } from '@mantine/core'
+import { Alert, Stack, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import ModalRecadrageImageProfil from '../components/profil/ModalRecadrageImageProfil'
+import EcranChargement from '../components/public/EcranChargement'
 import VueEditionProfil from '../components/profil/VueEditionProfil'
 import VueLectureProfil from '../components/profil/VueLectureProfil'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
@@ -279,12 +280,7 @@ function ProfilView() {
           {titrePage}
         </Title>
 
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('profile.loading')}</Text>
-          </div>
-        ) : null}
+        {chargement ? <EcranChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

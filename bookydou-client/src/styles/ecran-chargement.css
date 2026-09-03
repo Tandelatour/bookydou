@@ -49,6 +49,12 @@
   animation-delay: 0.3s;
 }
 
+@media (max-width: 576px) {
+  .ecran-chargement-logo {
+    width: min(10.5rem, 52vw);
+  }
+}
+
 @keyframes ecran-chargement-flottement {
   50% {
     transform: translateY(-0.35rem);

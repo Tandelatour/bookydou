@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { CircleAlert, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import ListeLivresCollection from '../components/collections/ListeLivresCollecti
 import MenuCollection from '../components/collections/MenuCollection'
 import PanneauPartageCollection from '../components/collections/PanneauPartageCollection'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
+import EcranChargement from '../components/public/EcranChargement'
 import SelecteurAffichageLivresCollection, {
   type ModeAffichageLivresCollection,
 } from '../components/collections/SelecteurAffichageLivresCollection'
@@ -192,12 +193,7 @@ function DetailCollectionView() {
       classeContenu="page-publique-main collection-detail-main"
     >
       <Stack className="espace-utilisateur-shell espace-utilisateur-shell-tableau" gap="lg">
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('collectionDetail.loading')}</Text>
-          </div>
-        ) : null}
+        {chargement ? <EcranChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

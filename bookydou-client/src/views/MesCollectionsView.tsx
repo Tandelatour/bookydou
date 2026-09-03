@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Badge, Button, Group, Loader, Paper, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core'
+import { ActionIcon, Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core'
 import { Check, CircleAlert, Plus, Star, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import type { CollectionDto } from '../dto/collections/CollectionDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import EcranChargement from '../components/public/EcranChargement'
 import {
   definirCollectionParDefaut,
   ErreurCollectionsApi,
@@ -164,12 +165,7 @@ function MesCollectionsView() {
           {t('collections.create')}
         </Button>
 
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('collections.loading')}</Text>
-          </div>
-        ) : null}
+        {chargement ? <EcranChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

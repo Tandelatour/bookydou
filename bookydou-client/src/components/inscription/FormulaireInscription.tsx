@@ -35,7 +35,7 @@ function FormulaireInscription() {
     useState<ErreursFormulaireInscription>({})
   const [messageErreurGlobal, setMessageErreurGlobal] = useState<string | null>(null)
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
-  const [seSouvenirDeMoi, setSeSouvenirDeMoi] = useState(false)
+  const [seSouvenirDeMoi, setSeSouvenirDeMoi] = useState(true)
 
   const mettreAJourErreurChamp = (champ: ChampInscription, message?: string) => {
     setErreursFormulaire((precedentes) => {

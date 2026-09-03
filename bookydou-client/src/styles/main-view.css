@@ -450,7 +450,7 @@
   }
 
   .brand-logo-complet { display: none !important; }
-  .brand-logo-compact { display: block !important; width: 2.35rem !important; height: 2.35rem; }
+  .brand-logo-compact { display: block !important; width: 2rem !important; height: 2rem; }
   .header-titre-mobile {
     display: block;
     min-width: 0;

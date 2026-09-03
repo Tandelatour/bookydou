@@ -1,4 +1,4 @@
-import { Alert, Button, Loader, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Paper, Stack, Textarea, TextInput, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { CreerCollectionDto } from '../dto/collections/CollectionDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import EcranChargement from '../components/public/EcranChargement'
 import {
   ErreurCollectionsApi,
   creerCollection,
@@ -109,12 +110,7 @@ function FormulaireCollectionView() {
       classeContenu="page-publique-main"
     >
       <Paper className="espace-utilisateur-carte espace-utilisateur-carte-form" radius="xl" p="xl">
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('collectionForm.loading')}</Text>
-          </div>
-        ) : (
+        {chargement ? <EcranChargement /> : (
           <form onSubmit={soumettre}>
             <Stack gap="md">
               <Title order={2} className="espace-utilisateur-titre">

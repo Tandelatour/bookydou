@@ -30,6 +30,8 @@ var gestionnaireAuthentification = builder.Services
     {
         options.Cookie.Name = "bookydou.auth";
         options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.Path = "/";
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest
@@ -54,6 +56,8 @@ var gestionnaireAuthentification = builder.Services
     {
         options.Cookie.Name = "bookydou.auth.externe";
         options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.Path = "/";
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest

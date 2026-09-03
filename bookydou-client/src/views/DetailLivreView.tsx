@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Loader, Paper, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import { CircleAlert, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import CouvertureLivre from '../components/livres/CouvertureLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { LivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import EcranChargement from '../components/public/EcranChargement'
 import { ErreurLivresApi, recupererLivre } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
@@ -64,12 +65,7 @@ function DetailLivreView() {
       classeContenu="page-publique-main"
     >
       <Stack className="espace-utilisateur-shell" gap="lg">
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('bookDetail.loading')}</Text>
-          </div>
-        ) : null}
+        {chargement ? <EcranChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

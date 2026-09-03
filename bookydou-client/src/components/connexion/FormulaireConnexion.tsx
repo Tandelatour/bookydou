@@ -18,7 +18,7 @@ type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, 
 const valeursInitiales: ConnexionUtilisateurDto = {
   loginOuEmail: '',
   motDePasse: '',
-  seSouvenirDeMoi: false,
+  seSouvenirDeMoi: true,
 }
 
 function FormulaireConnexion() {
