@@ -440,6 +440,10 @@
   transform: translateY(-1px);
 }
 
+.header-avatar-mobile {
+  display: none;
+}
+
 /* Les transitions de navigation sont activées uniquement sur les shells privés mobiles. */
 @media (max-width: 768px) {
   .transition-vue-mobile {
@@ -635,6 +639,14 @@
 @media (max-width: 768px) {
   .app-shell {
     background: var(--page-bg);
+  }
+
+  .header-avatar-mobile {
+    display: inline-flex;
+  }
+
+  .header-menu-profil {
+    display: none !important;
   }
 
   .connexion-shell .site-header {

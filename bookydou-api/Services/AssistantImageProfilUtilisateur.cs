@@ -18,7 +18,7 @@ public static class AssistantImageProfilUtilisateur
         if (utilisateur.ImageProfilDonnees is { Length: > 0 })
         {
             var version = (utilisateur.DateModification ?? utilisateur.DateCreation).Ticks;
-            return $"{requeteHttp.Scheme}://{requeteHttp.Host}/utilisateurs/{utilisateur.UtilisateurId}/image?v={version}";
+            return $"{requeteHttp.Scheme}://{requeteHttp.Host}/api/utilisateurs/{utilisateur.UtilisateurId}/image?v={version}";
         }
 
         return string.IsNullOrWhiteSpace(utilisateur.ImageProfilUrl)

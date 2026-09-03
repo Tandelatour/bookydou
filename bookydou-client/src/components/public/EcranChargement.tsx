@@ -1,4 +1,5 @@
 import { Center, useComputedColorScheme } from '@mantine/core'
+import { createPortal } from 'react-dom'
 import '../../styles/ecran-chargement.css'
 
 function EcranChargement() {
@@ -7,7 +8,7 @@ function EcranChargement() {
     ? '/imageSite/LogoBookydouBannerSombre.svg'
     : '/imageSite/LogoBookydouBanner.svg'
 
-  return (
+  return createPortal((
     <Center className="ecran-chargement" aria-label="Chargement en cours" role="status">
       <div className="ecran-chargement-animation" aria-hidden="true">
         <div className="ecran-chargement-logo">
@@ -23,7 +24,7 @@ function EcranChargement() {
         </div>
       </div>
     </Center>
-  )
+  ), document.body)
 }
 
 export default EcranChargement

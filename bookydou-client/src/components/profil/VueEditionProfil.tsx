@@ -61,6 +61,7 @@ function VueEditionProfil({
                   radius="xl"
                   size={88}
                   className="profil-avatar"
+                  imageProps={{ crossOrigin: 'use-credentials' }}
                 >
                   {extraireInitiales(valeursProfil)}
                 </Avatar>

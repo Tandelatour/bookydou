@@ -40,6 +40,20 @@ function EnteteSite() {
         : afficherActionsConnecte ? t('header.mobileLibrary') : null
   const classeEntete = estEcranFormulaire ? ' site-header-formulaire' : ''
   const [menuProfilOuvert, definirMenuProfilOuvert] = useState(false)
+  const avatar = (
+    <Avatar
+      src={imageProfilUrl}
+      alt={t('header.account')}
+      radius="xl"
+      size={46}
+      className="header-avatar"
+      imageProps={{ crossOrigin: 'use-credentials' }}
+    >
+      <span className="header-avatar-icone" aria-hidden="true">
+        <User size={18} strokeWidth={2.1} />
+      </span>
+    </Avatar>
+  )
 
   const gererDeconnexion = async () => {
     await deconnecterUtilisateur()
@@ -91,7 +105,15 @@ function EnteteSite() {
                   {t('header.addBook')}
                 </Button>
                 </span>
+                <Link
+                  to="/profil"
+                  className="header-avatar-bouton header-avatar-mobile"
+                  aria-label={t('header.profile')}
+                >
+                  {avatar}
+                </Link>
                 <Menu
+                  className="header-menu-profil"
                   opened={menuProfilOuvert}
                   onChange={definirMenuProfilOuvert}
                   shadow="lg"
@@ -105,17 +127,7 @@ function EnteteSite() {
                       className="header-avatar-bouton"
                       aria-label={t('header.account')}
                     >
-                      <Avatar
-                        src={imageProfilUrl}
-                        alt={t('header.account')}
-                        radius="xl"
-                        size={46}
-                        className="header-avatar"
-                      >
-                        <span className="header-avatar-icone" aria-hidden="true">
-                          <User size={18} strokeWidth={2.1} />
-                        </span>
-                      </Avatar>
+                      {avatar}
                     </UnstyledButton>
                   </Menu.Target>
 

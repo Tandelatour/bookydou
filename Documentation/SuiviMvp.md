@@ -194,7 +194,9 @@ Le reste a faire se concentre surtout sur :
 - Les sur-titres ont été retirés de l’ensemble des vues et composants concernés.
 - Les titres des vues, cartes, tableaux et menus sont harmonisés en vert clair dans le thème sombre.
 - Une icône PWA dédiée au téléphone, avec les livres réduits et centrés, est utilisée pour Android et iPhone.
-- L'écran de chargement utilise désormais l'animation SVG du livre qui s'ouvre, ralentie de 20 %, sur un fond jaune Bookydou avec le logo au-dessus ; un repli accessible reste prévu lorsque les animations réduites sont demandées.
+- L'écran de chargement utilise désormais l'animation SVG du livre qui s'ouvre à sa vitesse initiale, sur un fond jaune Bookydou avec le logo au-dessus ; il est rendu au-dessus de toute l'application et conserve un repli accessible lorsque les animations réduites sont demandées.
+- Sur mobile, le bouton profil ouvre directement la vue complète du profil ; le menu détaillé reste réservé à l'ordinateur.
+- Les photos de profil stockées par l'API génèrent désormais une URL complète sous `/api` et sont chargées avec les identifiants nécessaires.
 - Le mode tableur de la bibliothèque est désormais adapté au mobile : recherche pleine largeur, actions compactes, colonnes essentielles et hauteur ajustée au contenu.
 - Le parcours mobile d'ajout de livre est structuré en trois étapes visuelles : rechercher, vérifier puis ajouter ; les résultats affichent clairement la couverture, le titre et l'auteur.
 - La restauration de session distingue désormais une session réellement expirée d'une erreur réseau temporaire, et les tailles typographiques mobiles s'appuient davantage sur la taille système.
