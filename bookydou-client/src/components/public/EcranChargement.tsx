@@ -17,11 +17,6 @@ function EcranChargement() {
         <div className="ecran-chargement-livre">
           <img src="/animations/Book.svg" alt="" />
         </div>
-        <div className="ecran-chargement-points">
-          <span />
-          <span />
-          <span />
-        </div>
       </div>
     </Center>
   ), document.body)

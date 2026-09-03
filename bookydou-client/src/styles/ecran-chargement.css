@@ -18,9 +18,7 @@
   width: clamp(9rem, 32vw, 12rem);
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 1.25rem;
   background: transparent;
-  box-shadow: 0 12px 28px rgba(31, 35, 28, 0.08);
 }
 
 .ecran-chargement-livre img {
@@ -35,34 +33,12 @@
   box-sizing: border-box;
   width: clamp(10rem, 38vw, 14rem);
   height: auto;
-  animation: ecran-chargement-flottement 1.5s ease-in-out infinite;
 }
 
 .ecran-chargement-logo img {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.ecran-chargement-points {
-  display: flex;
-  gap: 0.35rem;
-}
-
-.ecran-chargement-points span {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--gold);
-  animation: ecran-chargement-point 1.2s ease-in-out infinite;
-}
-
-.ecran-chargement-points span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.ecran-chargement-points span:nth-child(3) {
-  animation-delay: 0.3s;
 }
 
 @media (max-width: 576px) {
@@ -75,22 +51,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ecran-chargement-livre { display: none; }
-
-  .ecran-chargement-logo,
-  .ecran-chargement-points span {
-    animation: none;
-  }
-}
-
-@keyframes ecran-chargement-flottement {
-  50% {
-    transform: translateY(-0.35rem);
-  }
-}
-
-@keyframes ecran-chargement-point {
-  50% {
-    opacity: 0.35;
-    transform: translateY(-0.2rem);
-  }
 }
