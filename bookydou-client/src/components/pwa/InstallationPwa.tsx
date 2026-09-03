@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Group, Paper, Stack, Text } from '@mantine/core'
-import { Download, X } from 'lucide-react'
+import { Apple, Download, Smartphone, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useInstallationPwa } from '../../hooks/useInstallationPwa'
 import '../../styles/installation-pwa.css'
@@ -18,7 +18,7 @@ function InstallationPwa() {
 
   return (
     <Paper className="installation-pwa" radius="lg" withBorder>
-      <Group align="flex-start" gap="sm" wrap="nowrap">
+      <Group align="center" gap="lg" wrap="nowrap">
         <span className="installation-pwa-icone" aria-hidden="true"><Download size={20} /></span>
         <Stack gap={3} className="installation-pwa-contenu">
           <Text className="installation-pwa-titre">{t('pwa.installTitle')}</Text>
@@ -27,6 +27,10 @@ function InstallationPwa() {
           ) : (
             <Text size="sm" className="installation-pwa-description">{t('pwa.installDescription')}</Text>
           )}
+          <Group gap="xs" className="installation-pwa-plateformes">
+            <span className="installation-pwa-plateforme"><Smartphone size={16} aria-hidden="true" />{t('pwa.android')}</span>
+            <span className="installation-pwa-plateforme"><Apple size={16} aria-hidden="true" />{t('pwa.iphone')}</span>
+          </Group>
           {installationAutomatiqueDisponible ? (
             <Button onClick={() => void lancerInstallation()} size="sm" radius="xl" color="forest" className="installation-pwa-bouton">
               {t('pwa.installButton')}
@@ -42,4 +46,3 @@ function InstallationPwa() {
 }
 
 export default InstallationPwa
-

@@ -7,6 +7,8 @@
     "installDescription": "Ajoutez Bookydou à votre écran d’accueil.",
     "installButton": "Installer l’application",
     "iphoneInstructions": "Dans Safari, ouvrez le bouton Partager puis choisissez « Sur l’écran d’accueil ».",
+    "android": "Android",
+    "iphone": "iPhone",
     "close": "Fermer la proposition d’installation"
   },
   "header": {
@@ -21,6 +23,7 @@
     "profile": "Mon profil",
     "share": "Partager",
     "addBook": "Ajouter un livre",
+    "book": "Livre",
     "notifications": "Notifications et invitations",
     "collections": "Mes collections",
     "myLibrary": "Ma bibliothèque",
@@ -28,6 +31,7 @@
     "mobileLibraryAriaLabel": "Ouvrir ma bibliothèque",
     "mobileCollectionsAriaLabel": "Ouvrir mes collections",
     "mobileNavigationAriaLabel": "Navigation principale",
+    "mobileInformationAriaLabel": "Ouvrir les informations du site",
     "languageLabel": "Langue",
     "switchToLightTheme": "Passer au thème clair",
     "switchToDarkTheme": "Passer au thème sombre"

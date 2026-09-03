@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import BanniereAccueil from '../components/accueil/BanniereAccueil'
 import CarteFonctionnalite from '../components/accueil/CarteFonctionnalite'
+import InstallationPwa from '../components/pwa/InstallationPwa'
 import { definitionsFonctionnalitesAccueil } from '../modeles/fonctionnalitesAccueil'
 import '../styles/accueil.css'
 import MainView from './MainView'
@@ -58,6 +59,7 @@ function AccueilView() {
           </Stack>
         </div>
       </section>
+      <InstallationPwa />
     </MainView>
   )
 }

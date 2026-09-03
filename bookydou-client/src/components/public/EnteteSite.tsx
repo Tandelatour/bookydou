@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, Container, Flex, Group, Menu, UnstyledButton, useComputedColorScheme } from '@mantine/core'
+import { Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -9,6 +9,8 @@ import {
 import { deconnecterUtilisateur } from '../../services/authentification'
 import { invaliderCacheCollections } from '../../services/collections'
 import PanneauInvitations from '../profil/PanneauInvitations'
+import MenuInformationsMobile from '../navigation/MenuInformationsMobile'
+import LiensInformationsSite from '../navigation/LiensInformationsSite'
 
 function EnteteSite() {
   const { t } = useTranslation()
@@ -23,6 +25,19 @@ function EnteteSite() {
   const logoUrl = themeActif === 'dark'
     ? '/imageSite/LogoBookydouBannerSombre.svg'
     : '/imageSite/LogoBookydouBanner.svg'
+  const estEcranFormulaire = /^\/(connexion|inscription|livres\/ajout|livres\/\d+\/modifier|collections\/(nouvelle|\d+\/modifier))/.test(location.pathname)
+  const titreMobile = location.pathname.startsWith('/connexion')
+    ? t('header.signIn')
+    : location.pathname.startsWith('/inscription')
+      ? t('header.signUp')
+      : location.pathname.startsWith('/profil')
+    ? t('header.profile')
+    : location.pathname.startsWith('/collections')
+      ? t('header.collections')
+      : location.pathname.startsWith('/livres')
+        ? location.pathname === '/livres/ajout' ? t('header.addBook') : t('header.book')
+        : afficherActionsConnecte ? t('header.mobileLibrary') : null
+  const classeEntete = estEcranFormulaire ? ' site-header-formulaire' : ''
 
   const gererDeconnexion = async () => {
     await deconnecterUtilisateur()
@@ -32,7 +47,7 @@ function EnteteSite() {
   }
 
   return (
-    <Box component="header" className="site-header">
+    <Box component="header" className={`site-header${classeEntete}`}>
       <Container fluid className="header-inner">
         <Flex justify="space-between" align="center" gap="md" wrap="wrap">
           <Link
@@ -40,10 +55,14 @@ function EnteteSite() {
             to={afficherActionsConnecte ? '/accueil-utilisateur' : '/'}
             aria-label={t('header.homeAriaLabel')}
           >
-            <img src={logoUrl} alt={t('header.logoAlt')} />
+            <img className="brand-logo-complet" src={logoUrl} alt={t('header.logoAlt')} />
+            <img className="brand-logo-compact" src="/imageSite/LogoBookydouIconNoText.svg?v=2" alt="" aria-hidden="true" />
           </Link>
 
+          {titreMobile ? <Text className="header-titre-mobile">{titreMobile}</Text> : null}
+
           <Group gap="sm" className="header-actions">
+            {!afficherActionsConnecte ? <MenuInformationsMobile /> : null}
             {afficherActionsConnecte ? (
               <>
                 <span className="header-actions-connecte">
@@ -115,6 +134,9 @@ function EnteteSite() {
                       {t('header.collections')}
                     </Menu.Item>
                     <PanneauInvitations />
+                    <Menu.Divider />
+                    <LiensInformationsSite />
+                    <Menu.Divider />
                     <Menu.Item
                       className="header-menu-item"
                       color="red"

@@ -81,6 +81,11 @@
   margin-left: auto;
 }
 
+.brand-logo-compact { display: none !important; }
+.header-titre-mobile { display: none; }
+
+.menu-informations-mobile-bouton { display: none; }
+
 .header-actions-connecte { display: contents; }
 
 .header-button {
@@ -436,6 +441,31 @@
 }
 
 @media (max-width: 768px) {
+  .site-footer { display: none; }
+
+  .menu-informations-mobile-bouton { display: inline-flex; }
+
+  .header-inner {
+    min-height: calc(3.5rem + env(safe-area-inset-top));
+  }
+
+  .brand-logo-complet { display: none !important; }
+  .brand-logo-compact { display: block !important; width: 2.35rem !important; height: 2.35rem; }
+  .header-titre-mobile {
+    display: block;
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--accent);
+    font-size: 0.98rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-header-formulaire .header-button { display: none; }
+
   .header-inner {
     padding-top: max(8px, env(safe-area-inset-top));
     padding-bottom: 8px;
@@ -468,25 +498,6 @@
 
   .main-view-contenu { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
 
-  .site-footer { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
-
-  .site-footer-inner {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    justify-content: center;
-    padding-top: 30px;
-  }
-
-  .site-footer-identite,
-  .site-footer-note {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .site-footer-utilitaires {
-    justify-content: center;
-  }
 }
 
 @media (max-width: 576px) {

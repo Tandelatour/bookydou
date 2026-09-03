@@ -7,6 +7,8 @@
                  "installDescription":  "Add Bookydou to your home screen.",
                  "installButton":  "Install the app",
                  "iphoneInstructions":  "In Safari, open the Share button, then choose “Add to Home Screen”.",
+                 "android":  "Android",
+                 "iphone":  "iPhone",
                  "close":  "Close the installation prompt"
              },
     "header":  {
@@ -21,6 +23,7 @@
                    "profile":  "My profile",
                    "share":  "Share",
                    "addBook":  "Add a book",
+                   "book":  "Book",
                    "notifications":  "Notifications and invitations",
                    "collections":  "My collections",
                    "myLibrary":  "My library",
@@ -28,6 +31,7 @@
                    "mobileLibraryAriaLabel":  "Open my library",
                    "mobileCollectionsAriaLabel":  "Open my collections",
                    "mobileNavigationAriaLabel":  "Main navigation",
+                   "mobileInformationAriaLabel":  "Open site information",
                    "languageLabel":  "Language",
                    "switchToLightTheme":  "Switch to light theme",
                    "switchToDarkTheme":  "Switch to dark theme"

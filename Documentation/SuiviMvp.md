@@ -183,6 +183,8 @@ Le reste a faire se concentre surtout sur :
 - [ ] Étudier l'utilisation de Firebase Authentication pour remplacer ou faire évoluer l'authentification actuelle, avec migration des comptes, gestion des fournisseurs externes, vérification des jetons et plan de retour arrière.
 
 - La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
+- Le lancement de la PWA pointe désormais directement vers l’écran de connexion ; la validation fonctionnelle sur appareil reste à effectuer.
+- Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
 
 - Le build client passe.
 - Les recherches de livres sont journalisées au format JSONL dans `bookydou-api/logs/recherches-livres.jsonl` pour faciliter l'analyse fonctionnelle ; le dossier `logs/` reste exclu du dépôt.

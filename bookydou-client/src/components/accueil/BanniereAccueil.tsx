@@ -2,7 +2,6 @@ import { Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import ApercuProduitAccueil from './ApercuProduitAccueil'
-import InstallationPwa from '../pwa/InstallationPwa'
 
 type BanniereAccueilProps = {
   onVoirFonctionnalites: () => void
@@ -47,7 +46,6 @@ function BanniereAccueil({ onVoirFonctionnalites }: BanniereAccueilProps) {
               {t('hero.secondaryCta')}
             </Button>
           </Group>
-          <InstallationPwa />
         </Stack>
 
         <ApercuProduitAccueil />

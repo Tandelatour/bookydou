@@ -1,6 +1,7 @@
 .installation-pwa {
-  width: min(100%, 34rem);
-  padding: 0.8rem 0.9rem;
+  width: min(100%, 62rem);
+  margin: 2.5rem auto 0;
+  padding: 1rem 1.2rem;
   border-color: color-mix(in srgb, var(--green) 24%, var(--border));
   background: color-mix(in srgb, var(--surface-elevated) 84%, var(--green) 16%);
 }
@@ -20,6 +21,23 @@
 .installation-pwa-contenu { min-width: 0; flex: 1; }
 .installation-pwa-titre { color: var(--green-deep); font-family: var(--accent); font-weight: 800; }
 .installation-pwa-description { color: var(--muted); }
+.installation-pwa-plateformes { margin-top: 0.35rem; }
+.installation-pwa-plateforme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-family: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
 .installation-pwa-bouton { align-self: flex-start; margin-top: 0.35rem; }
 .installation-pwa-fermer { flex: 0 0 auto; }
 
+@media (max-width: 48rem) {
+  .installation-pwa { margin-top: 1.75rem; }
+}
