@@ -14,7 +14,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { useHotkeys } from '@mantine/hooks'
+import { useHotkeys, useMediaQuery } from '@mantine/hooks'
 import {
   ALargeSmall,
   BookOpen,
@@ -116,6 +116,7 @@ function ListeLivresCollection({
 }: ListeLivresCollectionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const estAffichageMobile = useMediaQuery('(max-width: 48rem)')
   const rechercheRef = useRef<HTMLInputElement>(null)
   const [recherche, setRecherche] = useEtatLocal(`${clePreferencesTableau}-recherche-${collectionId}`, '')
   const [filtresBruts, setFiltres] = useEtatLocal<FiltresTableau>(`${clePreferencesTableau}-filtres-${collectionId}`, filtresInitiaux)
@@ -162,7 +163,9 @@ function ListeLivresCollection({
   const livresSontFiltres = livresTries.length !== livres.length
   const filtresActifs = aDesFiltresActifs(filtres)
   const selectedIds = new Set(livreIdsSelectionnes)
-  const hauteurLigne = tailleTypographie === 'grande' ? 54 : 46
+  const hauteurLigne = estAffichageMobile
+    ? (tailleTypographie === 'grande' ? 52 : 48)
+    : (tailleTypographie === 'grande' ? 54 : 46)
 
   // Les colonnes restent memoisees pour preserver l'ordre, le masquage et les largeurs de Mantine DataTable.
   const colonnes = useMemo<DataTableColumn<CollectionLivreDto>[]>(() => [
@@ -320,6 +323,21 @@ function ListeLivresCollection({
     key: `${clePreferencesTableau}-colonnes-${collectionId}`,
     columns: colonnes,
   })
+
+  // Sur téléphone, le tableur conserve uniquement les informations utiles à la lecture rapide.
+  // Les autres champs restent accessibles depuis le menu « Colonnes » et l'édition du livre.
+  const colonnesAffichees = useMemo(() => {
+    if (!estAffichageMobile) {
+      return effectiveColumns
+    }
+
+    return effectiveColumns
+      .filter((colonne) => ['imageUrl', 'titre', 'actions'].includes(String(colonne.accessor)))
+      .map((colonne) => ({
+        ...colonne,
+        width: colonne.accessor === 'imageUrl' ? 48 : colonne.accessor === 'titre' ? 190 : 52,
+      }))
+  }, [effectiveColumns, estAffichageMobile])
 
   function creerColonneEditable(
     champ: ChampEditable,
@@ -744,7 +762,7 @@ function ListeLivresCollection({
         highlightOnHover
         idAccessor="livreId"
         records={livresTries}
-        columns={effectiveColumns}
+        columns={colonnesAffichees}
         selectedRecords={livresSelectionnes}
         onSelectedRecordsChange={setLivresSelectionnes}
         selectionTrigger="cell"
@@ -760,8 +778,10 @@ function ListeLivresCollection({
         onSortStatusChange={setTri}
         noRecordsText={t('collectionDetail.noTableResults')}
         minHeight={220}
-        height={Math.min(820, Math.max(520, livresTries.length * hauteurLigne + 78))}
-        styles={{ table: { minWidth: tableWidth ?? 1120 } }}
+        height={estAffichageMobile
+          ? Math.min(620, Math.max(220, livresTries.length * hauteurLigne + 58))
+          : Math.min(820, Math.max(520, livresTries.length * hauteurLigne + 78))}
+        styles={{ table: { minWidth: estAffichageMobile ? 290 : (tableWidth ?? 1120) } }}
         storeColumnsKey={`${clePreferencesTableau}-colonnes-${collectionId}`}
         onRowDoubleClick={({ record }) => ouvrirLivre(record)}
         onRowContextMenu={({ event, record }) => {

@@ -4,14 +4,12 @@ import type { LucideIcon } from 'lucide-react'
 type CarteFonctionnaliteProps = {
   description: string
   icone: LucideIcon
-  kicker: string
   titre: string
 }
 
 function CarteFonctionnalite({
   description,
   icone: Icone,
-  kicker,
   titre,
 }: CarteFonctionnaliteProps) {
   return (
@@ -25,7 +23,6 @@ function CarteFonctionnalite({
       >
         <Icone size={24} aria-hidden="true" />
       </ThemeIcon>
-      <Text className="feature-kicker">{kicker}</Text>
       <Title order={3} className="feature-title">
         {titre}
       </Title>

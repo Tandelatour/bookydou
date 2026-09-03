@@ -188,6 +188,17 @@ Le reste a faire se concentre surtout sur :
 - La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
 - L’écran de connexion mobile utilise désormais une largeur centrée et adaptée au téléphone, sans visuel desktop inutile.
 - Les chargements de vues utilisent désormais l’écran Bookydou unifié avec logo et animation, y compris sur mobile.
+- La connexion mobile présente désormais le logo Bookydou au-dessus d’un titre remonté et mieux hiérarchisé.
+- L’interface mobile utilise un fond unifié, une connexion sans entête et un menu de profil plein écran.
+- L’ajout de livre n’affiche plus de sur-titre ni de surface de sélection encadrée sur mobile ; la modal de suppression utilise un overlay allégé.
+- Les sur-titres ont été retirés de l’ensemble des vues et composants concernés.
+- Les titres des vues, cartes, tableaux et menus sont harmonisés en vert clair dans le thème sombre.
+- Une icône PWA dédiée au téléphone, avec les livres réduits et centrés, est utilisée pour Android et iPhone.
+- L'écran de chargement utilise désormais l'animation SVG du livre qui s'ouvre, ralentie de 20 %, sur un fond jaune Bookydou avec le logo au-dessus ; un repli accessible reste prévu lorsque les animations réduites sont demandées.
+- Le mode tableur de la bibliothèque est désormais adapté au mobile : recherche pleine largeur, actions compactes, colonnes essentielles et hauteur ajustée au contenu.
+- Le parcours mobile d'ajout de livre est structuré en trois étapes visuelles : rechercher, vérifier puis ajouter ; les résultats affichent clairement la couverture, le titre et l'auteur.
+- La restauration de session distingue désormais une session réellement expirée d'une erreur réseau temporaire, et les tailles typographiques mobiles s'appuient davantage sur la taille système.
+- Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.
 
 - Le build client passe.
 - Les recherches de livres sont journalisées au format JSONL dans `bookydou-api/logs/recherches-livres.jsonl` pour faciliter l'analyse fonctionnelle ; le dossier `logs/` reste exclu du dépôt.

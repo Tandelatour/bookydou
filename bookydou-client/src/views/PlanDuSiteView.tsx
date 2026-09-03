@@ -12,7 +12,6 @@ function PlanDuSiteView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('legalPages.eyebrow')}
           titre={t('siteMap.title')}
           description={t('siteMap.description')}
         />

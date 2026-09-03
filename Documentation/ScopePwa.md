@@ -12,7 +12,7 @@ La PWA s’appuie sur l’application web existante. Elle ne constitue pas une a
 - Navigateurs prioritaires : Chrome sur Android et Safari sur iPhone.
 - Déploiement : site accessible en HTTPS, notamment via Vercel.
 - Interface : réutilisation de l’interface responsive mobile existante.
-- Identité : nom et logo Bookydou existants, sans modification des fichiers SVG.
+- Identité : nom et logo Bookydou existants, avec une icône dédiée au téléphone pour conserver une bonne lisibilité dans le lanceur mobile.
 
 ## Fonctionnalités incluses dans la V1
 

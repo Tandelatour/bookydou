@@ -12,7 +12,6 @@ function ConfidentialiteView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('legalPages.eyebrow')}
           titre={t('privacy.title')}
           description={t('privacy.description')}
         />

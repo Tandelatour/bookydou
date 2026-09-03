@@ -115,7 +115,6 @@ function EditerLivreView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('books.eyebrow')}
           titre={t('bookEdit.title')}
           description={t('bookEdit.description')}
         />

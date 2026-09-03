@@ -17,6 +17,7 @@
                    "signUp":  "Sign up",
                    "signIn":  "Sign in",
                    "account":  "My account",
+                   "closeMenu":  "Close menu",
                    "signOut":  "Sign out",
                    "connectedHome":  "My collections",
                    "invitations":  "Invitations",
@@ -460,8 +461,12 @@
                                         "incompleteConfiguration":  "This sign-in service is not configured yet.",
                                         "invalidExternalAccount":  "The external account could not be verified.",
                                         "unknownProvider":  "This sign-in service is not available."
-                                    }
-                     },
+                      }
+                  },
+    "session":  {
+                    "restoreError":  "Your sign-in could not be verified. Your data is preserved.",
+                    "retry":  "Try again"
+                },
     "profile":  {
                     "eyebrow":  "User account",
                     "title":  "My profile",
@@ -666,6 +671,11 @@
                   "addDescription":  "Search a book by ISBN or enter it manually.",
                   "searchMode":  "Search for a book",
                   "manualMode":  "Add manually",
+                  "steps":  {
+                                  "search":  "Search",
+                                  "verify":  "Review",
+                                  "add":  "Add"
+                              },
                   "searchTitle":  "Guided search",
                   "searchDescription":  "Search for a book, then choose the closest record.",
                   "searchInputLabel":  "ISBN, title, or author",

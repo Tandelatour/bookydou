@@ -9,6 +9,7 @@ import {
 type ValeurSessionUtilisateur = {
   utilisateurConnecte: UtilisateurConnecteDto | null
   sessionChargee: boolean
+  erreurRestaurationSession: boolean
   actualiserUtilisateurConnecte: () => Promise<UtilisateurConnecteDto | null>
   definirUtilisateurConnecte: (utilisateur: UtilisateurConnecteDto | null) => void
 }
@@ -22,21 +23,29 @@ type SessionUtilisateurProviderProps = {
 export function SessionUtilisateurProvider({ children }: SessionUtilisateurProviderProps) {
   const [utilisateurConnecte, setUtilisateurConnecte] = useState<UtilisateurConnecteDto | null>(null)
   const [sessionChargee, setSessionChargee] = useState(false)
+  const [erreurRestaurationSession, setErreurRestaurationSession] = useState(false)
+  const utilisateurConnecteRef = useRef<UtilisateurConnecteDto | null>(null)
   const chargementInitialLance = useRef(false)
 
   const actualiserUtilisateurConnecte = useCallback(async () => {
+    setErreurRestaurationSession(false)
+
     try {
       const utilisateur = await recupererUtilisateurCourant()
+      utilisateurConnecteRef.current = utilisateur
       setUtilisateurConnecte(utilisateur)
       return utilisateur
     }
     catch (erreur) {
       if (erreur instanceof ErreurAuthentificationApi && erreur.codeStatut === 401) {
+        utilisateurConnecteRef.current = null
         setUtilisateurConnecte(null)
         return null
       }
 
-      throw erreur
+      // Une coupure réseau ne signifie pas que le cookie de session est expiré.
+      setErreurRestaurationSession(true)
+      return utilisateurConnecteRef.current
     }
     finally {
       setSessionChargee(true)
@@ -44,6 +53,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
   }, [])
 
   const definirUtilisateurConnecte = useCallback((utilisateur: UtilisateurConnecteDto | null) => {
+    utilisateurConnecteRef.current = utilisateur
     setUtilisateurConnecte(utilisateur)
     setSessionChargee(true)
   }, [])
@@ -63,6 +73,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
       value: {
         utilisateurConnecte,
         sessionChargee,
+        erreurRestaurationSession,
         actualiserUtilisateurConnecte,
         definirUtilisateurConnecte,
       },

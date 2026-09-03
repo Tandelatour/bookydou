@@ -11,11 +11,17 @@ function ConnexionView() {
     <MainView
       tailleContenu="xl"
       classeContenu="page-publique-main connexion-page-main"
+      classeShell="connexion-shell"
     >
       <div className="connexion-page-grille">
         <div className="connexion-page-image" aria-hidden="true" />
 
         <div className="inscription-contenu-simple connexion-page-formulaire">
+          <img
+            className="connexion-page-logo"
+            src="/imageSite/LogoBookydouIcon.svg"
+            alt="Bookydou"
+          />
           <Title order={1} className="connexion-page-titre">
             {t('header.signIn')}
           </Title>

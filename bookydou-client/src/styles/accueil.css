@@ -102,9 +102,7 @@
   min-width: 0;
 }
 
-.hero-badge,
-.section-kicker,
-.feature-kicker {
+.hero-badge {
   color: var(--accueil-accent);
   font-family: var(--accent);
   font-size: 0.76rem;
@@ -311,10 +309,6 @@
   background: color-mix(in srgb, var(--accueil-accent) 12%, transparent);
 }
 
-.feature-kicker {
-  margin-top: 16px;
-}
-
 .feature-title {
   margin-top: 8px;
   max-inline-size: 10.5em;
@@ -458,5 +452,11 @@
 
   .apercu-produit-fenetre {
     max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .accueil-shell {
+    background: var(--page-bg);
   }
 }

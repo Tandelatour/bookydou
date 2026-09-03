@@ -17,6 +17,7 @@
     "signUp": "Inscription",
     "signIn": "Connexion",
     "account": "Mon compte",
+    "closeMenu": "Fermer le menu",
     "signOut": "Déconnexion",
     "connectedHome": "Mes collections",
     "invitations": "Invitations",
@@ -423,6 +424,10 @@
       "unknownProvider": "Ce service de connexion n'est pas disponible."
     }
   },
+  "session": {
+    "restoreError": "La connexion n’a pas pu être vérifiée. Vos données sont conservées.",
+    "retry": "Réessayer"
+  },
   "profile": {
     "eyebrow": "Compte utilisateur",
     "title": "Mon profil",
@@ -627,6 +632,11 @@
     "addDescription": "Recherchez un livre ou ajoutez-le manuellement.",
     "searchMode": "Rechercher un livre",
     "manualMode": "Ajouter manuellement",
+    "steps": {
+      "search": "Rechercher",
+      "verify": "Vérifier",
+      "add": "Ajouter"
+    },
     "searchTitle": "Recherche",
     "searchDescription": "",
     "searchInputLabel": "Recherche",

@@ -12,7 +12,6 @@ function MentionsLegalesView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('legalPages.eyebrow')}
           titre={t('legalNotice.title')}
           description={t('legalNotice.description')}
         />

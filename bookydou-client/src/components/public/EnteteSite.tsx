@@ -1,5 +1,6 @@
-import { Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
+import { ActionIcon, Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -38,6 +39,7 @@ function EnteteSite() {
         ? location.pathname === '/livres/ajout' ? t('header.addBook') : t('header.book')
         : afficherActionsConnecte ? t('header.mobileLibrary') : null
   const classeEntete = estEcranFormulaire ? ' site-header-formulaire' : ''
+  const [menuProfilOuvert, definirMenuProfilOuvert] = useState(false)
 
   const gererDeconnexion = async () => {
     await deconnecterUtilisateur()
@@ -90,6 +92,8 @@ function EnteteSite() {
                 </Button>
                 </span>
                 <Menu
+                  opened={menuProfilOuvert}
+                  onChange={definirMenuProfilOuvert}
                   shadow="lg"
                   width={220}
                   position="bottom-end"
@@ -115,7 +119,19 @@ function EnteteSite() {
                     </UnstyledButton>
                   </Menu.Target>
 
-                  <Menu.Dropdown className="header-menu-dropdown">
+                  <Menu.Dropdown className="header-menu-dropdown menu-profil-dropdown">
+                    <Group className="menu-profil-entete" justify="space-between" gap="sm">
+                      <Text className="menu-profil-titre">{t('header.account')}</Text>
+                      <ActionIcon
+                        variant="subtle"
+                        color="forest"
+                        radius="xl"
+                        aria-label={t('header.closeMenu')}
+                        onClick={() => definirMenuProfilOuvert(false)}
+                      >
+                        <span aria-hidden="true">×</span>
+                      </ActionIcon>
+                    </Group>
                     <Menu.Label>{utilisateurConnecte?.login}</Menu.Label>
                     <Menu.Item
                       component={Link}

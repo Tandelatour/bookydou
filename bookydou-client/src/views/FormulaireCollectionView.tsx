@@ -101,7 +101,6 @@ function FormulaireCollectionView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('collections.eyebrow')}
           titre={modeEdition ? t('collectionForm.editTitle') : t('collectionForm.createTitle')}
           description={modeEdition ? t('collectionForm.editDescription') : t('collectionForm.createDescription')}
         />

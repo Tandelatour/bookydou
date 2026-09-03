@@ -38,7 +38,6 @@ function AccueilView() {
 
           <Stack gap="lg" className="features-contenu">
             <div>
-              <Text className="section-kicker">{t('features.sectionKicker')}</Text>
               <Title order={2} className="section-title">
                 {t('features.sectionTitle')}
               </Title>
@@ -51,7 +50,6 @@ function AccueilView() {
                   key={fonctionnalite.cle}
                   description={t(`features.items.${fonctionnalite.cle}.description`)}
                   icone={fonctionnalite.icone}
-                  kicker={t(`features.items.${fonctionnalite.cle}.kicker`)}
                   titre={t(`features.items.${fonctionnalite.cle}.title`)}
                 />
               ))}

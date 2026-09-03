@@ -31,7 +31,7 @@
   --radius-panel: 1rem;
   --radius-pill: 999px;
 
-  font: 16px/1.5 var(--sans);
+  font: 100%/1.5 var(--sans);
   letter-spacing: 0;
   color: var(--ink);
   font-synthesis: none;
@@ -121,6 +121,18 @@ html {
   scroll-padding-top: 7rem;
 }
 
+/* Les groupes de champs restent sémantiques sans ajouter d'encadrement visuel. */
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
 body {
   margin: 0;
   width: 100%;
@@ -142,6 +154,12 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    font-size: clamp(100%, 4.25vw, 112.5%);
+  }
 }
 
 a {

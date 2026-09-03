@@ -56,7 +56,6 @@ function DetailLivreView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('bookDetail.eyebrow')}
           titre={livre?.titre ?? t('bookDetail.titleFallback')}
           description={livre?.auteurTexte ?? ''}
         />
