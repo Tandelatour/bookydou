@@ -228,6 +228,15 @@ Le reste a faire se concentre surtout sur :
 - La suite de tests client Vitest est configurée et couvre la session, les routes protégées, l’écran de chargement et les caches livres/collections ; les 11 tests passent.
 - La page d’accueil contient désormais les métadonnées de partage Open Graph et Twitter Card, avec une image d’aperçu Bookydou, un titre et une description dédiés.
 - L’invitation d’installation mobile est désormais accessible depuis la page d’accueil sur tout navigateur non installé ; le bouton d’installation apparaît lorsque le navigateur le permet, sinon les instructions restent visibles.
+- L’événement d’installation PWA est désormais capté dès le chargement du client afin que le bouton mobile reste disponible. Les installations confirmées sont comptées une seule fois par installation locale, avec une distinction de plateforme ; la validation fonctionnelle sur appareils reste à effectuer.
+- L’encadré d’installation PWA présente désormais deux onglets : Android avec le bouton d’installation du navigateur, et Apple avec les étapes Safari pour l’ajout à l’écran d’accueil.
+- Les onglets d’installation PWA utilisent désormais les icônes de marque Android et Apple fournies par `@icons-pack/react-simple-icons`.
+- Sur mobile, l’encadré d’installation PWA est affiché avant les contenus de l’accueil ; sur ordinateur, il reste en bas de la page.
+- La migration `20260904155341_AjouterComptageInstallationsPwa` a été appliquée à la base configurée en Release le 4 septembre 2026.
+- La page de connexion s’affiche désormais immédiatement après un rafraîchissement ; la vérification de session se poursuit sans écran de chargement bloquant et ne redirige que les utilisateurs déjà connectés.
+- L’encadré d’installation PWA ne peut plus être fermé et reste affiché tant que l’application n’est pas installée.
+- Sur ordinateur, l’encadré d’installation PWA intègre désormais en grand un téléphone présentant la bibliothèque Bookydou ; il est masqué sur mobile pour conserver un accès direct à l’installation.
+- Le téléphone de l’encadré d’installation PWA est désormais affiché sans fond décoratif.
 - La recherche par ISBN filtre désormais strictement les éditions ne contenant pas l'ISBN demandé chez les fournisseurs externes ; la validation fonctionnelle reste à effectuer.
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.

@@ -6,9 +6,11 @@
     "installTitle": "Installer l’application Bookydou",
     "installDescription": "Ajoutez Bookydou à votre écran d’accueil.",
     "installButton": "Installer l’application",
+    "androidInstructions": "L’installation sera proposée dès que votre navigateur sera prêt.",
     "iphoneInstructions": "Dans Safari, ouvrez le bouton Partager puis choisissez « Sur l’écran d’accueil ».",
     "android": "Android",
-    "iphone": "iPhone",
+    "apple": "Apple",
+    "platformsLabel": "Choisir mon téléphone",
     "close": "Fermer la proposition d’installation"
   },
   "header": {
@@ -319,7 +321,7 @@
         "titre": "Aucun traceur non essentiel",
         "paragraphes": [
           "BookyDou n'utilise pas de cookies publicitaires, marketing ou analytics dans cette version.",
-          "Cette page sera mise à jour si des outils de mesure d'audience ou des traceurs non essentiels sont ajoutés."
+          "Un identifiant technique local, sans information de compte, est utilisé uniquement pour compter une seule fois les installations confirmées de l’application."
         ]
       }
     ]

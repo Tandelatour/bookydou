@@ -24,7 +24,14 @@ function AccueilView() {
 
   return (
     <MainView
-      banniere={<BanniereAccueil onVoirFonctionnalites={faireDefilerVersFonctionnalites} />}
+      banniere={(
+        <>
+          <div className="installation-pwa-mobile">
+            <InstallationPwa />
+          </div>
+          <BanniereAccueil onVoirFonctionnalites={faireDefilerVersFonctionnalites} />
+        </>
+      )}
       tailleContenu="xl"
       classeContenu="page-content"
       classeShell="accueil-shell"
@@ -68,7 +75,9 @@ function AccueilView() {
           </Stack>
         </div>
       </section>
-      <InstallationPwa />
+      <div className="installation-pwa-ordinateur">
+        <InstallationPwa />
+      </div>
     </MainView>
   )
 }

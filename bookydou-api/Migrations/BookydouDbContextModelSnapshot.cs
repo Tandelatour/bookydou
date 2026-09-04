@@ -212,6 +212,35 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("Genres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.InstallationPwa", b =>
+                {
+                    b.Property<int>("InstallationPwaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("InstallationPwaId"));
+
+                    b.Property<DateTime>("DateInstallation")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("IdentifiantInstallation")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("Plateforme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("InstallationPwaId");
+
+                    b.HasIndex("IdentifiantInstallation")
+                        .IsUnique();
+
+                    b.ToTable("InstallationsPwa", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.InvitationCollection", b =>
                 {
                     b.Property<int>("InvitationCollectionId")

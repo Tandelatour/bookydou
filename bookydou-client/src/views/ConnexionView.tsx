@@ -3,7 +3,6 @@ import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import FormulaireConnexion from '../components/connexion/FormulaireConnexion'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
-import EcranChargement from '../components/public/EcranChargement'
 import '../styles/page-publique.css'
 import MainView from './MainView'
 
@@ -11,11 +10,7 @@ function ConnexionView() {
   const { t } = useTranslation()
   const { sessionChargee, utilisateurConnecte } = useSessionUtilisateur()
 
-  if (!sessionChargee) {
-    return <EcranChargement delaiMs={0} />
-  }
-
-  if (utilisateurConnecte) {
+  if (sessionChargee && utilisateurConnecte) {
     return <Navigate to="/accueil-utilisateur" replace />
   }
 

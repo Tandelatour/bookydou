@@ -7,6 +7,7 @@ import './services/i18n'
 import './styles/index.css'
 import './styles/navigation.css'
 import App from './App'
+import { initialiserInstallationPwa } from './services/installationPwa'
 
 type NavigateurPwa = Navigator & {
   standalone?: boolean
@@ -35,6 +36,7 @@ function surveillerChangementMedia(requeteMedia: MediaQueryList) {
 }
 
 actualiserModeAffichage()
+initialiserInstallationPwa()
 surveillerChangementMedia(window.matchMedia('(max-width: 48rem)'))
 surveillerChangementMedia(window.matchMedia('(display-mode: standalone)'))
 surveillerChangementMedia(window.matchMedia('(display-mode: fullscreen)'))

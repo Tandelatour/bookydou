@@ -1,9 +1,31 @@
 .installation-pwa {
-  width: min(100%, 62rem);
+  width: min(100%, 72rem);
   margin: 2.5rem auto 0;
   padding: 1rem 1.2rem;
   border-color: color-mix(in srgb, var(--green) 24%, var(--border));
   background: color-mix(in srgb, var(--surface-elevated) 84%, var(--green) 16%);
+}
+
+.installation-pwa-apercu {
+  display: flex;
+  flex: 0 0 23rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.installation-pwa-apercu img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 36rem;
+  object-fit: contain;
+}
+
+.installation-pwa-corps {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
 }
 
 .installation-pwa-icone {
@@ -21,23 +43,15 @@
 .installation-pwa-contenu { min-width: 0; flex: 1; }
 .installation-pwa-titre { color: var(--green-deep); font-family: var(--accent); font-weight: 800; }
 .installation-pwa-description { color: var(--muted); }
-.installation-pwa-plateformes { margin-top: 0.35rem; }
-.installation-pwa-plateforme {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  color: var(--muted);
-  background: var(--surface-soft);
-  font-family: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
+.installation-pwa-onglets { margin-top: 0.35rem; }
+.installation-pwa-panneau { padding-top: 0.65rem; }
 .installation-pwa-bouton { align-self: flex-start; margin-top: 0.35rem; }
-.installation-pwa-fermer { flex: 0 0 auto; }
+.installation-pwa-mobile { display: none; }
 
 @media (max-width: 48rem) {
+  .installation-pwa-mobile { display: block; }
+  .installation-pwa-ordinateur { display: none; }
+  .installation-pwa-mobile .installation-pwa { margin: 0 0 1rem; }
+  .installation-pwa-apercu { display: none; }
   .installation-pwa { margin-top: 1.75rem; }
 }

@@ -3,11 +3,11 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import TransitionVuesMobile from '../components/navigation/TransitionVuesMobile'
 import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
 import RouteProtegee from '../components/public/RouteProtegee'
+import ConnexionView from '../views/ConnexionView'
 const AProposView = lazy(() => import('../views/AProposView'))
 const AccueilView = lazy(() => import('../views/AccueilView'))
 const AccueilUtilisateurView = lazy(() => import('../views/AccueilUtilisateurView'))
 const AjouterLivreView = lazy(() => import('../views/AjouterLivreView'))
-const ConnexionView = lazy(() => import('../views/ConnexionView'))
 const ConfidentialiteView = lazy(() => import('../views/ConfidentialiteView'))
 const CookiesView = lazy(() => import('../views/CookiesView'))
 const DetailCollectionView = lazy(() => import('../views/DetailCollectionView'))

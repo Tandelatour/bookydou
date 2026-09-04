@@ -21,6 +21,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<Livre> Livres => Set<Livre>();
     public DbSet<CollectionMembre> CollectionMembres => Set<CollectionMembre>();
     public DbSet<InvitationCollection> InvitationsCollections => Set<InvitationCollection>();
+    public DbSet<InstallationPwa> InstallationsPwa => Set<InstallationPwa>();
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -122,6 +123,16 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
 
             entity.Property(compte => compte.DateCreation)
                 .IsRequired();
+        });
+
+        modelBuilder.Entity<InstallationPwa>(entity =>
+        {
+            entity.ToTable("InstallationsPwa");
+            entity.HasKey(installation => installation.InstallationPwaId);
+            entity.HasIndex(installation => installation.IdentifiantInstallation).IsUnique();
+            entity.Property(installation => installation.IdentifiantInstallation).HasMaxLength(36).IsRequired();
+            entity.Property(installation => installation.Plateforme).HasMaxLength(20).IsRequired();
+            entity.Property(installation => installation.DateInstallation).IsRequired();
         });
 
         modelBuilder.Entity<Auteur>(entity =>

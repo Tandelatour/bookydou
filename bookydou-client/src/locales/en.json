@@ -6,9 +6,11 @@
                  "installTitle":  "Install the Bookydou app",
                  "installDescription":  "Add Bookydou to your home screen.",
                  "installButton":  "Install the app",
+                 "androidInstructions":  "Installation will be available as soon as your browser is ready.",
                  "iphoneInstructions":  "In Safari, open the Share button, then choose “Add to Home Screen”.",
                  "android":  "Android",
-                 "iphone":  "iPhone",
+                 "apple":  "Apple",
+                 "platformsLabel":  "Choose my phone",
                  "close":  "Close the installation prompt"
              },
     "header":  {
