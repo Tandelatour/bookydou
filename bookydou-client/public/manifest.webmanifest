@@ -3,7 +3,7 @@
   "short_name": "Bookydou",
   "description": "Bookydou, votre bibliothèque personnelle.",
   "lang": "fr-FR",
-  "start_url": "/connexion",
+  "start_url": "/accueil-utilisateur",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

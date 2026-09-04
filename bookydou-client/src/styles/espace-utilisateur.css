@@ -1285,7 +1285,17 @@
   .espace-utilisateur-titre { font-size: clamp(1.75rem, 8vw, 2.35rem); }
   .collection-carte { min-height: 11.5rem; }
   .collection-carte-contenu { padding: 0.9rem; }
-  .collection-detail-carte-livre-moyenne { min-height: 18rem; }
+  .collection-detail-carte-livre-petite { min-height: 10rem; }
+  .collection-detail-carte-livre-moyenne { min-height: 14rem; }
+  .collection-detail-carte-contenu { padding: 0.8rem; }
+
+  .collection-detail-carte-titre {
+    font-size: 0.96rem;
+  }
+
+  .collection-detail-carte-livre-petite .collection-detail-carte-auteur {
+    font-size: 0.72rem;
+  }
 
   .ajout-livre-etapes {
     width: 100%;

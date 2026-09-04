@@ -33,15 +33,26 @@ export class ErreurCollectionsApi extends Error {
 
 let cacheCollections: CollectionDto[] | null = null
 let chargementCollections: Promise<CollectionDto[]> | null = null
+const cacheDetails = new Map<number, { donnees: CollectionDetailDto, expireA: number }>()
 const chargementsDetails = new Map<number, Promise<CollectionDetailDto>>()
+const dureeCacheDetailsMs = 30_000
 
 export function invaliderCacheCollections(): void {
   cacheCollections = null
 }
 
 export function invaliderCacheCollection(collectionId: number): void {
+  cacheDetails.delete(collectionId)
   chargementsDetails.delete(collectionId)
   invaliderCacheCollections()
+}
+
+function memoriserCollectionDetail(collection: CollectionDetailDto): CollectionDetailDto {
+  cacheDetails.set(collection.collectionId, {
+    donnees: collection,
+    expireA: Date.now() + dureeCacheDetailsMs,
+  })
+  return collection
 }
 
 async function executerPartage<T>(chemin: string, options: RequestInit, message: string): Promise<T> {
@@ -177,10 +188,19 @@ export async function recupererCollectionParDefaut(): Promise<CollectionDetailDt
 }
 
 export function recupererCollection(collectionId: number): Promise<CollectionDetailDto> {
+  const detailEnCache = cacheDetails.get(collectionId)
+  if (detailEnCache) {
+    if (detailEnCache.expireA > Date.now()) {
+      return Promise.resolve(detailEnCache.donnees)
+    }
+
+    cacheDetails.delete(collectionId)
+  }
+
   const chargementExistant = chargementsDetails.get(collectionId)
   if (chargementExistant) return chargementExistant
 
-  const chargement = chargerCollection(collectionId)
+  const chargement = chargerCollection(collectionId).then(memoriserCollectionDetail)
   chargementsDetails.set(collectionId, chargement)
   void chargement.then(
     () => chargementsDetails.delete(collectionId),
@@ -263,6 +283,7 @@ export async function modifierCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
+    invaliderCacheCollection(collectionId)
     return corps
   }
 
@@ -347,6 +368,8 @@ export async function ajouterLivreDansCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
+    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -379,6 +402,8 @@ export async function mettreEtatLectureCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
+    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -410,6 +435,8 @@ export async function mettreEtatLectureLivresCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
+    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -437,6 +464,8 @@ export async function retirerLivreDeCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
+    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -468,6 +497,8 @@ export async function retirerLivresDeCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
+    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -499,7 +530,10 @@ export async function creerOuAjouterLivreDansCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    return normaliserCollectionDetail(corps)
+    const collection = normaliserCollectionDetail(corps)
+    invaliderCacheCollections()
+    memoriserCollectionDetail(collection)
+    return collection
   }
 
   throw new ErreurCollectionsApi(

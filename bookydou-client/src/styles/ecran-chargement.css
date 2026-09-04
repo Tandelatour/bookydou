@@ -11,7 +11,7 @@
 .ecran-chargement-animation {
   display: grid;
   justify-items: center;
-  gap: 0.55rem;
+  gap: 1.75rem;
 }
 
 .ecran-chargement-livre {
@@ -29,23 +29,23 @@
 }
 
 .ecran-chargement-logo {
-  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
   box-sizing: border-box;
-  width: clamp(10rem, 38vw, 14rem);
-  height: auto;
+  color: #272031;
+  font-family: 'Afacad', sans-serif;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1;
 }
 
 .ecran-chargement-logo img {
   display: block;
-  width: 100%;
-  height: auto;
+  width: clamp(5rem, 22vw, 7rem);
+  height: clamp(5rem, 22vw, 7rem);
 }
 
 @media (max-width: 576px) {
-  .ecran-chargement-logo {
-    width: min(8.5rem, 42vw);
-  }
-
   .ecran-chargement-livre { width: min(10rem, 45vw); }
 }
 

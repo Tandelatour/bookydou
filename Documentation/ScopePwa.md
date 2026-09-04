@@ -28,7 +28,7 @@ La PWA s’appuie sur l’application web existante. Elle ne constitue pas une a
 ### Utilisation de l’application
 
 - Donner accès à toute l’application connectée depuis l’icône installée.
-- Ouvrir directement l’écran de connexion au lancement.
+- Ouvrir directement l’espace utilisateur au lancement lorsque la session est encore valide, sinon afficher l’écran de connexion.
 - Conserver la connexion lorsque la session est encore valide.
 - Rediriger vers la connexion lorsque la session n’est plus valide.
 - Conserver les parcours et l’interface mobile existants.
@@ -56,7 +56,7 @@ Les fonctionnalités suivantes ne sont pas nécessaires pour la première versio
 - L’application est installable depuis Chrome Android et Safari iPhone selon les possibilités de chaque navigateur.
 - La page d’accueil propose clairement l’action « Installer l’application Bookydou ».
 - L’icône et le nom affichés correspondent à Bookydou.
-- L’application installée s’ouvre en mode autonome sur l’écran de connexion.
+- L’application installée s’ouvre en mode autonome sur l’espace utilisateur si la session est valide, sinon sur l’écran de connexion.
 - Après connexion, l’utilisateur arrive sur le tableau de bord sans changement de parcours.
 - Une session expirée renvoie vers l’écran de connexion.
 - La proposition d’installation est discrète et ne réapparaît pas automatiquement après fermeture.

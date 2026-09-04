@@ -24,6 +24,13 @@ export class ErreurLivresApi extends Error {
   }
 }
 
+const cacheLivres = new Map<number, { donnees: LivreDto, expireA: number }>()
+const dureeCacheLivresMs = 30_000
+
+export function invaliderCacheLivre(livreId: number): void {
+  cacheLivres.delete(livreId)
+}
+
 function estErreurAnnulation(erreur: unknown) {
   return erreur instanceof Error && erreur.name === 'AbortError'
 }
@@ -61,6 +68,15 @@ function normaliserResultatRecherche(resultat: ResultatRechercheLivreDto): Resul
 }
 
 export async function recupererLivre(livreId: number): Promise<LivreDto> {
+  const livreEnCache = cacheLivres.get(livreId)
+  if (livreEnCache) {
+    if (livreEnCache.expireA > Date.now()) {
+      return livreEnCache.donnees
+    }
+
+    cacheLivres.delete(livreId)
+  }
+
   let response: Response
 
   try {
@@ -73,7 +89,9 @@ export async function recupererLivre(livreId: number): Promise<LivreDto> {
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    cacheLivres.set(livre.livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    return livre
   }
 
   throw new ErreurLivresApi(
@@ -101,7 +119,9 @@ export async function creerLivre(donnees: CreerLivreApiDto): Promise<LivreDto> {
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    return livre
   }
 
   throw new ErreurLivresApi(
@@ -132,7 +152,9 @@ export async function modifierLivre(
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    return livre
   }
 
   throw new ErreurLivresApi(
@@ -163,7 +185,9 @@ export async function televerserImageCouverture(
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    return livre
   }
 
   throw new ErreurLivresApi(

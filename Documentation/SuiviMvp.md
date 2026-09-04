@@ -184,19 +184,23 @@ Le reste a faire se concentre surtout sur :
 
 - La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
 - La proposition d’installation de l’application est aussi visible sur ordinateur afin de signaler l’existence de la version téléphone ; sa validation fonctionnelle reste à effectuer.
-- Le lancement de la PWA pointe désormais directement vers l’écran de connexion ; la validation fonctionnelle sur appareil reste à effectuer.
+- Le lancement de la PWA pointe désormais vers l’espace utilisateur ; une session valide évite l’écran de connexion et une session absente y est redirigée ; la validation fonctionnelle sur appareil reste à effectuer.
 - Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
 - La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
 - L’écran de connexion mobile utilise désormais une largeur centrée et adaptée au téléphone, sans visuel desktop inutile.
 - Les chargements de vues utilisent désormais l’écran Bookydou unifié avec logo et animation, y compris sur mobile.
 - Les transitions entre les vues ne déclenchent plus l’écran de chargement plein écran ; celui-ci reste réservé aux chargements réellement bloquants.
+- Les écrans de chargement des vues attendent désormais brièvement avant de s’afficher afin d’éviter les flashs lors des réponses rapides ou déjà en cache ; les chargements bloquants restent immédiats.
+- Les détails des livres et des collections sont conservés brièvement en mémoire et invalidés après modification afin de réduire les requêtes répétées lors de la navigation.
 - La connexion mobile présente désormais le logo Bookydou au-dessus d’un titre remonté et mieux hiérarchisé.
 - L’interface mobile utilise un fond unifié, une connexion sans entête et un menu de profil plein écran.
 - L’ajout de livre n’affiche plus de sur-titre ni de surface de sélection encadrée sur mobile ; la modal de suppression utilise un overlay allégé.
 - Les sur-titres ont été retirés de l’ensemble des vues et composants concernés.
 - Les titres des vues, cartes, tableaux et menus sont harmonisés en vert clair dans le thème sombre.
 - Une icône PWA dédiée au téléphone, avec les livres réduits et centrés, est utilisée pour Android et iPhone.
-- L'écran de chargement utilise désormais l'animation SVG du livre qui s'ouvre à sa vitesse initiale, sur un fond jaune Bookydou avec le logo au-dessus ; il est rendu au-dessus de toute l'application et conserve un repli accessible lorsque les animations réduites sont demandées.
+- L'écran de chargement affiche désormais le symbole Bookydou, son nom dessous puis l'animation SVG du livre, sur un fond jaune Bookydou ; il est rendu au-dessus de toute l'application et conserve un repli accessible lorsque les animations réduites sont demandées.
+- Les bannières sans cadre des pages publiques n’affichent plus de panneau blanc derrière leurs titres, notamment sur les pages « À propos » et « Histoire de Bookydou ».
+- Les surfaces visuelles des pages ont été harmonisées : les panneaux blancs superflus sont supprimés, les cartes de collection conservent une surface légère et les éléments fonctionnels gardent leur contraste.
 - L'écran de chargement n'anime désormais que le mouvement des pages ; le logo, les points et les effets d'ombre ont été retirés.
 - Sur mobile, le bouton profil ouvre un menu détaillé plein écran, adapté à la navigation tactile.
 - Le menu mobile du profil distingue désormais clairement les actions principales, les liens d’information et les réglages.
@@ -216,6 +220,9 @@ Le reste a faire se concentre surtout sur :
 - La BnF est utilisée comme fournisseur de secours pour les recherches par ISBN exact lorsque Google Books et Open Library ne renvoient aucune suggestion.
 - Le classement textuel prend désormais en compte l'éditeur, la langue, la couverture des mots, les variantes singulier/pluriel et les fautes mineures ; la sélection automatique est désactivée lorsque le résultat est ambigu.
 - Le lint client passe.
+- La suite de tests client Vitest est configurée et couvre la session, les routes protégées, l’écran de chargement et les caches livres/collections ; les 11 tests passent.
+- La page d’accueil contient désormais les métadonnées de partage Open Graph et Twitter Card, avec une image d’aperçu Bookydou, un titre et une description dédiés.
+- L’invitation d’installation mobile est désormais accessible depuis la page d’accueil sur tout navigateur non installé ; le bouton d’installation apparaît lorsque le navigateur le permet, sinon les instructions restent visibles.
 - La recherche par ISBN filtre désormais strictement les éditions ne contenant pas l'ISBN demandé chez les fournisseurs externes ; la validation fonctionnelle reste à effectuer.
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.

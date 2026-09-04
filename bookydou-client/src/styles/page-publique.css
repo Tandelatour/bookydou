@@ -22,7 +22,8 @@
 
 .page-publique-banniere-sans-cadre {
   border: 0;
-  background: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
   box-shadow: none;
 }
 
@@ -524,4 +525,26 @@
   border-top: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
+}
+
+/* Harmonisation finale : les pages utilisent le fond global, sans empiler des panneaux blancs. */
+:where(
+  .page-publique-banniere,
+  .page-publique-carte,
+  .espace-utilisateur-carte:not(.collection-carte)
+) {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.collection-carte {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--green) 7%, transparent), transparent 46%),
+    color-mix(in srgb, var(--surface) 54%, transparent) !important;
+  box-shadow: none !important;
+}
+
+.page-publique-banniere-contenu {
+  padding-block: clamp(8px, 2vw, 18px);
 }
