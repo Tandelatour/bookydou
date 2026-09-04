@@ -7,7 +7,7 @@ import CouvertureLivre from '../components/livres/CouvertureLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { LivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import EcranChargement from '../components/public/EcranChargement'
+import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
 import { ErreurLivresApi, recupererLivre } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
@@ -64,7 +64,7 @@ function DetailLivreView() {
       classeContenu="page-publique-main"
     >
       <Stack className="espace-utilisateur-shell" gap="lg">
-        {chargement ? <EcranChargement /> : null}
+        {chargement ? <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

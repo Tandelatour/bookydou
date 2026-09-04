@@ -191,6 +191,7 @@ Le reste a faire se concentre surtout sur :
 - Les chargements de vues utilisent désormais l’écran Bookydou unifié avec logo et animation, y compris sur mobile.
 - Les transitions entre les vues ne déclenchent plus l’écran de chargement plein écran ; celui-ci reste réservé aux chargements réellement bloquants.
 - Les écrans de chargement des vues attendent désormais brièvement avant de s’afficher afin d’éviter les flashs lors des réponses rapides ou déjà en cache ; les chargements bloquants restent immédiats.
+- Le délai des chargements non bloquants est fixé à 400 ms afin que les chargements de vues et les actions rapides ne provoquent plus de flash plein écran ; les restaurations de session et redirections restent signalées immédiatement.
 - Les détails des livres et des collections sont conservés brièvement en mémoire et invalidés après modification afin de réduire les requêtes répétées lors de la navigation.
 - La connexion mobile présente désormais le logo Bookydou au-dessus d’un titre remonté et mieux hiérarchisé.
 - L’interface mobile utilise un fond unifié, une connexion sans entête et un menu de profil plein écran.
@@ -213,6 +214,8 @@ Le reste a faire se concentre surtout sur :
 - Le parcours mobile d'ajout de livre est structuré en trois étapes visuelles : rechercher, vérifier puis ajouter ; les résultats affichent clairement la couverture, le titre et l'auteur.
 - La restauration de session distingue désormais une session réellement expirée d'une erreur réseau temporaire, et les tailles typographiques mobiles s'appuient davantage sur la taille système.
 - Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.
+- La navigation basse de la PWA est désormais portée par le conteneur de routes persistant : elle reste fixe en bas du viewport pendant le défilement et les transitions entre vues privées. La validation fonctionnelle sur appareil reste à effectuer.
+- L’interface distingue désormais trois contextes d’affichage : PWA mobile avec navigation basse persistante, navigateur mobile avec en-tête compact, et ordinateur avec navigation et pied de page complets. La validation fonctionnelle sur les appareils cibles reste à effectuer.
 
 - Le build client passe.
 - Un audit de performance a réduit le chargement initial des vues : les écrans sont désormais chargés à la demande, les visuels secondaires de l’accueil n’apparaissent qu’à l’approche de leur zone et le cache PWA répond immédiatement pour les ressources déjà disponibles. La liste des collections API ne charge plus les fiches livres complètes ; elle récupère uniquement les compteurs nécessaires. La validation fonctionnelle complète reste à effectuer.

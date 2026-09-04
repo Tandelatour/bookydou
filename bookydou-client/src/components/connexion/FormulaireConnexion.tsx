@@ -11,7 +11,7 @@ import {
 } from '../../services/authentification'
 import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
 import BoutonsConnexionExterne from './BoutonsConnexionExterne'
-import EcranChargement from '../public/EcranChargement'
+import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../public/EcranChargement'
 
 type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, string>>
 
@@ -101,7 +101,7 @@ function FormulaireConnexion() {
   }
 
   if (estEnCoursConnexion) {
-    return <EcranChargement />
+    return <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} />
   }
 
   return (

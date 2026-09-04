@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import TransitionVuesMobile from '../components/navigation/TransitionVuesMobile'
-import EcranChargement from '../components/public/EcranChargement'
+import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
 import RouteProtegee from '../components/public/RouteProtegee'
 const AProposView = lazy(() => import('../views/AProposView'))
 const AccueilView = lazy(() => import('../views/AccueilView'))
@@ -166,7 +166,7 @@ const routeur = createBrowserRouter([
 
 function RouteurApp() {
   return (
-    <Suspense fallback={<EcranChargement delaiMs={0} />}>
+    <Suspense fallback={<EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} />}>
       <RouterProvider router={routeur} />
     </Suspense>
   )

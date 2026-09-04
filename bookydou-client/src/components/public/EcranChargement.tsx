@@ -7,6 +7,8 @@ type EcranChargementProps = {
   delaiMs?: number
 }
 
+export const DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS = 400
+
 function EcranChargement({ delaiMs = 200 }: EcranChargementProps) {
   const [afficher, setAfficher] = useState(delaiMs === 0)
 

@@ -9,7 +9,7 @@ import ListeLivresCollection from '../components/collections/ListeLivresCollecti
 import MenuCollection from '../components/collections/MenuCollection'
 import PanneauPartageCollection from '../components/collections/PanneauPartageCollection'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
-import EcranChargement from '../components/public/EcranChargement'
+import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
 import SelecteurAffichageLivresCollection, {
   type ModeAffichageLivresCollection,
 } from '../components/collections/SelecteurAffichageLivresCollection'
@@ -195,7 +195,7 @@ function DetailCollectionView() {
       classeContenu="page-publique-main collection-detail-main"
     >
       <Stack className="espace-utilisateur-shell espace-utilisateur-shell-tableau" gap="lg">
-        {chargement ? <EcranChargement /> : null}
+        {chargement ? <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

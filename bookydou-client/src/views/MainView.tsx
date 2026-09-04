@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 import { useLocation, useOutletContext } from 'react-router-dom'
 import EnteteSite from '../components/public/EnteteSite'
 import PiedPageSite from '../components/public/PiedPageSite'
-import NavigationMobile from '../components/navigation/NavigationMobile'
 import type { ContexteTransitionVueMobile } from '../components/navigation/TransitionVuesMobile'
 import '../styles/main-view.css'
 
@@ -47,7 +46,6 @@ function MainView({
 
         <PiedPageSite />
       </Box>
-      <NavigationMobile />
     </>
   )
 }

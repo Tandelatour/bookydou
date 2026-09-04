@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import NavigationMobile from './NavigationMobile'
 
 export type ContexteTransitionVueMobile = {
   classeTransitionVue: string
@@ -35,7 +36,12 @@ function TransitionVuesMobile() {
     ? `transition-vue-mobile transition-vue-mobile-${direction}`
     : 'transition-vue-mobile'
 
-  return <Outlet context={{ classeTransitionVue: classeTransition, cleVue: location.key } satisfies ContexteTransitionVueMobile} />
+  return (
+    <>
+      <Outlet context={{ classeTransitionVue: classeTransition, cleVue: location.key } satisfies ContexteTransitionVueMobile} />
+      <NavigationMobile />
+    </>
+  )
 }
 
 function lireIndexHistorique(): number | null {

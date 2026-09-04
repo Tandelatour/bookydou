@@ -8,6 +8,37 @@ import './styles/index.css'
 import './styles/navigation.css'
 import App from './App'
 
+type NavigateurPwa = Navigator & {
+  standalone?: boolean
+}
+
+function actualiserModeAffichage() {
+  const estMobile = window.matchMedia('(max-width: 48rem)').matches
+  const estPwa = window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || (navigator as NavigateurPwa).standalone === true
+
+  document.documentElement.dataset.modeAffichage = estPwa && estMobile
+    ? 'pwa-mobile'
+    : estMobile
+      ? 'navigateur-mobile'
+      : 'ordinateur'
+}
+
+function surveillerChangementMedia(requeteMedia: MediaQueryList) {
+  if ('addEventListener' in requeteMedia) {
+    requeteMedia.addEventListener('change', actualiserModeAffichage)
+    return
+  }
+
+  requeteMedia.addListener(actualiserModeAffichage)
+}
+
+actualiserModeAffichage()
+surveillerChangementMedia(window.matchMedia('(max-width: 48rem)'))
+surveillerChangementMedia(window.matchMedia('(display-mode: standalone)'))
+surveillerChangementMedia(window.matchMedia('(display-mode: fullscreen)'))
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)

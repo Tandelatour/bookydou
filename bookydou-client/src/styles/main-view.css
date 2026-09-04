@@ -540,8 +540,10 @@
     display: none;
   }
 
-  .main-view-contenu { padding-bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
+}
 
+:root[data-mode-affichage='pwa-mobile'] .main-view-contenu {
+  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
 }
 
 /* Tous les titres conservent le même contraste dans le thème sombre. */
