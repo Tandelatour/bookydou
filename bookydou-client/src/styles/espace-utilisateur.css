@@ -390,7 +390,7 @@
   border: 1px solid var(--border);
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--surface-elevated) 78%, transparent), color-mix(in srgb, var(--ambient-green) 82%, transparent)),
-    url('/imageSite/pexels-bibliotheque-ambiance.jpg') center / cover;
+    url('/imageSite/pexels-bibliotheque-ambiance.webp') center / cover;
 }
 
 .profil-encart-surtitre {

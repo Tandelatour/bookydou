@@ -367,7 +367,7 @@
       color-mix(in srgb, var(--accueil-accent) 8%, transparent),
       color-mix(in srgb, var(--accueil-fond) 8%, transparent)
     ),
-    url('/imageSite/image1_accueil.jpg');
+    url('/imageSite/image1_accueil.webp');
 }
 
 .accueil-image-illustrative {
@@ -386,7 +386,7 @@
       color-mix(in srgb, var(--accueil-fond) 4%, transparent),
       color-mix(in srgb, var(--accueil-accent) 10%, transparent)
     ),
-    url('/imageSite/pexels-livres-rayon.jpg');
+    url('/imageSite/pexels-livres-rayon.webp');
 }
 
 @media (max-width: 992px) {

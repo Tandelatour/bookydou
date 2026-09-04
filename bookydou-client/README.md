@@ -46,10 +46,12 @@ Les assets de marque sont dans `public/imageSite` :
 - `LogoBookydouBanner.svg`
 - `LogoBookydouIcon.svg`
 - `LogoBookydouIconNoText.svg`
-- `image1_accueil.jpg`
-- `biblioIconBookydou.png`
+- `image1_accueil.webp`
+- `biblioIconBookydou.webp`
 
 La banniere utilise le logo horizontal en SVG. Le favicon utilise l'icone carree sans texte en SVG avec fond jaune-vert. Le logo ne doit plus etre reference en PNG.
 
 La police du mot-symbole BookyDou est `Afacad`, fournie via `public/fonts/Afacad-Regular.woff2`.
+
+Les fichiers JPG et PNG source sont conservés dans `assets-sources/imageSite`. Le client publie uniquement leurs variantes WebP depuis `public/imageSite`.
 

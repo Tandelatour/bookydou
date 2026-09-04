@@ -47,9 +47,12 @@ public sealed class CollectionsController : ControllerBase
             return ConnexionRequise();
         }
 
-        var collections = await _serviceAutorisationCollections.ListerAccessiblesAsync(utilisateur.UtilisateurId, cancellationToken);
+        var collections = await _serviceAutorisationCollections.ListerAccessiblesAsync(
+            utilisateur.UtilisateurId,
+            utilisateur.CollectionParDefautId,
+            cancellationToken);
 
-        return Ok(collections.Select(collection => CollectionDto.DepuisEntite(collection, utilisateur.UtilisateurId)).ToList());
+        return Ok(collections);
     }
 
     [HttpGet("defaut")]

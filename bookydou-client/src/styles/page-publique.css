@@ -70,7 +70,7 @@
   border-radius: var(--radius-panel);
   background-image:
     linear-gradient(var(--image-overlay-soft), var(--image-overlay-strong)),
-    url('/imageSite/pexels-bibliotheque-ambiance.jpg');
+    url('/imageSite/pexels-bibliotheque-ambiance.webp');
   background-position: center;
   background-size: cover;
   box-shadow: var(--shadow-card);
@@ -274,14 +274,14 @@
 .page-editoriale-visuel-bookydou {
   background-image:
     linear-gradient(var(--image-overlay-soft), var(--image-overlay-strong)),
-    url('/imageSite/apercu-accueil-bookydou.png');
+    url('/imageSite/apercu-accueil-bookydou.webp');
   background-position: center top;
 }
 
 .page-editoriale-visuel-createur {
   background-image:
     linear-gradient(var(--image-overlay-soft), var(--image-overlay-strong)),
-    url('/imageSite/portrait-tan-latour.jpg');
+    url('/imageSite/portrait-tan-latour.webp');
   background-position: center 55%;
   background-size: 145%;
 }

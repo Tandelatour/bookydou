@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bookydou-app-v2'
+const CACHE_NAME = 'bookydou-app-v3'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -25,27 +25,38 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  if (event.request.url.includes('/api/')) {
+    return
+  }
+
+  const mettreEnCache = async () => {
+    const reponse = await fetch(event.request)
+
+    if (reponse.ok) {
+      const cache = await caches.open(CACHE_NAME)
+      await cache.put(event.request, reponse.clone())
+    }
+
+    return reponse
+  }
+
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && !event.request.url.includes('/api/')) {
-          const responseClone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone))
+    caches.match(event.request).then(async (reponseEnCache) => {
+      if (reponseEnCache) {
+        event.waitUntil(mettreEnCache().catch(() => undefined))
+        return reponseEnCache
+      }
+
+      try {
+        return await mettreEnCache()
+      }
+      catch {
+        if (event.request.mode === 'navigate') {
+          return (await caches.match('/')) ?? Response.error()
         }
-        return response
-      })
-      .catch(() =>
-        caches.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse
-          }
 
-          if (event.request.mode === 'navigate') {
-            return caches.match('/')
-          }
-
-          return Response.error()
-        }),
-      ),
+        return Response.error()
+      }
+    }),
   )
 })

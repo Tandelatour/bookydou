@@ -215,6 +215,8 @@ Le reste a faire se concentre surtout sur :
 - Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.
 
 - Le build client passe.
+- Un audit de performance a réduit le chargement initial des vues : les écrans sont désormais chargés à la demande, les visuels secondaires de l’accueil n’apparaissent qu’à l’approche de leur zone et le cache PWA répond immédiatement pour les ressources déjà disponibles. La liste des collections API ne charge plus les fiches livres complètes ; elle récupère uniquement les compteurs nécessaires. La validation fonctionnelle complète reste à effectuer.
+- Les photographies et aperçus du site sont publiés en WebP redimensionné ; les sources JPG et PNG restent conservées hors du dossier public afin de ne pas alourdir le déploiement. La validation visuelle reste à effectuer.
 - Les recherches de livres sont journalisées au format JSONL dans `bookydou-api/logs/recherches-livres.jsonl` pour faciliter l'analyse fonctionnelle ; le dossier `logs/` reste exclu du dépôt.
 - Le journal des recherches contient désormais le diagnostic de chaque fournisseur interrogé, sans enregistrer la clé Google Books.
 - La BnF est utilisée comme fournisseur de secours pour les recherches par ISBN exact lorsque Google Books et Open Library ne renvoient aucune suggestion.

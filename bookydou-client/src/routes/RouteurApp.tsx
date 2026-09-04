@@ -1,24 +1,25 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import TransitionVuesMobile from '../components/navigation/TransitionVuesMobile'
+import EcranChargement from '../components/public/EcranChargement'
 import RouteProtegee from '../components/public/RouteProtegee'
-import AProposView from '../views/AProposView'
-import AccueilView from '../views/AccueilView'
-import AccueilUtilisateurView from '../views/AccueilUtilisateurView'
+const AProposView = lazy(() => import('../views/AProposView'))
+const AccueilView = lazy(() => import('../views/AccueilView'))
+const AccueilUtilisateurView = lazy(() => import('../views/AccueilUtilisateurView'))
 const AjouterLivreView = lazy(() => import('../views/AjouterLivreView'))
-import ConnexionView from '../views/ConnexionView'
-import ConfidentialiteView from '../views/ConfidentialiteView'
-import CookiesView from '../views/CookiesView'
+const ConnexionView = lazy(() => import('../views/ConnexionView'))
+const ConfidentialiteView = lazy(() => import('../views/ConfidentialiteView'))
+const CookiesView = lazy(() => import('../views/CookiesView'))
 const DetailCollectionView = lazy(() => import('../views/DetailCollectionView'))
 const DetailLivreView = lazy(() => import('../views/DetailLivreView'))
-import ErreurRouteView from '../views/ErreurRouteView'
+const ErreurRouteView = lazy(() => import('../views/ErreurRouteView'))
 const EditerLivreView = lazy(() => import('../views/EditerLivreView'))
 const FormulaireCollectionView = lazy(() => import('../views/FormulaireCollectionView'))
-import HistoireBookydouView from '../views/HistoireBookydouView'
-import InscriptionView from '../views/InscriptionView'
-import MentionsLegalesView from '../views/MentionsLegalesView'
+const HistoireBookydouView = lazy(() => import('../views/HistoireBookydouView'))
+const InscriptionView = lazy(() => import('../views/InscriptionView'))
+const MentionsLegalesView = lazy(() => import('../views/MentionsLegalesView'))
 const MesCollectionsView = lazy(() => import('../views/MesCollectionsView'))
-import PlanDuSiteView from '../views/PlanDuSiteView'
+const PlanDuSiteView = lazy(() => import('../views/PlanDuSiteView'))
 import { chargerProfilView } from '../utils/chargementVues'
 const ProfilView = lazy(chargerProfilView)
 
@@ -164,7 +165,11 @@ const routeur = createBrowserRouter([
 ])
 
 function RouteurApp() {
-  return <Suspense fallback={null}><RouterProvider router={routeur} /></Suspense>
+  return (
+    <Suspense fallback={<EcranChargement delaiMs={0} />}>
+      <RouterProvider router={routeur} />
+    </Suspense>
+  )
 }
 
 export default RouteurApp

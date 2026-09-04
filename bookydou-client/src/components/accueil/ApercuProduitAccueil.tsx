@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const imagesApercuAccueil = [
-  '/imageSite/apercu-accueil-bookydou.png',
-  '/imageSite/apercu-accueil-bookydou-1.png',
-  '/imageSite/apercu-accueil-bookydou-2.png',
+  '/imageSite/apercu-accueil-bookydou.webp',
+  '/imageSite/apercu-accueil-bookydou-1.webp',
+  '/imageSite/apercu-accueil-bookydou-2.webp',
 ]
 
 function ApercuProduitAccueil() {
@@ -62,6 +62,9 @@ function ApercuProduitAccueil() {
               className="apercu-produit-image"
               src={imageApercu}
               alt={t('preview.imageAlt', { numero: indexImage + 1 })}
+              decoding="async"
+              fetchPriority={indexImage === 0 ? 'high' : 'low'}
+              loading={indexImage === 0 ? 'eager' : 'lazy'}
             />
           ))}
         </div>
