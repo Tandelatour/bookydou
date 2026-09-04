@@ -1,5 +1,5 @@
 import { Avatar, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
-import { PencilLine } from 'lucide-react'
+import { PencilLine, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { UtilisateurDto } from '../../dto/utilisateurs/ProfilUtilisateurDto'
 
@@ -18,58 +18,72 @@ function VueLectureProfil({
   const imageProfilUrl = profil.imageProfilUrl?.trim() ?? ''
 
   return (
-    <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
-      <Stack gap="lg">
-        <Group justify="space-between" align="flex-start" className="profil-entete">
-          <Group gap="md" align="center" wrap="nowrap">
-            <Avatar
-              src={imageProfilUrl || undefined}
-              alt={profil.login}
-              radius="xl"
-              size={88}
-              className="profil-avatar"
-              imageProps={{ crossOrigin: 'use-credentials' }}
-            >
-              {extraireInitiales(profil)}
-            </Avatar>
-
-            <div>
-              <Title order={2} className="espace-utilisateur-titre">
-                {t('profile.accountSection')}
-              </Title>
-              <Text className="espace-utilisateur-meta">{profil.login}</Text>
-            </div>
-          </Group>
-
-          <Button
+    <div className="profil-page-grille">
+      <Paper className="profil-panneau-identite" radius="xl" p="xl">
+        <Stack align="center" gap="sm">
+          <Avatar
+            src={imageProfilUrl || undefined}
+            alt={profil.login}
             radius="xl"
-            color="forest"
-            leftSection={<PencilLine size={18} aria-hidden="true" />}
-            onClick={onModifier}
+            size={112}
+            className="profil-avatar"
+            imageProps={{ crossOrigin: 'use-credentials' }}
           >
-            {t('profile.editAction')}
-          </Button>
-        </Group>
+            {extraireInitiales(profil)}
+          </Avatar>
+          <Title order={2} className="profil-identite-login">{profil.login}</Title>
+          <Text className="espace-utilisateur-meta">{profil.email}</Text>
+          <div className="profil-identite-separateur" />
+          <Text className="profil-identite-libelle">{t('profile.accountSection')}</Text>
+        </Stack>
+      </Paper>
 
-        {messageSuccesProfil ? (
-          <Text className="espace-utilisateur-succes">{messageSuccesProfil}</Text>
-        ) : null}
+      <Stack className="profil-page-contenu" gap="lg">
+        <Paper className="espace-utilisateur-carte profil-carte-compte" radius="xl" p="xl">
+          <Stack gap="lg">
+            <Group justify="space-between" align="center" className="profil-entete">
+              <Group gap="sm" wrap="nowrap">
+                <span className="profil-icone-section" aria-hidden="true"><UserRound size={20} /></span>
+                <div>
+                  <Title order={2} className="espace-utilisateur-titre">{t('profile.accountSection')}</Title>
+                  <Text className="espace-utilisateur-meta">{t('profile.description')}</Text>
+                </div>
+              </Group>
+              <Button
+                radius="xl"
+                variant="light"
+                color="forest"
+                leftSection={<PencilLine size={18} aria-hidden="true" />}
+                onClick={onModifier}
+              >
+                {t('profile.editAction')}
+              </Button>
+            </Group>
 
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
-          <BlocInformationProfil etiquette={t('profile.fields.email')} valeur={profil.email} />
-          <BlocInformationProfil etiquette={t('profile.fields.login')} valeur={profil.login} />
-          <BlocInformationProfil etiquette={t('profile.fields.prenom')} valeur={profil.prenom} />
-          <BlocInformationProfil etiquette={t('profile.fields.nom')} valeur={profil.nom} />
-          <BlocInformationProfil
-            etiquette={t('profile.fields.imageProfil')}
-            valeur={imageProfilUrl || null}
-            texteLien={t('profile.imageAdded')}
-            occupeTouteLaLargeur
-            estLien
-          />
-        </SimpleGrid>
+            {messageSuccesProfil ? <Text className="espace-utilisateur-succes">{messageSuccesProfil}</Text> : null}
+
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+              <BlocInformationProfil etiquette={t('profile.fields.email')} valeur={profil.email} />
+              <BlocInformationProfil etiquette={t('profile.fields.login')} valeur={profil.login} />
+              <BlocInformationProfil etiquette={t('profile.fields.prenom')} valeur={profil.prenom} />
+              <BlocInformationProfil etiquette={t('profile.fields.nom')} valeur={profil.nom} />
+              <BlocInformationProfil
+                etiquette={t('profile.fields.imageProfil')}
+                valeur={imageProfilUrl || null}
+                texteLien={t('profile.imageAdded')}
+                occupeTouteLaLargeur
+                estLien
+              />
+            </SimpleGrid>
+          </Stack>
+        </Paper>
+
+        <Paper className="profil-encart-description" radius="xl" p="xl">
+          <Text className="profil-encart-surtitre">{t('profile.eyebrow')}</Text>
+          <Text className="profil-encart-texte">{t('profile.description')}</Text>
+        </Paper>
       </Stack>
-    </Paper>
+    </div>
   )
 }
 

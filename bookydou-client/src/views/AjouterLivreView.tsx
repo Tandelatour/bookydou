@@ -1,4 +1,4 @@
-import { Alert, Paper, SegmentedControl, Stack, Stepper, Text } from '@mantine/core'
+import { Alert, Paper, SegmentedControl, Stack, Text } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
@@ -64,14 +64,6 @@ function AjouterLivreView() {
   const cacheRechercheRef = useRef(new Map<string, ResultatRechercheLivreDto>())
   const identifiantRechercheInstantaneeRef = useRef(0)
   const collectionIdAffiche = collectionIdSelectionnee?.toString() ?? null
-  const etapeAjout = modeAjout === 'manuel'
-    ? 2
-    : suggestionSelectionnee || livreExistant
-      ? 2
-      : suggestions.length > 0 || estEnCoursRecherche
-        ? 1
-        : 0
-
   async function obtenirCollectionIdCible(): Promise<number | null> {
     if (collectionIdSelectionnee) {
       return collectionIdSelectionnee
@@ -373,12 +365,6 @@ function AjouterLivreView() {
               collectionIdInitiale={collectionIdSelectionnee}
               onCollectionIdChange={setCollectionIdSelectionnee}
             />
-
-            <Stepper active={etapeAjout} className="ajout-livre-etapes" size="sm" aria-label={t('books.addTitle')}>
-              <Stepper.Step label={t('books.steps.search')} />
-              <Stepper.Step label={t('books.steps.verify')} />
-              <Stepper.Step label={t('books.steps.add')} />
-            </Stepper>
 
             <SegmentedControl
               value={modeAjout}

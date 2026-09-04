@@ -9,6 +9,7 @@ import {
 } from '../../hooks/useSessionUtilisateur'
 import { deconnecterUtilisateur } from '../../services/authentification'
 import { invaliderCacheCollections } from '../../services/collections'
+import { prechargerProfilView } from '../../utils/chargementVues'
 import PanneauInvitations from '../profil/PanneauInvitations'
 import MenuInformationsMobile from '../navigation/MenuInformationsMobile'
 import LiensInformationsSite from '../navigation/LiensInformationsSite'
@@ -107,7 +108,12 @@ function EnteteSite() {
                 </span>
                 <Menu
                   opened={menuProfilOuvert}
-                  onChange={definirMenuProfilOuvert}
+                  onChange={(ouvert) => {
+                    definirMenuProfilOuvert(ouvert)
+                    if (ouvert) {
+                      prechargerProfilView()
+                    }
+                  }}
                   shadow="lg"
                   width={220}
                   position="bottom-end"

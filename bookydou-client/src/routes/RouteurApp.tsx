@@ -19,7 +19,8 @@ import InscriptionView from '../views/InscriptionView'
 import MentionsLegalesView from '../views/MentionsLegalesView'
 const MesCollectionsView = lazy(() => import('../views/MesCollectionsView'))
 import PlanDuSiteView from '../views/PlanDuSiteView'
-const ProfilView = lazy(() => import('../views/ProfilView'))
+import { chargerProfilView } from '../utils/chargementVues'
+const ProfilView = lazy(chargerProfilView)
 
 const elementErreurRoute = <ErreurRouteView />
 

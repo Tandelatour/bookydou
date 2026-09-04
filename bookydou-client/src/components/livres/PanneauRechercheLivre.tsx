@@ -100,30 +100,29 @@ function PanneauRechercheLivre({
             termeRecherche={termeRecherche}
           />
         </div>
-        <Group gap="sm" className="ajout-livre-actions-recherche">
-          <Button
-            type="button"
-            radius="xl"
-            variant="light"
-            color="forest"
-            leftSection={<ScanLine size={18} aria-hidden="true" />}
-            onClick={() => {
-              setScannerOuvert(true)
-            }}
-          >
-            {t('books.scanner.openAction')}
-          </Button>
-          <Button
-            type="submit"
-            radius="xl"
-            color="forest"
-            loading={estEnCoursRecherche}
-            leftSection={<Search size={18} aria-hidden="true" />}
-            className="ajout-livre-bouton-recherche"
-          >
-            {t('books.searchAction')}
-          </Button>
-        </Group>
+        <Button
+          type="submit"
+          radius="xl"
+          color="forest"
+          loading={estEnCoursRecherche}
+          leftSection={<Search size={18} aria-hidden="true" />}
+          className="ajout-livre-bouton-recherche"
+        >
+          {t('books.searchAction')}
+        </Button>
+        <Button
+          type="button"
+          radius="xl"
+          variant="light"
+          color="forest"
+          leftSection={<ScanLine size={18} aria-hidden="true" />}
+          className="ajout-livre-bouton-scanner"
+          onClick={() => {
+            setScannerOuvert(true)
+          }}
+        >
+          {t('books.scanner.openAction')}
+        </Button>
       </form>
 
       <Suspense fallback={null}>

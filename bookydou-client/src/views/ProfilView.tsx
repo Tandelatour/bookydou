@@ -1,4 +1,4 @@
-import { Alert, Stack, Title } from '@mantine/core'
+import { Alert, Stack, Text, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -275,10 +275,12 @@ function ProfilView() {
       tailleContenu="lg"
       classeContenu="page-publique-main"
     >
-      <Stack className="espace-utilisateur-shell" gap="lg">
+      <Stack className="espace-utilisateur-shell profil-page-shell" gap="lg">
+        <Text className="profil-page-fil-ariane">{t('profile.eyebrow')} · {t('profile.title')}</Text>
         <Title order={1} className="espace-utilisateur-titre">
           {titrePage}
         </Title>
+        <Text className="profil-page-description">{t('profile.description')}</Text>
 
         {chargement ? <EcranChargement /> : null}
 

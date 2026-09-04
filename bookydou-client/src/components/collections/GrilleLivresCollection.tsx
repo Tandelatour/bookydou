@@ -28,7 +28,6 @@ function GrilleLivresCollection({
           key={livre.livreId}
           className={`espace-utilisateur-carte collection-detail-carte-livre collection-detail-carte-livre-${tailleCartes}`}
           radius="xl"
-          style={livre.imageUrl ? { backgroundImage: `url("${livre.imageUrl}")` } : undefined}
           role="link"
           tabIndex={0}
           aria-label={livre.titre}
@@ -40,6 +39,18 @@ function GrilleLivresCollection({
             }
           }}
         >
+          {livre.imageUrl ? (
+            <img
+              className="collection-detail-carte-image"
+              src={livre.imageUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={(event) => {
+                event.currentTarget.style.display = 'none'
+              }}
+            />
+          ) : null}
           <div className="collection-detail-carte-contenu">
             <Text component="h3" className="collection-detail-carte-titre">
               {livre.titre}
