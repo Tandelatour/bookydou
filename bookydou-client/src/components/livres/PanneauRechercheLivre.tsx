@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
-import { PencilLine, ScanLine, Search } from 'lucide-react'
+import { Camera, PencilLine, ScanLine, Search } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { CreerLivreDto, LivreDto, SuggestionLivreDto } from '../../dto/livres/LivreDto'
@@ -29,6 +30,7 @@ type PanneauRechercheLivreProps = {
   suggestionsInstantanees: SuggestionLivreDto[]
   termeRecherche: string
   valeursSelectionnees: CreerLivreDto
+  selecteurCollection: ReactNode
 }
 
 function PanneauRechercheLivre({
@@ -50,6 +52,7 @@ function PanneauRechercheLivre({
   suggestionsInstantanees,
   termeRecherche,
   valeursSelectionnees,
+  selecteurCollection,
 }: PanneauRechercheLivreProps) {
   const { t } = useTranslation()
   const [menuSuggestionsOuvert, setMenuSuggestionsOuvert] = useState(false)
@@ -113,9 +116,10 @@ function PanneauRechercheLivre({
         <Button
           type="button"
           radius="xl"
-          variant="light"
           color="forest"
-          leftSection={<ScanLine size={18} aria-hidden="true" />}
+          size="lg"
+          leftSection={<Camera size={20} aria-hidden="true" />}
+          rightSection={<ScanLine size={20} aria-hidden="true" />}
           className="ajout-livre-bouton-scanner"
           onClick={() => {
             setScannerOuvert(true)
@@ -163,23 +167,24 @@ function PanneauRechercheLivre({
                   {' / '}
                   {extraireAnneePublication(livreExistant.datePublication) || t('bookDetail.notProvided')}
                 </Text>
-                <Group>
-                  <Button
-                    component={Link}
-                    to={`/livres/${livreExistant.livreId}`}
-                    radius="xl"
-                    variant="light"
-                    color="forest"
-                  >
-                    {t('books.openExisting')}
-                  </Button>
-                  {collectionId ? (
-                    <Button radius="xl" color="forest" onClick={() => void onAjouterLivreExistant()}>
-                      {t('books.addExistingToCollection')}
-                    </Button>
-                  ) : null}
-                </Group>
               </Stack>
+            </Group>
+            {selecteurCollection}
+            <Group>
+              <Button
+                component={Link}
+                to={`/livres/${livreExistant.livreId}`}
+                radius="xl"
+                variant="light"
+                color="forest"
+              >
+                {t('books.openExisting')}
+              </Button>
+              {collectionId ? (
+                <Button radius="xl" color="forest" onClick={() => void onAjouterLivreExistant()}>
+                  {t('books.addExistingToCollection')}
+                </Button>
+              ) : null}
             </Group>
           </Stack>
         </Paper>
@@ -227,31 +232,34 @@ function PanneauRechercheLivre({
               </Stack>
             </Group>
 
-            <Group className="ajout-livre-actions-selection">
-              {suggestionSelectionnee.estAjoutable ? (
+            <Stack gap="md">
+              {selecteurCollection}
+              <Group className="ajout-livre-actions-selection">
+                {suggestionSelectionnee.estAjoutable ? (
+                  <Button
+                    radius="xl"
+                    color="forest"
+                    loading={estEnCoursCreation}
+                    onClick={() => {
+                      void onCreerDepuisSelection()
+                    }}
+                  >
+                    {collectionId ? t('books.createAndAdd') : t('books.createAction')}
+                  </Button>
+                ) : (
+                  <Text className="espace-utilisateur-meta">{t('books.manualRequiredWithoutIsbn')}</Text>
+                )}
                 <Button
                   radius="xl"
+                  variant="light"
                   color="forest"
-                  loading={estEnCoursCreation}
-                  onClick={() => {
-                    void onCreerDepuisSelection()
-                  }}
+                  leftSection={<PencilLine size={18} aria-hidden="true" />}
+                  onClick={onCompleterManuellement}
                 >
-                  {collectionId ? t('books.createAndAdd') : t('books.createAction')}
+                  {t('books.completeManually')}
                 </Button>
-              ) : (
-                <Text className="espace-utilisateur-meta">{t('books.manualRequiredWithoutIsbn')}</Text>
-              )}
-              <Button
-                radius="xl"
-                variant="light"
-                color="forest"
-                leftSection={<PencilLine size={18} aria-hidden="true" />}
-                onClick={onCompleterManuellement}
-              >
-                {t('books.completeManually')}
-              </Button>
-            </Group>
+              </Group>
+            </Stack>
           </Stack>
         </Paper>
       ) : null}

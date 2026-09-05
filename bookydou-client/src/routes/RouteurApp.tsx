@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import TransitionVuesMobile from '../components/navigation/TransitionVuesMobile'
 import IndicateurChargement from '../components/public/IndicateurChargement'
 import RouteProtegee from '../components/public/RouteProtegee'
+import { chargerDetailCollectionView, chargerProfilView } from '../utils/chargementVues'
 import ConnexionView from '../views/ConnexionView'
 const AProposView = lazy(() => import('../views/AProposView'))
 const AccueilView = lazy(() => import('../views/AccueilView'))
@@ -10,7 +11,7 @@ const AccueilUtilisateurView = lazy(() => import('../views/AccueilUtilisateurVie
 const AjouterLivreView = lazy(() => import('../views/AjouterLivreView'))
 const ConfidentialiteView = lazy(() => import('../views/ConfidentialiteView'))
 const CookiesView = lazy(() => import('../views/CookiesView'))
-const DetailCollectionView = lazy(() => import('../views/DetailCollectionView'))
+const DetailCollectionView = lazy(chargerDetailCollectionView)
 const DetailLivreView = lazy(() => import('../views/DetailLivreView'))
 const ErreurRouteView = lazy(() => import('../views/ErreurRouteView'))
 const EditerLivreView = lazy(() => import('../views/EditerLivreView'))
@@ -20,7 +21,6 @@ const InscriptionView = lazy(() => import('../views/InscriptionView'))
 const MentionsLegalesView = lazy(() => import('../views/MentionsLegalesView'))
 const MesCollectionsView = lazy(() => import('../views/MesCollectionsView'))
 const PlanDuSiteView = lazy(() => import('../views/PlanDuSiteView'))
-import { chargerProfilView } from '../utils/chargementVues'
 const ProfilView = lazy(chargerProfilView)
 
 const elementErreurRoute = <ErreurRouteView />

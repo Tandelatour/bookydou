@@ -474,6 +474,12 @@
 .ajout-livre-bouton-scanner {
   grid-column: 1 / -1;
   width: 100%;
+  min-height: 3.5rem;
+  box-shadow: 0 10px 22px rgba(63, 101, 56, 0.22);
+}
+
+.ajout-livre-bouton-scanner:hover {
+  box-shadow: 0 14px 26px rgba(63, 101, 56, 0.3);
 }
 
 .scanner-isbn-apercu {
@@ -1623,7 +1629,7 @@
   }
 
   .ajout-livre-bouton-scanner {
-    min-height: 2.75rem;
+    min-height: 3.25rem;
   }
 
   .ajout-livre-actions-selection,

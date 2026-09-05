@@ -41,6 +41,25 @@ export function invaliderCacheCollections(): void {
   cacheCollections = null
 }
 
+export function obtenirCollectionsEnCache(): CollectionDto[] | null {
+  return cacheCollections
+}
+
+export function obtenirCollectionEnCache(collectionId: number): CollectionDetailDto | null {
+  const detailEnCache = cacheDetails.get(collectionId)
+
+  if (!detailEnCache) {
+    return null
+  }
+
+  if (detailEnCache.expireA > Date.now()) {
+    return detailEnCache.donnees
+  }
+
+  cacheDetails.delete(collectionId)
+  return null
+}
+
 export function invaliderCacheCollection(collectionId: number): void {
   cacheDetails.delete(collectionId)
   chargementsDetails.delete(collectionId)
@@ -188,14 +207,8 @@ export async function recupererCollectionParDefaut(): Promise<CollectionDetailDt
 }
 
 export function recupererCollection(collectionId: number): Promise<CollectionDetailDto> {
-  const detailEnCache = cacheDetails.get(collectionId)
-  if (detailEnCache) {
-    if (detailEnCache.expireA > Date.now()) {
-      return Promise.resolve(detailEnCache.donnees)
-    }
-
-    cacheDetails.delete(collectionId)
-  }
+  const detailEnCache = obtenirCollectionEnCache(collectionId)
+  if (detailEnCache) return Promise.resolve(detailEnCache)
 
   const chargementExistant = chargementsDetails.get(collectionId)
   if (chargementExistant) return chargementExistant

@@ -361,11 +361,6 @@ function AjouterLivreView() {
       <Stack className="espace-utilisateur-shell" gap="lg">
         <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
           <Stack gap="md">
-            <SelecteurCollectionAjoutLivre
-              collectionIdInitiale={collectionIdSelectionnee}
-              onCollectionIdChange={setCollectionIdSelectionnee}
-            />
-
             <SegmentedControl
               value={modeAjout}
               onChange={(valeur) => {
@@ -414,18 +409,30 @@ function AjouterLivreView() {
                 suggestionsInstantanees={suggestionsInstantanees}
                 termeRecherche={termeRecherche}
                 valeursSelectionnees={valeurs}
+                selecteurCollection={(
+                  <SelecteurCollectionAjoutLivre
+                    collectionIdInitiale={collectionIdSelectionnee}
+                    onCollectionIdChange={setCollectionIdSelectionnee}
+                  />
+                )}
               />
             ) : (
-              <FormulaireSaisieLivre
-                collectionId={collectionIdAffiche}
-                estEnCoursCreation={estEnCoursCreation}
-                estPreRempli={suggestionSelectionnee !== null}
-                imageCouverture={imageCouverture}
-                onImageCouvertureChange={setImageCouverture}
-                onSoumettre={soumettreLivre}
-                onValeursChange={setValeurs}
-                valeurs={valeurs}
-              />
+              <>
+                <SelecteurCollectionAjoutLivre
+                  collectionIdInitiale={collectionIdSelectionnee}
+                  onCollectionIdChange={setCollectionIdSelectionnee}
+                />
+                <FormulaireSaisieLivre
+                  collectionId={collectionIdAffiche}
+                  estEnCoursCreation={estEnCoursCreation}
+                  estPreRempli={suggestionSelectionnee !== null}
+                  imageCouverture={imageCouverture}
+                  onImageCouvertureChange={setImageCouverture}
+                  onSoumettre={soumettreLivre}
+                  onValeursChange={setValeurs}
+                  valeurs={valeurs}
+                />
+              </>
             )}
 
             {messageErreur ? (

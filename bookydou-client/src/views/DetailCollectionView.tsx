@@ -26,6 +26,8 @@ import {
   supprimerCollection,
   quitterCollectionPartagee,
   invaliderCacheCollections,
+  obtenirCollectionEnCache,
+  obtenirCollectionsEnCache,
 } from '../services/collections'
 import { ErreurLivresApi, modifierLivre } from '../services/livres'
 import '../styles/espace-utilisateur.css'
@@ -39,9 +41,11 @@ function DetailCollectionView() {
   const estAffichageMobile = useMediaQuery('(max-width: 48rem)')
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
   const utilisateur = useUtilisateurConnecte()
-  const [collection, setCollection] = useState<CollectionDetailDto | null>(null)
-  const [collections, setCollections] = useState<CollectionDto[]>([])
-  const [chargement, setChargement] = useState(true)
+  const collectionInitiale = obtenirCollectionEnCache(Number(collectionId))
+  const collectionsInitiales = obtenirCollectionsEnCache()
+  const [collection, setCollection] = useState<CollectionDetailDto | null>(collectionInitiale)
+  const [collections, setCollections] = useState<CollectionDto[]>(collectionsInitiales ?? [])
+  const [chargement, setChargement] = useState(!collectionInitiale)
   const [modeAffichage, setModeAffichage] = useState<ModeAffichageLivresCollection>('liste')
   const modeAffichageInitialisePour = useRef<number | null>(null)
   const [livresFiltres, setLivresFiltres] = useState<CollectionDetailDto['livres']>([])
@@ -72,7 +76,8 @@ function DetailCollectionView() {
 
   useEffect(() => {
     async function chargerCollection() {
-      setChargement(true)
+      const collectionEnCache = obtenirCollectionEnCache(Number(collectionId))
+      if (!collectionEnCache) setChargement(true)
       setMessageErreur(null)
 
       try {

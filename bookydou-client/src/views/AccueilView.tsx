@@ -26,10 +26,10 @@ function AccueilView() {
     <MainView
       banniere={(
         <>
+          <BanniereAccueil onVoirFonctionnalites={faireDefilerVersFonctionnalites} />
           <div className="installation-pwa-mobile">
             <InstallationPwa />
           </div>
-          <BanniereAccueil onVoirFonctionnalites={faireDefilerVersFonctionnalites} />
         </>
       )}
       tailleContenu="xl"

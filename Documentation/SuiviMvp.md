@@ -233,7 +233,10 @@ Le reste a faire se concentre surtout sur :
 - Les onglets d’installation PWA utilisent désormais les icônes de marque Android et Apple fournies par `@icons-pack/react-simple-icons`.
 - Sur mobile, l’encadré d’installation PWA est affiché avant les contenus de l’accueil ; sur ordinateur, il reste en bas de la page.
 - La migration `20260904155341_AjouterComptageInstallationsPwa` a été appliquée à la base configurée en Release le 4 septembre 2026.
-- La page de connexion s’affiche désormais immédiatement après un rafraîchissement ; la vérification de session se poursuit sans écran de chargement bloquant et ne redirige que les utilisateurs déjà connectés.
+- La page de connexion attend désormais la vérification initiale de session avant de s’afficher : une session encore valide ouvre directement la bibliothèque, sans montrer brièvement le formulaire de connexion.
+- Au lancement de la PWA, la vue et les données de la collection cible sont préchargées en parallèle après la restauration de session. Un unique écran de démarrage reste affiché pendant cet aiguillage afin d’éviter une succession de flashs visuels.
+- Dans le parcours d’ajout mobile, le scan par caméra est désormais l’action principale. Le choix de collection est déplacé au niveau du livre trouvé, juste avant son ajout, afin de ne pas alourdir la première étape.
+- Dans la navigation PWA, l’état actif du bouton central d’ajout est désormais indiqué par une teinte légère sur le bouton lui-même, sans encadré rectangulaire autour.
 - L’animation de chargement plein écran est désormais réservée à la restauration initiale de session. Les chargements de contenus, formulaires et connexion conservent l’écran courant avec un indicateur discret.
 - L’encadré d’installation PWA ne peut plus être fermé et reste affiché tant que l’application n’est pas installée.
 - Sur ordinateur, l’encadré d’installation PWA intègre désormais en grand un téléphone présentant la bibliothèque Bookydou ; il est masqué sur mobile pour conserver un accès direct à l’installation.
@@ -253,6 +256,9 @@ Le reste a faire se concentre surtout sur :
 - L’accueil utilise désormais deux familles typographiques cohérentes : Afacad pour les textes et EB Garamond pour les titres.
 - Le titre de l’encadré PWA de l’accueil utilise désormais la même police de titre que les autres titres de la page.
 - Le bouton d’installation est légèrement décalé pour respirer davantage sous le texte.
+- Dans le navigateur mobile, l’encadré d’installation est désormais placé juste sous le premier bloc d’accueil.
+- L’illustration du téléphone et du livre reste désormais visible dans l’encadré mobile, avec un format adapté à la largeur du téléphone.
+- Le téléphone de l’encadré mobile est légèrement incliné pour reprendre le traitement visuel de la version ordinateur.
 - Les onglets Android et Apple ainsi que leurs libellés sont agrandis pour une meilleure lisibilité.
 - Les textes des onglets d’installation sont étoffés avec les étapes Apple et une solution manuelle Android lorsque le navigateur ne propose pas directement le bouton.
 - Le livre ouvert décoratif est agrandi davantage derrière le téléphone.

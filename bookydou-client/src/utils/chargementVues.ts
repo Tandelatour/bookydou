@@ -5,3 +5,7 @@ export function chargerProfilView() {
 export function prechargerProfilView(): void {
   void chargerProfilView()
 }
+
+export function chargerDetailCollectionView() {
+  return import('../views/DetailCollectionView')
+}
