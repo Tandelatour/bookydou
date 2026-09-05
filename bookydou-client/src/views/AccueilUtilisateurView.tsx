@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import EcranChargement from '../components/public/EcranChargement'
+import IndicateurChargement from '../components/public/IndicateurChargement'
 import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
 import { ErreurCollectionsApi, listerCollections } from '../services/collections'
 
@@ -34,7 +34,7 @@ function AccueilUtilisateurView() {
     if (utilisateur) void ouvrirCollection()
   }, [actualiserUtilisateurConnecte, navigate, utilisateur])
 
-  return <EcranChargement delaiMs={0} />
+  return <IndicateurChargement hauteurMinimale="100svh" />
 }
 
 export default AccueilUtilisateurView

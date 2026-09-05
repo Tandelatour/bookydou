@@ -11,7 +11,6 @@ import {
 } from '../../services/authentification'
 import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
 import BoutonsConnexionExterne from './BoutonsConnexionExterne'
-import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../public/EcranChargement'
 
 type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, string>>
 
@@ -100,12 +99,8 @@ function FormulaireConnexion() {
     }
   }
 
-  if (estEnCoursConnexion) {
-    return <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} />
-  }
-
   return (
-    <form onSubmit={soumettreFormulaire} noValidate>
+    <form onSubmit={soumettreFormulaire} noValidate aria-busy={estEnCoursConnexion}>
       <Stack gap="md" className="connexion-formulaire-simple">
         <TextInput
           label={t('signIn.form.fields.login.label')}

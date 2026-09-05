@@ -4,14 +4,13 @@
   },
   "pwa": {
     "installTitle": "Installer l’application Bookydou",
-    "installDescription": "Ajoutez Bookydou à votre écran d’accueil.",
+    "installDescription": "Installez Bookydou sur votre téléphone pour retrouver votre bibliothèque rapidement, comme avec une application.",
     "installButton": "Installer l’application",
-    "androidInstructions": "L’installation sera proposée dès que votre navigateur sera prêt.",
-    "iphoneInstructions": "Dans Safari, ouvrez le bouton Partager puis choisissez « Sur l’écran d’accueil ».",
+    "androidInstructions": "Si le bouton n’apparaît pas, ouvrez le menu de votre navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+    "iphoneInstructions": "Dans Safari, touchez Partager, choisissez « Sur l’écran d’accueil », puis confirmez avec Ajouter. L’icône Bookydou sera ensuite disponible comme une application.",
     "android": "Android",
     "apple": "Apple",
-    "platformsLabel": "Choisir mon téléphone",
-    "close": "Fermer la proposition d’installation"
+    "platformsLabel": "Choisir mon téléphone"
   },
   "header": {
     "homeAriaLabel": "Accueil de Bookydou",

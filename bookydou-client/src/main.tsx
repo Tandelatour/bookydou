@@ -51,7 +51,7 @@ const theme = createTheme({
   primaryColor: 'forest',
   autoContrast: true,
   defaultRadius: 'md',
-  fontFamily: '"Marcellus", serif',
+  fontFamily: '"Afacad", sans-serif',
   headings: {
     fontFamily: '"EB Garamond", serif',
     fontWeight: '400',

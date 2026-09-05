@@ -4,14 +4,13 @@
              },
     "pwa":  {
                  "installTitle":  "Install the Bookydou app",
-                 "installDescription":  "Add Bookydou to your home screen.",
+                 "installDescription":  "Install Bookydou on your phone to quickly find your library, just like an app.",
                  "installButton":  "Install the app",
-                 "androidInstructions":  "Installation will be available as soon as your browser is ready.",
-                 "iphoneInstructions":  "In Safari, open the Share button, then choose “Add to Home Screen”.",
+                 "androidInstructions":  "If the button does not appear, open your browser menu and choose “Install app” or “Add to Home screen”.",
+                 "iphoneInstructions":  "In Safari, tap Share, choose “Add to Home Screen”, then confirm with Add. The Bookydou icon will then be available like an app.",
                  "android":  "Android",
                  "apple":  "Apple",
-                 "platformsLabel":  "Choose my phone",
-                 "close":  "Close the installation prompt"
+                 "platformsLabel":  "Choose my phone"
              },
     "header":  {
                    "homeAriaLabel":  "Bookydou home",

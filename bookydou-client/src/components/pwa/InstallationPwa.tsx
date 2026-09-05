@@ -18,9 +18,11 @@ function InstallationPwa() {
 
   return (
     <Paper className="installation-pwa" radius="lg" withBorder>
+
       <Group align="stretch" gap="lg" wrap="nowrap">
         <div className="installation-pwa-apercu" aria-hidden="true">
-          <img src="/imageSite/telephone-installation-pwa.png" alt="" />
+          <img className="installation-pwa-livre" src="/imageSite/livreFond.png" alt="" />
+          <img src="/imageSite/telephone-bibliotheque-bookydou.png" alt="" />
         </div>
         <div className="installation-pwa-corps">
           <Group align="center" gap="lg" wrap="nowrap">

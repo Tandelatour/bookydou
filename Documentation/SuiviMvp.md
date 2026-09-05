@@ -234,9 +234,28 @@ Le reste a faire se concentre surtout sur :
 - Sur mobile, l’encadré d’installation PWA est affiché avant les contenus de l’accueil ; sur ordinateur, il reste en bas de la page.
 - La migration `20260904155341_AjouterComptageInstallationsPwa` a été appliquée à la base configurée en Release le 4 septembre 2026.
 - La page de connexion s’affiche désormais immédiatement après un rafraîchissement ; la vérification de session se poursuit sans écran de chargement bloquant et ne redirige que les utilisateurs déjà connectés.
+- L’animation de chargement plein écran est désormais réservée à la restauration initiale de session. Les chargements de contenus, formulaires et connexion conservent l’écran courant avec un indicateur discret.
 - L’encadré d’installation PWA ne peut plus être fermé et reste affiché tant que l’application n’est pas installée.
 - Sur ordinateur, l’encadré d’installation PWA intègre désormais en grand un téléphone présentant la bibliothèque Bookydou ; il est masqué sur mobile pour conserver un accès direct à l’installation.
 - Le téléphone de l’encadré d’installation PWA est désormais affiché sans fond décoratif.
+- Le téléphone affiché dans l’encadré d’installation PWA utilise le visuel PNG source fourni, conservé sans modification et avec sa transparence.
+- L’encadré d’installation sur ordinateur met désormais le téléphone en scène dans un format équilibré, avec une légère inclinaison, une ombre et un décor vert discret, sans modifier le visuel source.
+- Le contenu d’installation sur ordinateur est désormais intégré directement au fond de l’encadré, sans panneau blanc secondaire.
+- Le fond global de l’encadré d’installation sur ordinateur est transparent ; le panneau de texte et d’actions reprend un fond blanc. Le téléphone et son ombre sont affichés en entier.
+- La typographie du panneau d’installation sur ordinateur est agrandie afin de rester cohérente avec le reste de l’interface.
+- Le rectangle décoratif derrière le téléphone a été retiré de l’encadré d’installation sur ordinateur.
+- L’image transparente `livreFond` est remise en grand derrière le téléphone dans l’encadré d’installation.
+- Le téléphone et le livre décoratif ont été réduits pour retrouver un équilibre visuel dans l’encadré.
+- Les dimensions précédentes du téléphone et du livre décoratif sont rétablies.
+- Le cercle vert décoratif est agrandi et décalé derrière le téléphone et le livre.
+- L’opacité du cercle vert décoratif est renforcée pour améliorer sa visibilité.
+- La partie droite de l’encadré d’installation est désormais plus large et plus lisible, avec un titre agrandi.
+- L’accueil utilise désormais deux familles typographiques cohérentes : Afacad pour les textes et EB Garamond pour les titres.
+- Le titre de l’encadré PWA de l’accueil utilise désormais la même police de titre que les autres titres de la page.
+- Le bouton d’installation est légèrement décalé pour respirer davantage sous le texte.
+- Les onglets Android et Apple ainsi que leurs libellés sont agrandis pour une meilleure lisibilité.
+- Les textes des onglets d’installation sont étoffés avec les étapes Apple et une solution manuelle Android lorsque le navigateur ne propose pas directement le bouton.
+- Le livre ouvert décoratif est agrandi davantage derrière le téléphone.
 - La recherche par ISBN filtre désormais strictement les éditions ne contenant pas l'ISBN demandé chez les fournisseurs externes ; la validation fonctionnelle reste à effectuer.
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.

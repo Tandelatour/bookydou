@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import ModalRecadrageImageProfil from '../components/profil/ModalRecadrageImageProfil'
-import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
+import IndicateurChargement from '../components/public/IndicateurChargement'
 import VueEditionProfil from '../components/profil/VueEditionProfil'
 import VueLectureProfil from '../components/profil/VueLectureProfil'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
@@ -282,7 +282,7 @@ function ProfilView() {
         </Title>
         <Text className="profil-page-description">{t('profile.description')}</Text>
 
-        {chargement ? <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} /> : null}
+        {chargement ? <IndicateurChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

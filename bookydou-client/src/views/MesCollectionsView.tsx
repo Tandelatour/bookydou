@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import type { CollectionDto } from '../dto/collections/CollectionDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
+import IndicateurChargement from '../components/public/IndicateurChargement'
 import {
   definirCollectionParDefaut,
   ErreurCollectionsApi,
@@ -165,7 +165,7 @@ function MesCollectionsView() {
           {t('collections.create')}
         </Button>
 
-        {chargement ? <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} /> : null}
+        {chargement ? <IndicateurChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">

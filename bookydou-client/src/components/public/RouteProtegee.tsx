@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
-import EcranChargement from './EcranChargement'
+import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from './EcranChargement'
 
 type RouteProtegeeProps = {
   children: ReactNode
@@ -15,7 +15,7 @@ function RouteProtegee({ children }: RouteProtegeeProps) {
   const { actualiserUtilisateurConnecte, erreurRestaurationSession, sessionChargee, utilisateurConnecte } = useSessionUtilisateur()
 
   if (!sessionChargee) {
-    return <EcranChargement delaiMs={0} />
+    return <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} />
   }
 
   if (erreurRestaurationSession) {
