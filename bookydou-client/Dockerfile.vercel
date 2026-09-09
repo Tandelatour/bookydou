@@ -12,5 +12,8 @@ FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=compilation /app/dist /usr/share/nginx/html
+COPY configuration-runtime.template.js /usr/share/nginx/html/configuration-runtime.template.js
+COPY configurer-configuration-runtime.sh /docker-entrypoint.d/40-configurer-configuration-runtime.sh
+RUN chmod +x /docker-entrypoint.d/40-configurer-configuration-runtime.sh
 
 EXPOSE 80

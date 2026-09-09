@@ -2,11 +2,28 @@ import { initializeApp } from 'firebase/app'
 import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { synchroniserCompteCache } from './cacheRequetesApi'
 
+interface ConfigurationFirebaseRuntime {
+  apiKey?: string
+  authDomain?: string
+  projectId?: string
+  appId?: string
+}
+
+declare global {
+  interface Window {
+    configurationBookydou?: {
+      firebase?: ConfigurationFirebaseRuntime
+    }
+  }
+}
+
+const configurationFirebaseRuntime = window.configurationBookydou?.firebase
+
 const configurationFirebase = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: configurationFirebaseRuntime?.apiKey ?? import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: configurationFirebaseRuntime?.authDomain ?? import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: configurationFirebaseRuntime?.projectId ?? import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: configurationFirebaseRuntime?.appId ?? import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
 if (Object.values(configurationFirebase).some((valeur) => !valeur)) {

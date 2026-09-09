@@ -193,7 +193,9 @@ Le reste a faire se concentre surtout sur :
 - L’authentification locale par cookie et les mots de passe MariaDB ont été remplacés par Firebase Authentication. L’API vérifie les jetons Firebase et associe leur `uid` aux profils Bookydou. Aucune migration de comptes n’est prévue, conformément au choix de repartir sans utilisateurs déployés.
 - Les droits de collection sont appliqués par l’API : un membre en lecture consulte seulement, un membre en enrichissement peut ajouter ou retirer un livre de la collection, et seul un gestionnaire peut supprimer la collection ou gérer son partage. La validation fonctionnelle entre deux comptes reste à effectuer.
 - La suppression d’un compte masque ses collections, retire ses accès partagés et ses états de lecture, annule ses invitations en attente et efface son profil. Une reconnexion avec la même identité Firebase crée un nouveau compte Bookydou vide avec une bibliothèque par défaut ; les anciennes données ne sont pas restaurées.
-- L’historique EF Core a été remplacé par une migration initiale unique qui reflète le modèle courant. Son application à une base locale reste conditionnée à la configuration locale de MariaDB ; aucune base distante n’est visée.
+- L’historique EF Core conserve les migrations incrémentales déjà appliquées, jusqu’à `20260909101655_RemplacerAuthentificationParFirebase`, qui reflète le modèle courant. Leur application à une base locale reste conditionnée à la configuration locale de MariaDB ; aucune base distante n’est visée.
+- La migration `20260909101655_RemplacerAuthentificationParFirebase` a été appliquée à la base configurée le 9 septembre 2026.
+- La base configurée a été recréée vierge le 9 septembre 2026, puis reconstruite intégralement par la chaîne de migrations EF Core. Les données Bookydou antérieures ne sont pas conservées.
 
 - La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
 - La proposition d’installation de l’application est aussi visible sur ordinateur afin de signaler l’existence de la version téléphone ; sa validation fonctionnelle reste à effectuer.
@@ -284,6 +286,7 @@ Le reste a faire se concentre surtout sur :
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
 - La configuration de deploiement Vercel avec services Docker pour le client et l'API est presente ; le Framework Preset Vercel doit etre regle sur `Services` et la validation fonctionnelle en production reste a effectuer.
+- La configuration Firebase publique du client est désormais générée au démarrage du conteneur Vercel, afin que les variables `VITE_FIREBASE_*` soient disponibles malgré la compilation Vite dans l'image Docker ; la validation fonctionnelle en production reste à effectuer.
 - Le pipeline GitLab et les rôles d'agents sont désormais décrits dans `Documentation/Automatisation/`; sa mise en service dépend encore de la configuration du projet GitLab, du runner et des variables Vercel.
 - Les cles de protection des cookies d'authentification sont desormais persistees dans MariaDB afin de rester valides entre les instances Vercel ; la migration a ete appliquee a la base de production.
 - La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.
