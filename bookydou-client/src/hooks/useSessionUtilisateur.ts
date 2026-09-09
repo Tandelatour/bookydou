@@ -26,7 +26,6 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
   const [sessionChargee, setSessionChargee] = useState(false)
   const [erreurRestaurationSession, setErreurRestaurationSession] = useState(false)
   const utilisateurConnecteRef = useRef<UtilisateurConnecteDto | null>(null)
-  const chargementInitialLance = useRef(false)
 
   const actualiserUtilisateurConnecte = useCallback(async () => {
     setErreurRestaurationSession(false)
@@ -60,11 +59,6 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
   }, [])
 
   useEffect(() => {
-    if (chargementInitialLance.current) {
-      return
-    }
-
-    chargementInitialLance.current = true
     const arreterObservation = observerAuthentificationFirebase(() => {
       void actualiserUtilisateurConnecte()
     })

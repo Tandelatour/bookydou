@@ -287,6 +287,8 @@ Le reste a faire se concentre surtout sur :
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
 - La configuration de deploiement Vercel avec services Docker pour le client et l'API est presente ; le Framework Preset Vercel doit etre regle sur `Services` et la validation fonctionnelle en production reste a effectuer.
 - La configuration Firebase publique du client est désormais générée au démarrage du conteneur Vercel, afin que les variables `VITE_FIREBASE_*` soient disponibles malgré la compilation Vite dans l'image Docker ; la validation fonctionnelle en production reste à effectuer.
+- L’observation initiale de Firebase Authentication reste active en développement avec React Strict Mode, afin que l’écran de connexion soit affiché après la restauration de session ; la validation fonctionnelle reste à effectuer.
+- La restauration initiale de session avant l’affichage de la connexion utilise l’écran de chargement plein écran au fond uni Bookydou ; la validation visuelle reste à effectuer.
 - Le pipeline GitLab et les rôles d'agents sont désormais décrits dans `Documentation/Automatisation/`; sa mise en service dépend encore de la configuration du projet GitLab, du runner et des variables Vercel.
 - Les cles de protection des cookies d'authentification sont desormais persistees dans MariaDB afin de rester valides entre les instances Vercel ; la migration a ete appliquee a la base de production.
 - La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.
