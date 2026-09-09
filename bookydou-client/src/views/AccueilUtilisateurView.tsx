@@ -44,7 +44,7 @@ function AccueilUtilisateurView() {
     if (utilisateur) void ouvrirCollection()
   }, [actualiserUtilisateurConnecte, navigate, utilisateur])
 
-  return <EcranChargement delaiMs={0} />
+  return <EcranChargement delaiMs={0} pleinEcran />
 }
 
 export default AccueilUtilisateurView

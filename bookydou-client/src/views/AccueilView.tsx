@@ -11,9 +11,9 @@ import MainView from './MainView'
 
 function AccueilView() {
   const { t } = useTranslation()
-  const referenceSectionFonctionnalites = useRef<HTMLDivElement | null>(null)
+  const referenceSectionFonctionnalites = useRef<HTMLElement | null>(null)
   const imageLivres = useVisibiliteProche<HTMLDivElement>()
-  const imageRayons = useVisibiliteProche<HTMLDivElement>()
+  const sectionFonctionnalites = useVisibiliteProche<HTMLElement>('0px 0px -8% 0px')
 
   const faireDefilerVersFonctionnalites = () => {
     referenceSectionFonctionnalites.current?.scrollIntoView({
@@ -43,19 +43,21 @@ function AccueilView() {
       />
 
       <section
-        className="features-section"
+        ref={(element) => {
+          referenceSectionFonctionnalites.current = element
+          sectionFonctionnalites.referenceElement.current = element
+        }}
+        className={`features-section${sectionFonctionnalites.estVisible ? ' features-section-visible' : ''}`}
         id="fonctionnalites"
-        ref={referenceSectionFonctionnalites}
       >
         <div className="features-grille">
           <div
-            ref={imageRayons.referenceElement}
-            className={`accueil-image-illustrative${imageRayons.estVisible ? ' accueil-image-illustrative-rayons' : ''}`}
+            className={`accueil-image-illustrative animation-revelation animation-revelation-image${sectionFonctionnalites.estVisible ? ' accueil-image-illustrative-rayons' : ''}`}
             aria-hidden="true"
           />
 
-          <Stack gap="lg" className="features-contenu">
-            <div>
+          <Stack gap="lg" className="features-contenu animation-revelation animation-revelation-contenu">
+            <div className="animation-revelation animation-revelation-titre">
               <Title order={2} className="section-title">
                 {t('features.sectionTitle')}
               </Title>
@@ -63,11 +65,12 @@ function AccueilView() {
             </div>
 
             <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
-              {definitionsFonctionnalitesAccueil.map((fonctionnalite) => (
+              {definitionsFonctionnalitesAccueil.map((fonctionnalite, indexFonctionnalite) => (
                 <CarteFonctionnalite
                   key={fonctionnalite.cle}
                   description={t(`features.items.${fonctionnalite.cle}.description`)}
                   icone={fonctionnalite.icone}
+                  ordreAnimation={indexFonctionnalite + 1}
                   titre={t(`features.items.${fonctionnalite.cle}.title`)}
                 />
               ))}

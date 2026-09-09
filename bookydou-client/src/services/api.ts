@@ -1,3 +1,5 @@
+import { invaliderCacheRequetesApi, recupererReponseMemorisee, synchroniserCompteCache } from './cacheRequetesApi'
+
 export type CorpsErreurApi = {
   detail?: string
   errors?: Record<string, string[]>
@@ -49,9 +51,30 @@ export async function envoyerRequeteApi(
     headers.set('Accept', 'application/json')
   }
 
-  return fetch(`${API_BASE_URL}${chemin}`, {
+  const compte = authentificationFirebase.currentUser
+  synchroniserCompteCache(compte)
+  const jeton = await compte?.getIdToken()
+  if (compte !== authentificationFirebase.currentUser) {
+    throw new Error('Le compte a changé pendant le chargement.')
+  }
+  if (jeton) {
+    headers.set('Authorization', `Bearer ${jeton}`)
+  }
+
+  const charger = () => fetch(`${API_BASE_URL}${chemin}`, {
     ...init,
-    credentials: 'include',
     headers,
   })
+  const methode = (init.method ?? 'GET').toUpperCase()
+  if (methode !== 'GET' && methode !== 'HEAD') {
+    invaliderCacheRequetesApi()
+    try { return await charger() }
+    finally { invaliderCacheRequetesApi() }
+  }
+  const lectureMemorisable = /^\/(collections(?:\/(?:\d+|defaut))?|livres\/\d+)$/.test(chemin)
+  if (compte && methode === 'GET' && lectureMemorisable && !init.signal && !init.cache && !init.headers) {
+    return recupererReponseMemorisee(chemin, charger)
+  }
+  return charger()
 }
+import { authentificationFirebase } from './firebase'

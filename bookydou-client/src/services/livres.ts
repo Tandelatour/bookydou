@@ -1,3 +1,4 @@
+import { invaliderCacheRequetesApi } from './cacheRequetesApi'
 import type {
   CreerLivreApiDto,
   LivreDto,
@@ -24,11 +25,14 @@ export class ErreurLivresApi extends Error {
   }
 }
 
+const dureeCacheLivresMs = 120_000
 const cacheLivres = new Map<number, { donnees: LivreDto, expireA: number }>()
-const dureeCacheLivresMs = 30_000
+const chargementsLivres = new Map<number, Promise<LivreDto>>()
 
 export function invaliderCacheLivre(livreId: number): void {
   cacheLivres.delete(livreId)
+  chargementsLivres.delete(livreId)
+  invaliderCacheRequetesApi()
 }
 
 function estErreurAnnulation(erreur: unknown) {
@@ -69,14 +73,26 @@ function normaliserResultatRecherche(resultat: ResultatRechercheLivreDto): Resul
 
 export async function recupererLivre(livreId: number): Promise<LivreDto> {
   const livreEnCache = cacheLivres.get(livreId)
-  if (livreEnCache) {
-    if (livreEnCache.expireA > Date.now()) {
-      return livreEnCache.donnees
-    }
+  if (livreEnCache && livreEnCache.expireA > Date.now()) {
+    return livreEnCache.donnees
+  }
+  cacheLivres.delete(livreId)
 
-    cacheLivres.delete(livreId)
+  const chargementExistant = chargementsLivres.get(livreId)
+  if (chargementExistant) {
+    return chargementExistant
   }
 
+  const chargement = chargerLivre(livreId)
+  chargementsLivres.set(livreId, chargement)
+  void chargement.then(
+    () => chargementsLivres.delete(livreId),
+    () => chargementsLivres.delete(livreId),
+  )
+  return chargement
+}
+
+async function chargerLivre(livreId: number): Promise<LivreDto> {
   let response: Response
 
   try {
@@ -90,7 +106,7 @@ export async function recupererLivre(livreId: number): Promise<LivreDto> {
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
-    cacheLivres.set(livre.livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
     return livre
   }
 
@@ -120,7 +136,6 @@ export async function creerLivre(donnees: CreerLivreApiDto): Promise<LivreDto> {
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
-    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
     return livre
   }
 
@@ -153,7 +168,6 @@ export async function modifierLivre(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
-    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
     return livre
   }
 
@@ -186,7 +200,6 @@ export async function televerserImageCouverture(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
-    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
     return livre
   }
 

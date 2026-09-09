@@ -36,6 +36,9 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
             entity.HasIndex(utilisateur => utilisateur.Email)
                 .IsUnique();
 
+            entity.HasIndex(utilisateur => utilisateur.FirebaseUid)
+                .IsUnique();
+
             entity.HasIndex(utilisateur => utilisateur.Login)
                 .IsUnique();
 
@@ -43,12 +46,12 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
                 .HasMaxLength(255)
                 .IsRequired();
 
-            entity.Property(utilisateur => utilisateur.Login)
-                .HasMaxLength(50)
+            entity.Property(utilisateur => utilisateur.FirebaseUid)
+                .HasMaxLength(128)
                 .IsRequired();
 
-            entity.Property(utilisateur => utilisateur.MotDePasseHash)
-                .HasMaxLength(500)
+            entity.Property(utilisateur => utilisateur.Login)
+                .HasMaxLength(50)
                 .IsRequired();
 
             entity.Property(utilisateur => utilisateur.Nom)

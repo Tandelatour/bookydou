@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { InscriptionUtilisateurDto } from '../../dto/utilisateurs/InscriptionUtilisateurDto'
 import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
-import { ErreurInscriptionApi, inscrireUtilisateur } from '../../services/utilisateurs'
+import { ErreurAuthentificationApi, connecterAvecGoogle, inscrireAvecFirebase } from '../../services/authentification'
 import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
 import BoutonsConnexionExterne from '../connexion/BoutonsConnexionExterne'
 import {
@@ -160,14 +160,18 @@ function FormulaireInscription() {
     setMessageErreurGlobal(null)
 
     try {
-      const utilisateur = await inscrireUtilisateur(valeursNettoyees)
+      const utilisateur = await inscrireAvecFirebase(
+        valeursNettoyees.email,
+        valeursNettoyees.motDePasse,
+        valeursNettoyees.login,
+        seSouvenirDeMoi,
+      )
 
       definirUtilisateurConnecte(utilisateur)
       void navigate('/accueil-utilisateur', { replace: true })
     }
     catch (erreur) {
-      if (erreur instanceof ErreurInscriptionApi) {
-        setErreursFormulaire(erreur.erreursParChamp)
+      if (erreur instanceof ErreurAuthentificationApi) {
         setMessageErreurGlobal(erreur.message)
       }
       else {
@@ -303,9 +307,12 @@ function FormulaireInscription() {
         />
 
         <BoutonsConnexionExterne
-          retour="/inscription"
-          seSouvenirDeMoi={seSouvenirDeMoi}
           texteGoogle={t('authExternal.google')}
+          onConnexionGoogle={async () => {
+            const utilisateur = await connecterAvecGoogle(seSouvenirDeMoi)
+            definirUtilisateurConnecte(utilisateur)
+            void navigate('/accueil-utilisateur', { replace: true })
+          }}
         />
       </Stack>
     </form>

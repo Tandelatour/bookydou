@@ -406,6 +406,11 @@ namespace Bookydou.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("FirebaseUid")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
                     b.Property<byte[]>("ImageProfilDonnees")
                         .HasColumnType("longblob");
 
@@ -422,11 +427,6 @@ namespace Bookydou.Api.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<string>("MotDePasseHash")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
-
                     b.Property<string>("Nom")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
@@ -440,6 +440,9 @@ namespace Bookydou.Api.Migrations
                     b.HasIndex("CollectionParDefautId");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("FirebaseUid")
                         .IsUnique();
 
                     b.HasIndex("Login")

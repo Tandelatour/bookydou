@@ -1,4 +1,5 @@
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
+import { deleteUser } from 'firebase/auth'
 import type { UtilisateurSuggestionDto } from '../dto/utilisateurs/UtilisateurSuggestionDto'
 import type { InscriptionUtilisateurDto } from '../dto/utilisateurs/InscriptionUtilisateurDto'
 import type {
@@ -13,6 +14,7 @@ import {
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
+import { authentificationFirebase } from './firebase'
 
 type ChampInscription = keyof InscriptionUtilisateurDto
 type ChampProfil = keyof ModifierUtilisateurDto
@@ -267,6 +269,9 @@ export async function changerMotDePasseUtilisateur(
   }
 
   if (response.ok) {
+    if (authentificationFirebase.currentUser) {
+      await deleteUser(authentificationFirebase.currentUser)
+    }
     return
   }
 

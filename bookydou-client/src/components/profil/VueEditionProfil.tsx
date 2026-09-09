@@ -1,49 +1,36 @@
-import { Avatar, Button, FileInput, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Avatar, Button, FileInput, Group, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { ChangerMotDePasseUtilisateurDto, ModifierUtilisateurDto } from '../../dto/utilisateurs/ProfilUtilisateurDto'
+import type { ModifierUtilisateurDto } from '../../dto/utilisateurs/ProfilUtilisateurDto'
 
 type VueEditionProfilProps = {
-  estEnCoursMotDePasse: boolean
   estEnCoursProfil: boolean
   estEnCoursSuppression: boolean
   fichierImageProfil: File | null
   imageProfilUrlAffichee: string | null
-  messageSuccesMotDePasse: string | null
   messageSuccesProfil: string | null
   onAnnuler: () => void
-  onChangerChampMotDePasse: (
-    champ: keyof ChangerMotDePasseUtilisateurDto,
-    valeur: string,
-  ) => void
   onChangerChampProfil: (
     champ: keyof ModifierUtilisateurDto,
     valeur: string,
   ) => void
   onChangerImageProfil: (fichier: File | null) => void
-  onSoumettreMotDePasse: (event: React.FormEvent<HTMLFormElement>) => Promise<void>
   onSoumettreProfil: (event: React.FormEvent<HTMLFormElement>) => Promise<void>
   onSupprimerCompte: () => Promise<void>
-  valeursMotDePasse: ChangerMotDePasseUtilisateurDto
   valeursProfil: ModifierUtilisateurDto
 }
 
 function VueEditionProfil({
-  estEnCoursMotDePasse,
   estEnCoursProfil,
   estEnCoursSuppression,
   fichierImageProfil,
   imageProfilUrlAffichee,
-  messageSuccesMotDePasse,
   messageSuccesProfil,
   onAnnuler,
-  onChangerChampMotDePasse,
   onChangerChampProfil,
   onChangerImageProfil,
-  onSoumettreMotDePasse,
   onSoumettreProfil,
   onSupprimerCompte,
-  valeursMotDePasse,
   valeursProfil,
 }: VueEditionProfilProps) {
   const { t } = useTranslation()
@@ -91,9 +78,7 @@ function VueEditionProfil({
             <TextInput
               label={t('profile.fields.email')}
               value={valeursProfil.email}
-              onChange={(event) => {
-                onChangerChampProfil('email', event.currentTarget.value)
-              }}
+              readOnly
               radius="xl"
             />
             <TextInput
@@ -124,46 +109,6 @@ function VueEditionProfil({
             <Group justify="flex-start">
               <Button type="submit" radius="xl" color="forest" loading={estEnCoursProfil}>
                 {t('profile.save')}
-              </Button>
-            </Group>
-          </Stack>
-        </form>
-      </Paper>
-
-      <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
-        <form onSubmit={(event) => void onSoumettreMotDePasse(event)}>
-          <Stack gap="md">
-            <Title order={2} className="espace-utilisateur-titre">
-              {t('profile.passwordSection')}
-            </Title>
-            <PasswordInput
-              label={t('profile.passwordFields.current')}
-              value={valeursMotDePasse.motDePasseActuel}
-              onChange={(event) => {
-                onChangerChampMotDePasse('motDePasseActuel', event.currentTarget.value)
-              }}
-              radius="xl"
-            />
-            <PasswordInput
-              label={t('profile.passwordFields.new')}
-              value={valeursMotDePasse.nouveauMotDePasse}
-              onChange={(event) => {
-                onChangerChampMotDePasse('nouveauMotDePasse', event.currentTarget.value)
-              }}
-              radius="xl"
-            />
-            <PasswordInput
-              label={t('profile.passwordFields.confirm')}
-              value={valeursMotDePasse.confirmerNouveauMotDePasse}
-              onChange={(event) => {
-                onChangerChampMotDePasse('confirmerNouveauMotDePasse', event.currentTarget.value)
-              }}
-              radius="xl"
-            />
-            {messageSuccesMotDePasse ? <Text className="espace-utilisateur-succes">{messageSuccesMotDePasse}</Text> : null}
-            <Group justify="flex-start">
-              <Button type="submit" radius="xl" color="forest" loading={estEnCoursMotDePasse}>
-                {t('profile.changePassword')}
               </Button>
             </Group>
           </Stack>

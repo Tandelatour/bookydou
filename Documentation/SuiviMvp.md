@@ -22,15 +22,15 @@ Le reste a faire se concentre surtout sur :
 
 ### Compte utilisateur
 
-- [x] Inscription utilisateur.
-- [x] Connexion utilisateur.
-- [x] Deconnexion cote client et cote API.
+- [ ] Inscription utilisateur par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
+- [ ] Connexion utilisateur par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
+- [ ] Déconnexion côté client Firebase (validation fonctionnelle à effectuer).
 - [x] Consultation du profil.
 - [x] Modification du profil.
-- [x] Changement de mot de passe.
+- [ ] Modification du mot de passe depuis Firebase Authentication (parcours à finaliser après configuration Firebase).
 - [x] Suppression logique du compte.
 - [x] Image de profil.
-- [x] Connexion externe Google et Microsoft, avec liaison possible à un compte existant par e-mail.
+- [ ] Connexion Google par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
 
 ### Livres
 
@@ -81,6 +81,8 @@ Le reste a faire se concentre surtout sur :
 
 ### Fondations techniques
 
+- [ ] Réduction des rechargements PWA : cache mémoire des lectures livres/collections pendant deux minutes, requêtes simultanées dédupliquées, invalidation après écriture et changement de compte ; cache des couvertures publiques Google Books/Open Library (implémenté, validation fonctionnelle sur appareil à effectuer).
+
 - [x] Backend ASP.NET Core Web API.
 - [x] Front React + Vite + TypeScript.
 - [x] Composants React en `.tsx`.
@@ -89,6 +91,7 @@ Le reste a faire se concentre surtout sur :
 - [x] Swagger / OpenAPI en developpement.
 - [x] README de lancement local.
 - [x] Socle PWA : manifeste, installation en mode autonome et service worker pour le cache de l'application.
+- [ ] Stratégie PWA versionnée et démarrage direct sur la dernière collection (implémentée, validation fonctionnelle sur appareils et après déploiement à effectuer).
 - [x] Périmètre fonctionnel V1 de la PWA documenté dans `Documentation/ScopePwa.md`.
 - [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil, y compris sur ordinateur pour signaler la version téléphone (implémenté, validation fonctionnelle à effectuer).
 - [x] `yarn build` OK au 23 aout 2026.
@@ -117,7 +120,7 @@ Le reste a faire se concentre surtout sur :
 
 ### Ecarts par rapport aux specs techniques
 
-- [ ] Aligner l'authentification avec la spec MVP technique : passer a un jeton, ou valider officiellement le choix cookie/session et mettre la spec a jour.
+- [ ] Authentification par jeton Firebase vérifié par l’API ; la validation fonctionnelle dépend de la configuration du projet Firebase.
 - [ ] Finaliser la strategie de base de donnees de production : vrai nom de base, vrai hote applicatif, configuration cible et strategie de migration/reprise.
 
 ### i18n et messages utilisateur
@@ -140,7 +143,7 @@ Le reste a faire se concentre surtout sur :
 - [ ] Inscription puis connexion avec un nouveau compte.
 - [ ] Deconnexion puis reconnexion avec le meme compte.
 - [ ] Consultation puis modification du profil.
-- [ ] Changement de mot de passe puis reconnexion avec le nouveau mot de passe.
+- [ ] Changement de mot de passe Firebase puis reconnexion avec le nouveau mot de passe.
 - [ ] Suppression logique du compte.
 
 ### Parcours collections
@@ -176,15 +179,23 @@ Le reste a faire se concentre surtout sur :
 
 ## Notes d'audit
 
+- Optimisation du 9 septembre 2026 : les anciens caches de services sont remplacés par un cache mémoire commun, limité à 60 réponses pour les listes et détails de collections et les détails de livres. Les erreurs HTTP, recherches et requêtes annulables ne sont pas mémorisées. Toute écriture invalide le cache avant et après son exécution ; une réponse antérieure ne peut pas le repeupler après invalidation. Le cache est vidé au changement de compte. Une réponse reste réutilisable pendant deux minutes après sa réception ; les changements réalisés ailleurs sont récupérés lors d'une nouvelle lecture après expiration. Aucun rafraîchissement périodique n'est ajouté. Les données privées ne sont pas persistées et leur consultation hors connexion reste hors périmètre.
+- Les couvertures publiques Google Books et Open Library disposent d'un cache PWA distinct, limité à 24 images et sept jours, avec affichage depuis le cache et vérification réseau en arrière-plan. Cette limite tient compte du coût de stockage des réponses opaques. Les images privées de l'API sont exclues ; le décodage des couvertures est asynchrone. La validation fonctionnelle et la mesure des gains sur téléphone restent à effectuer.
+- Vérifications du 9 septembre 2026 pour cette optimisation : `yarn build`, `yarn lint` et le contrôle TypeScript du code de production (`tsc --noEmit`, fichiers de test exclus) réussissent. Aucun test n’a été lancé ou modifié. Le build précache 85 ressources, soit environ 3,06 Mio : une installation ou mise à jour télécharge encore les ressources nouvelles, mais leur réutilisation est déjà prévue par le worker existant.
+- Référence technique : [Workbox — cache des ressources et réponses opaques](https://developer.chrome.com/docs/workbox/caching-resources-during-runtime). La stratégie des couvertures maintient une vérification réseau en arrière-plan ; elle accélère leur affichage sans supprimer toutes les requêtes d'images. Conserver les collections après fermeture complète de l'application nécessiterait une persistance privée et une stratégie de synchronisation supplémentaires, hors du périmètre hors connexion V1 actuel.
+
 ## Suites prévues après le MVP
 
 - [ ] Étudier la consultation hors connexion, la synchronisation différée et les notifications push après validation du périmètre V1 PWA.
 
-- [ ] Étudier l'utilisation de Firebase Authentication pour remplacer ou faire évoluer l'authentification actuelle, avec migration des comptes, gestion des fournisseurs externes, vérification des jetons et plan de retour arrière.
+- L’authentification locale par cookie et les mots de passe MariaDB ont été remplacés par Firebase Authentication. L’API vérifie les jetons Firebase et associe leur `uid` aux profils Bookydou. Aucune migration de comptes n’est prévue, conformément au choix de repartir sans utilisateurs déployés.
 
 - La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
 - La proposition d’installation de l’application est aussi visible sur ordinateur afin de signaler l’existence de la version téléphone ; sa validation fonctionnelle reste à effectuer.
 - Le lancement de la PWA pointe désormais vers l’espace utilisateur ; une session valide évite l’écran de connexion et une session absente y est redirigée ; la validation fonctionnelle sur appareil reste à effectuer.
+- Le cache PWA est désormais généré à partir des ressources versionnées du build. Une mise à jour attend la fermeture de la session avant son activation, afin de ne pas mélanger les fichiers de deux déploiements ni provoquer de flash. Les appels API privés ne sont pas mis en cache ; hors connexion, seul le shell applicatif déjà installé reste disponible. Le démarrage donne priorité à la dernière collection mémorisée, puis à la collection par défaut. La validation fonctionnelle sur appareil, en mode avion et après un déploiement reste à effectuer.
+- L’écran de lancement natif de la PWA utilise désormais le même fond jaune Bookydou que l’écran de chargement applicatif ; la validation visuelle après installation ou mise à jour reste à effectuer.
+- Le serveur frontend compresse les ressources textuelles et applique des en-têtes de cache distincts aux assets Vite hashés, au service worker, au manifeste et aux visuels statiques. Speed Insights Vercel est activé uniquement en production avec un événement anonymisé pour les échecs de chargement de chunk ; la validation sur Vercel reste à effectuer.
 - Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
 - La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
 - L’écran de connexion mobile utilise désormais une largeur centrée et adaptée au téléphone, sans visuel desktop inutile.
@@ -216,6 +227,7 @@ Le reste a faire se concentre surtout sur :
 - Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.
 - La navigation basse de la PWA est désormais portée par le conteneur de routes persistant : elle reste fixe en bas du viewport pendant le défilement et les transitions entre vues privées. La validation fonctionnelle sur appareil reste à effectuer.
 - L’interface distingue désormais trois contextes d’affichage : PWA mobile avec navigation basse persistante, navigateur mobile avec en-tête compact, et ordinateur avec navigation et pied de page complets. La validation fonctionnelle sur les appareils cibles reste à effectuer.
+- La modal de scan ISBN est désormais compactée sur mobile : l’aperçu caméra est moins haut et les actions, dont la validation du scan, restent visibles sans défilement. La validation fonctionnelle sur appareil reste à effectuer.
 
 - Le build client passe.
 - Un audit de performance a réduit le chargement initial des vues : les écrans sont désormais chargés à la demande, les visuels secondaires de l’accueil n’apparaissent qu’à l’approche de leur zone et le cache PWA répond immédiatement pour les ressources déjà disponibles. La liste des collections API ne charge plus les fiches livres complètes ; elle récupère uniquement les compteurs nécessaires. La validation fonctionnelle complète reste à effectuer.
@@ -269,3 +281,4 @@ Le reste a faire se concentre surtout sur :
 - La configuration de deploiement Vercel avec services Docker pour le client et l'API est presente ; le Framework Preset Vercel doit etre regle sur `Services` et la validation fonctionnelle en production reste a effectuer.
 - Le pipeline GitLab et les rôles d'agents sont désormais décrits dans `Documentation/Automatisation/`; sa mise en service dépend encore de la configuration du projet GitLab, du runner et des variables Vercel.
 - Les cles de protection des cookies d'authentification sont desormais persistees dans MariaDB afin de rester valides entre les instances Vercel ; la migration a ete appliquee a la base de production.
+- La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.

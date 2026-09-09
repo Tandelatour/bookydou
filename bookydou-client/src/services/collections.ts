@@ -1,3 +1,4 @@
+import { invaliderCacheRequetesApi } from './cacheRequetesApi'
 import type {
   AjouterLivreDansCollectionDto,
   CollectionDetailDto,
@@ -31,14 +32,16 @@ export class ErreurCollectionsApi extends Error {
   }
 }
 
+const dureeCacheDetailsMs = 120_000
 let cacheCollections: CollectionDto[] | null = null
-let chargementCollections: Promise<CollectionDto[]> | null = null
 const cacheDetails = new Map<number, { donnees: CollectionDetailDto, expireA: number }>()
 const chargementsDetails = new Map<number, Promise<CollectionDetailDto>>()
-const dureeCacheDetailsMs = 30_000
 
 export function invaliderCacheCollections(): void {
   cacheCollections = null
+  cacheDetails.clear()
+  chargementsDetails.clear()
+  invaliderCacheRequetesApi()
 }
 
 export function obtenirCollectionsEnCache(): CollectionDto[] | null {
@@ -137,18 +140,12 @@ function normaliserCollectionDetail(collection: CollectionDetailDto): Collection
   }
 }
 
-export async function listerCollections(): Promise<CollectionDto[]> {
-  if (cacheCollections) return cacheCollections
-  if (chargementCollections) return chargementCollections
+export function listerCollections(): Promise<CollectionDto[]> {
+  if (cacheCollections) {
+    return Promise.resolve(cacheCollections)
+  }
 
-  chargementCollections = chargerCollections()
-  try {
-    cacheCollections = await chargementCollections
-    return cacheCollections
-  }
-  finally {
-    chargementCollections = null
-  }
+  return chargerCollections()
 }
 
 async function chargerCollections(): Promise<CollectionDto[]> {
@@ -164,7 +161,8 @@ async function chargerCollections(): Promise<CollectionDto[]> {
   const corps = await lireCorpsJson<CollectionDto[] | CorpsErreurApi>(response)
 
   if (response.ok && Array.isArray(corps)) {
-    return corps
+    cacheCollections = corps
+    return cacheCollections
   }
 
   throw new ErreurCollectionsApi(
@@ -382,7 +380,6 @@ export async function ajouterLivreDansCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
-    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -416,7 +413,6 @@ export async function mettreEtatLectureCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
-    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -449,7 +445,6 @@ export async function mettreEtatLectureLivresCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
-    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -478,7 +473,6 @@ export async function retirerLivreDeCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
-    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -511,7 +505,6 @@ export async function retirerLivresDeCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
-    memoriserCollectionDetail(normaliserCollectionDetail(corps))
     return normaliserCollectionDetail(corps)
   }
 
@@ -545,7 +538,6 @@ export async function creerOuAjouterLivreDansCollection(
   if (response.ok && corps && 'collectionId' in corps) {
     const collection = normaliserCollectionDetail(corps)
     invaliderCacheCollections()
-    memoriserCollectionDetail(collection)
     return collection
   }
 

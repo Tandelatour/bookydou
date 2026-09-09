@@ -8,6 +8,7 @@ import './styles/index.css'
 import './styles/navigation.css'
 import App from './App'
 import { initialiserInstallationPwa } from './services/installationPwa'
+import SuiviPerformanceVercel from './components/performance/SuiviPerformanceVercel'
 
 type NavigateurPwa = Navigator & {
   standalone?: boolean
@@ -27,12 +28,7 @@ function actualiserModeAffichage() {
 }
 
 function surveillerChangementMedia(requeteMedia: MediaQueryList) {
-  if ('addEventListener' in requeteMedia) {
-    requeteMedia.addEventListener('change', actualiserModeAffichage)
-    return
-  }
-
-  requeteMedia.addListener(actualiserModeAffichage)
+  requeteMedia.addEventListener('change', actualiserModeAffichage)
 }
 
 actualiserModeAffichage()
@@ -114,6 +110,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="light">
       <App />
+      <SuiviPerformanceVercel />
     </MantineProvider>
   </StrictMode>,
 )

@@ -8,14 +8,9 @@ import IndicateurChargement from '../components/public/IndicateurChargement'
 import VueEditionProfil from '../components/profil/VueEditionProfil'
 import VueLectureProfil from '../components/profil/VueLectureProfil'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
-import type {
-  ChangerMotDePasseUtilisateurDto,
-  ModifierUtilisateurDto,
-  UtilisateurDto,
-} from '../dto/utilisateurs/ProfilUtilisateurDto'
+import type { ModifierUtilisateurDto, UtilisateurDto } from '../dto/utilisateurs/ProfilUtilisateurDto'
 import {
   ErreurUtilisateursApi,
-  changerMotDePasseUtilisateur,
   mettreAJourProfilUtilisateur,
   recupererProfilUtilisateur,
   supprimerCompteUtilisateur,
@@ -32,12 +27,6 @@ const valeursProfilInitiales: ModifierUtilisateurDto = {
   prenom: '',
 }
 
-const valeursMotDePasseInitiales: ChangerMotDePasseUtilisateurDto = {
-  motDePasseActuel: '',
-  nouveauMotDePasse: '',
-  confirmerNouveauMotDePasse: '',
-}
-
 type ModeAffichageProfil = 'lecture' | 'edition'
 
 function ProfilView() {
@@ -47,9 +36,6 @@ function ProfilView() {
   const [modeAffichage, setModeAffichage] = useState<ModeAffichageProfil>('lecture')
   const [profil, setProfil] = useState<UtilisateurDto | null>(null)
   const [valeursProfil, setValeursProfil] = useState<ModifierUtilisateurDto>(valeursProfilInitiales)
-  const [valeursMotDePasse, setValeursMotDePasse] = useState<ChangerMotDePasseUtilisateurDto>(
-    valeursMotDePasseInitiales,
-  )
   const [estModalRecadrageOuverte, setEstModalRecadrageOuverte] = useState(false)
   const [fichierSourceImageProfil, setFichierSourceImageProfil] = useState<File | null>(null)
   const [fichierImageProfil, setFichierImageProfil] = useState<File | null>(null)
@@ -58,9 +44,7 @@ function ProfilView() {
   const [chargement, setChargement] = useState(true)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
   const [messageSuccesProfil, setMessageSuccesProfil] = useState<string | null>(null)
-  const [messageSuccesMotDePasse, setMessageSuccesMotDePasse] = useState<string | null>(null)
   const [estEnCoursProfil, setEstEnCoursProfil] = useState(false)
-  const [estEnCoursMotDePasse, setEstEnCoursMotDePasse] = useState(false)
   const [estEnCoursSuppression, setEstEnCoursSuppression] = useState(false)
 
   useEffect(() => {
@@ -158,29 +142,6 @@ function ProfilView() {
     }
   }
 
-  async function soumettreMotDePasse(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setEstEnCoursMotDePasse(true)
-    setMessageSuccesMotDePasse(null)
-    setMessageErreur(null)
-
-    try {
-      await changerMotDePasseUtilisateur(valeursMotDePasse)
-      setValeursMotDePasse(valeursMotDePasseInitiales)
-      setMessageSuccesMotDePasse(t('profile.passwordUpdated'))
-    }
-    catch (erreur) {
-      setMessageErreur(
-        erreur instanceof ErreurUtilisateursApi
-          ? erreur.message
-          : t('profile.passwordError'),
-      )
-    }
-    finally {
-      setEstEnCoursMotDePasse(false)
-    }
-  }
-
   async function supprimerCompte() {
     setEstEnCoursSuppression(true)
     setMessageErreur(null)
@@ -205,7 +166,6 @@ function ProfilView() {
   function ouvrirEditionProfil() {
     setMessageErreur(null)
     setMessageSuccesProfil(null)
-    setMessageSuccesMotDePasse(null)
     reinitialiserImageProfilTemporaire()
     setModeAffichage('edition')
   }
@@ -216,10 +176,8 @@ function ProfilView() {
     }
 
     reinitialiserImageProfilTemporaire()
-    setValeursMotDePasse(valeursMotDePasseInitiales)
     setMessageErreur(null)
     setMessageSuccesProfil(null)
-    setMessageSuccesMotDePasse(null)
     setModeAffichage('lecture')
   }
 
@@ -299,25 +257,18 @@ function ProfilView() {
             />
           ) : (
             <VueEditionProfil
-              estEnCoursMotDePasse={estEnCoursMotDePasse}
               estEnCoursProfil={estEnCoursProfil}
               estEnCoursSuppression={estEnCoursSuppression}
               fichierImageProfil={fichierImageSelectionne}
               imageProfilUrlAffichee={imageProfilAffichee}
-              messageSuccesMotDePasse={messageSuccesMotDePasse}
               messageSuccesProfil={messageSuccesProfil}
               onAnnuler={annulerEditionProfil}
-              onChangerChampMotDePasse={(champ, valeur) => {
-                setValeursMotDePasse((precedentes) => ({ ...precedentes, [champ]: valeur }))
-              }}
               onChangerChampProfil={(champ, valeur) => {
                 setValeursProfil((precedentes) => ({ ...precedentes, [champ]: valeur }))
               }}
               onChangerImageProfil={gererChangementImageProfil}
-              onSoumettreMotDePasse={soumettreMotDePasse}
               onSoumettreProfil={soumettreProfil}
               onSupprimerCompte={supprimerCompte}
-              valeursMotDePasse={valeursMotDePasse}
               valeursProfil={valeursProfil}
             />
           )

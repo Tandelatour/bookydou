@@ -203,6 +203,10 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
       centered
       size="lg"
       closeOnClickOutside={false}
+      classNames={{
+        content: 'scanner-isbn-modal-contenu',
+        body: 'scanner-isbn-modal-corps',
+      }}
     >
       <Stack gap="md">
         <Text className="espace-utilisateur-meta">

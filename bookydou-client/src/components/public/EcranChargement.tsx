@@ -5,11 +5,12 @@ import '../../styles/ecran-chargement.css'
 
 type EcranChargementProps = {
   delaiMs?: number
+  pleinEcran?: boolean
 }
 
 export const DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS = 400
 
-function EcranChargement({ delaiMs = 200 }: EcranChargementProps) {
+function EcranChargement({ delaiMs = 200, pleinEcran = false }: EcranChargementProps) {
   const [afficher, setAfficher] = useState(delaiMs === 0)
 
   useEffect(() => {
@@ -25,8 +26,12 @@ function EcranChargement({ delaiMs = 200 }: EcranChargementProps) {
     return null
   }
 
-  return createPortal((
-    <Center className="ecran-chargement" aria-label="Chargement en cours" role="status">
+  const contenu = (
+    <Center
+      className={`ecran-chargement${pleinEcran ? ' ecran-chargement-plein-ecran' : ' ecran-chargement-local'}`}
+      aria-label="Chargement en cours"
+      role="status"
+    >
       <div className="ecran-chargement-animation" aria-hidden="true">
         <div className="ecran-chargement-logo">
           <img src="/imageSite/LogoBookydouIconNoText.svg?v=2" alt="" />
@@ -37,7 +42,9 @@ function EcranChargement({ delaiMs = 200 }: EcranChargementProps) {
         </div>
       </div>
     </Center>
-  ), document.body)
+  )
+
+  return pleinEcran ? createPortal(contenu, document.body) : contenu
 }
 
 export default EcranChargement

@@ -142,11 +142,12 @@ Database__ServerVersion
 BooksProvider__ApiKey
 ClientApp__BaseUrl
 Cors__AllowedOrigins__0
-Authentication__Google__ClientId
-Authentication__Google__ClientSecret
-Authentication__Microsoft__ClientId
-Authentication__Microsoft__ClientSecret
+Firebase__ProjectId
+VITE_FIREBASE_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN
+VITE_FIREBASE_PROJECT_ID
+VITE_FIREBASE_APP_ID
 ```
 
-`ClientApp__BaseUrl`, `Cors__AllowedOrigins__0` et les identifiants OAuth doivent utiliser les valeurs de production. Les migrations doivent être appliquées avec `dotnet ef database update` sur la base de production, sans utiliser une commande de suppression ou de recréation de base.
+`Firebase__ProjectId` doit être l’identifiant du projet Firebase. Les variables `VITE_FIREBASE_*` proviennent de la configuration Web du même projet ; elles sont publiques par conception mais doivent correspondre exactement à ce projet. Activer dans Firebase Authentication les fournisseurs E-mail/mot de passe et Google, puis ajouter les domaines locaux et de production aux domaines autorisés. Les migrations doivent être appliquées avec `dotnet ef database update` sur la base de production, sans utiliser une commande de suppression ou de recréation de base.
 

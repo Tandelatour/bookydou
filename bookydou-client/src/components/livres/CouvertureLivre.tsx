@@ -32,6 +32,7 @@ function CouvertureLivre({
         src={imageUrl}
         alt={`Couverture de ${titre}`}
         loading="lazy"
+        decoding="async"
         onError={() => {
           setImageEnErreur(true)
         }}

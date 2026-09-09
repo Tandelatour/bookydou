@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
 import {
   ErreurAuthentificationApi,
+  observerAuthentificationFirebase,
   recupererUtilisateurCourant,
 } from '../services/authentification'
 
@@ -64,7 +65,11 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
     }
 
     chargementInitialLance.current = true
-    void actualiserUtilisateurConnecte()
+    const arreterObservation = observerAuthentificationFirebase(() => {
+      void actualiserUtilisateurConnecte()
+    })
+
+    return arreterObservation
   }, [actualiserUtilisateurConnecte])
 
   return createElement(

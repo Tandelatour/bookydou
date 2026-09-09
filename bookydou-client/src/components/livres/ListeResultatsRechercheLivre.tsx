@@ -58,7 +58,7 @@ function ListeResultatsRechercheLivre({
               }}
             >
               <Group wrap="nowrap" gap="sm" className="ajout-livre-resultat-ligne">
-                <CouvertureLivre format="compact" imageUrl={suggestion.imageUrl} titre={suggestion.titre || suggestion.isbn} />
+                <CouvertureLivre format="compact" imageUrl={suggestion.imageUrl ?? ''} titre={suggestion.titre || suggestion.isbn || t('books.isbnMissing')} />
                 <Stack gap={4} className="ajout-livre-resultat-corps">
                   <Text className="ajout-livre-titre-carte">{suggestion.titre || suggestion.isbn || t('books.isbnMissing')}</Text>
                   <Text className="ajout-livre-resultat-auteur">{suggestion.auteurTexte}</Text>
@@ -81,8 +81,8 @@ function construireCleSuggestion(suggestion: SuggestionLivreDto) {
 }
 
 function construireMetaSecondaire(
-  editeur: string,
-  tome: string,
+  editeur: string | null,
+  tome: string | null,
   annee: string | null,
   isbn: string | null,
   valeurParDefaut: string,

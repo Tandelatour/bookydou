@@ -4,7 +4,6 @@ using Bookydou.Api.Dtos;
 using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -17,61 +16,19 @@ public sealed class UtilisateursController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
-    private readonly IPasswordHasher<Utilisateur> _passwordHasher;
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
     private readonly ServiceGestionCollections _serviceGestionCollections;
 
     public UtilisateursController(
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
-        IPasswordHasher<Utilisateur> passwordHasher,
         ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
         ServiceGestionCollections serviceGestionCollections)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
-        _passwordHasher = passwordHasher;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
         _serviceGestionCollections = serviceGestionCollections;
-    }
-
-    [HttpPost]
-    public async Task<ActionResult<UtilisateurConnecteDto>> CreateAsync(
-        [FromBody] CreerUtilisateurDto demande,
-        CancellationToken cancellationToken)
-    {
-        if (!VerifierConfiguration())
-        {
-            return ConfigurationInvalide();
-        }
-
-        var emailNormalise = demande.Email.Trim();
-        var loginNormalise = demande.Login.Trim();
-
-        await AjouterErreursUniciteAsync(emailNormalise, loginNormalise, null, cancellationToken);
-
-        if (!ModelState.IsValid)
-        {
-            return ValidationProblem(ModelState);
-        }
-
-        var utilisateur = new Utilisateur
-        {
-            Email = emailNormalise,
-            Login = loginNormalise,
-            DateCreation = DateTime.UtcNow,
-            DateModification = DateTime.UtcNow,
-        };
-
-        utilisateur.MotDePasseHash = _passwordHasher.HashPassword(utilisateur, demande.MotDePasse);
-
-        _contexte.Utilisateurs.Add(utilisateur);
-        await _contexte.SaveChangesAsync(cancellationToken);
-        await _serviceGestionCollections.InitialiserCollectionParDefautAsync(utilisateur, cancellationToken);
-
-        await _serviceAuthentificationUtilisateur.ConnecterAsync(HttpContext, utilisateur);
-
-        return Ok(ConstruireUtilisateurConnecte(utilisateur));
     }
 
     [Authorize]
@@ -111,25 +68,21 @@ public sealed class UtilisateursController : ControllerBase
             return ConnexionRequise();
         }
 
-        var emailNormalise = demande.Email.Trim();
         var loginNormalise = demande.Login.Trim();
 
-        await AjouterErreursUniciteAsync(emailNormalise, loginNormalise, utilisateur.UtilisateurId, cancellationToken);
+        await AjouterErreursUniciteAsync(utilisateur.Email, loginNormalise, utilisateur.UtilisateurId, cancellationToken);
 
         if (!ModelState.IsValid)
         {
             return ValidationProblem(ModelState);
         }
 
-        utilisateur.Email = emailNormalise;
         utilisateur.Login = loginNormalise;
         utilisateur.Nom = NettoyerValeurOptionnelle(demande.Nom);
         utilisateur.Prenom = NettoyerValeurOptionnelle(demande.Prenom);
         utilisateur.DateModification = DateTime.UtcNow;
 
         await _contexte.SaveChangesAsync(cancellationToken);
-        await _serviceAuthentificationUtilisateur.ConnecterAsync(HttpContext, utilisateur);
-
         return Ok(ConstruireProfil(utilisateur));
     }
 
@@ -185,8 +138,6 @@ public sealed class UtilisateursController : ControllerBase
         utilisateur.DateModification = DateTime.UtcNow;
 
         await _contexte.SaveChangesAsync(cancellationToken);
-        await _serviceAuthentificationUtilisateur.ConnecterAsync(HttpContext, utilisateur);
-
         return Ok(ConstruireProfil(utilisateur));
     }
 
@@ -199,14 +150,14 @@ public sealed class UtilisateursController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var utilisateurConnecteId = _serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User);
+        var utilisateurConnecte = await _serviceAuthentificationUtilisateur.ObtenirUtilisateurActifAsync(User, cancellationToken);
 
-        if (!utilisateurConnecteId.HasValue)
+        if (utilisateurConnecte is null)
         {
             return ConnexionRequise();
         }
 
-        if (utilisateurConnecteId.Value != utilisateurId)
+        if (utilisateurConnecte.UtilisateurId != utilisateurId)
         {
             return Forbid();
         }
@@ -234,45 +185,6 @@ public sealed class UtilisateursController : ControllerBase
     }
 
     [Authorize]
-    [HttpPatch("moi/mot-de-passe")]
-    public async Task<IActionResult> ChangerMotDePasseAsync(
-        [FromBody] ChangerMotDePasseUtilisateurDto demande,
-        CancellationToken cancellationToken)
-    {
-        if (!VerifierConfiguration())
-        {
-            return ConfigurationInvalide();
-        }
-
-        var utilisateur = await _serviceAuthentificationUtilisateur.ObtenirUtilisateurActifAsync(User, cancellationToken);
-
-        if (utilisateur is null)
-        {
-            return ConnexionRequise();
-        }
-
-        var resultatVerification = _passwordHasher.VerifyHashedPassword(
-            utilisateur,
-            utilisateur.MotDePasseHash,
-            demande.MotDePasseActuel);
-
-        if (resultatVerification == PasswordVerificationResult.Failed)
-        {
-            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
-            {
-                [nameof(ChangerMotDePasseUtilisateurDto.MotDePasseActuel)] = ["Le mot de passe actuel est incorrect."]
-            }));
-        }
-
-        utilisateur.MotDePasseHash = _passwordHasher.HashPassword(utilisateur, demande.NouveauMotDePasse);
-        utilisateur.DateModification = DateTime.UtcNow;
-
-        await _contexte.SaveChangesAsync(cancellationToken);
-
-        return NoContent();
-    }
-
-    [Authorize]
     [HttpDelete("moi")]
     public async Task<IActionResult> DeleteCurrentAsync(CancellationToken cancellationToken)
     {
@@ -292,8 +204,6 @@ public sealed class UtilisateursController : ControllerBase
         utilisateur.DateModification = DateTime.UtcNow;
 
         await _contexte.SaveChangesAsync(cancellationToken);
-        await _serviceAuthentificationUtilisateur.DeconnecterAsync(HttpContext);
-
         return NoContent();
     }
 

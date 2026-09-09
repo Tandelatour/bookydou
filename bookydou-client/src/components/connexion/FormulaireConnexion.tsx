@@ -7,6 +7,7 @@ import type { ConnexionUtilisateurDto } from '../../dto/utilisateurs/ConnexionUt
 import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
 import {
   ErreurAuthentificationApi,
+  connecterAvecGoogle,
   connecterUtilisateur,
 } from '../../services/authentification'
 import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
@@ -77,11 +78,11 @@ function FormulaireConnexion() {
     setMessageErreurGlobal(null)
 
     try {
-      const utilisateur = await connecterUtilisateur({
-        loginOuEmail: valeursFormulaire.loginOuEmail.trim(),
-        motDePasse: valeursFormulaire.motDePasse,
-        seSouvenirDeMoi: valeursFormulaire.seSouvenirDeMoi,
-      })
+      const utilisateur = await connecterUtilisateur(
+        valeursFormulaire.loginOuEmail.trim(),
+        valeursFormulaire.motDePasse,
+        valeursFormulaire.seSouvenirDeMoi,
+      )
 
       definirUtilisateurConnecte(utilisateur)
       void navigate('/accueil-utilisateur', { replace: true })
@@ -182,9 +183,12 @@ function FormulaireConnexion() {
         <Divider label={t('authExternal.separator')} labelPosition="center" />
 
         <BoutonsConnexionExterne
-          retour="/connexion"
-          seSouvenirDeMoi={valeursFormulaire.seSouvenirDeMoi}
           texteGoogle={t('authExternal.google')}
+          onConnexionGoogle={async () => {
+            const utilisateur = await connecterAvecGoogle(valeursFormulaire.seSouvenirDeMoi)
+            definirUtilisateurConnecte(utilisateur)
+            void navigate('/accueil-utilisateur', { replace: true })
+          }}
         />
       </Stack>
     </form>

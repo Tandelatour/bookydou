@@ -1666,6 +1666,50 @@
   .collection-grille { gap: 0.75rem; }
   .collection-detail-grille-petite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+  /* Le scan reste entier dans le viewport : les actions de validation ne sortent plus de l'écran. */
+  .scanner-isbn-modal-contenu {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .scanner-isbn-modal-corps {
+    padding: 0 1rem 1rem;
+  }
+
+  .scanner-isbn-modal-corps > .mantine-Stack-root {
+    gap: 0.65rem;
+  }
+
+  .scanner-isbn-apercu,
+  .scanner-isbn-apercu-fixe {
+    min-height: 0;
+    height: clamp(8.5rem, 27dvh, 11.5rem);
+  }
+
+  .scanner-isbn-video,
+  .scanner-isbn-image-fixe {
+    height: 100%;
+    max-height: none;
+  }
+
+  .scanner-isbn-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .scanner-isbn-actions > .mantine-Group-root {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .scanner-isbn-actions .mantine-Button-root {
+    width: 100%;
+    padding-inline: 0.75rem;
+  }
+
   .ajout-livre-selecteur-mode,
   .ajout-livre-selecteur-mode [role='radiogroup'] {
     width: 100%;

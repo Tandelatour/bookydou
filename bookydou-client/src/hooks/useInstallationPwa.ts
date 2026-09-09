@@ -35,10 +35,14 @@ export function useInstallationPwa() {
       void enregistrerInstallationPwa()
     }
 
-    return surveillerInstallationPwa(() => {
+    const arreterSurveillance = surveillerInstallationPwa(() => {
       definirEvenementInstallation(obtenirEvenementInstallationPwa())
       definirEstAutonome(estApplicationAutonome())
     })
+
+    return () => {
+      arreterSurveillance()
+    }
   }, [])
 
   const lancerInstallation = useCallback(async () => {

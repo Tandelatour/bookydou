@@ -217,13 +217,13 @@ function MesCollectionsView() {
                       </ActionIcon>
                     </Group>
 
-                    <Title
-                      order={2}
-                      className="espace-utilisateur-titre espace-utilisateur-titre-lien collection-carte-titre"
-                      component={Link}
-                      to={`/collections/${collection.collectionId}`}
-                    >
-                      {collection.nom}
+                    <Title order={2} className="collection-carte-titre">
+                      <Link
+                        className="espace-utilisateur-titre espace-utilisateur-titre-lien"
+                        to={`/collections/${collection.collectionId}`}
+                      >
+                        {collection.nom}
+                      </Link>
                     </Title>
 
                     <Text className="espace-utilisateur-texte collection-carte-description">

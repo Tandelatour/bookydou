@@ -1,11 +1,20 @@
 .ecran-chargement {
+  width: 100%;
+  overflow: hidden;
+}
+
+.ecran-chargement-plein-ecran {
   position: fixed;
   z-index: 100;
   inset: 0;
-  width: 100%;
   min-height: 100svh;
-  overflow: hidden;
   background: #cfcf5a;
+}
+
+.ecran-chargement-local {
+  min-height: 12rem;
+  padding: 1.5rem;
+  background: transparent;
 }
 
 .ecran-chargement-animation {

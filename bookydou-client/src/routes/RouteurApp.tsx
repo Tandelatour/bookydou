@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import TransitionVuesMobile from '../components/navigation/TransitionVuesMobile'
-import IndicateurChargement from '../components/public/IndicateurChargement'
+import EcranChargement, { DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS } from '../components/public/EcranChargement'
 import RouteProtegee from '../components/public/RouteProtegee'
 import { chargerDetailCollectionView, chargerProfilView } from '../utils/chargementVues'
 import ConnexionView from '../views/ConnexionView'
@@ -166,7 +166,7 @@ const routeur = createBrowserRouter([
 
 function RouteurApp() {
   return (
-    <Suspense fallback={<IndicateurChargement hauteurMinimale="100svh" />}>
+    <Suspense fallback={<EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} pleinEcran />}>
       <RouterProvider router={routeur} />
     </Suspense>
   )
