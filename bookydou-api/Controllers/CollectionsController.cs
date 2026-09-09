@@ -215,7 +215,7 @@ public sealed class CollectionsController : ControllerBase
         }
 
         var role = await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken);
-        if (!role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
+        if (role != RoleMembreCollection.Gestion)
         {
             return Forbid();
         }
@@ -249,6 +249,12 @@ public sealed class CollectionsController : ControllerBase
         if (collection is null)
         {
             return NotFound(new { message = "Collection introuvable." });
+        }
+
+        var role = await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken);
+        if (!role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
+        {
+            return Forbid();
         }
 
         var livre = await _contexte.Livres

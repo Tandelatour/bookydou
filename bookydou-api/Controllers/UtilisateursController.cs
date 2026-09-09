@@ -17,18 +17,18 @@ public sealed class UtilisateursController : ControllerBase
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
-    private readonly ServiceGestionCollections _serviceGestionCollections;
+    private readonly ServiceCycleVieUtilisateur _serviceCycleVieUtilisateur;
 
     public UtilisateursController(
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
         ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
-        ServiceGestionCollections serviceGestionCollections)
+        ServiceCycleVieUtilisateur serviceCycleVieUtilisateur)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
-        _serviceGestionCollections = serviceGestionCollections;
+        _serviceCycleVieUtilisateur = serviceCycleVieUtilisateur;
     }
 
     [Authorize]
@@ -200,10 +200,7 @@ public sealed class UtilisateursController : ControllerBase
             return ConnexionRequise();
         }
 
-        utilisateur.DateSuppression = DateTime.UtcNow;
-        utilisateur.DateModification = DateTime.UtcNow;
-
-        await _contexte.SaveChangesAsync(cancellationToken);
+        await _serviceCycleVieUtilisateur.SupprimerCompteAsync(utilisateur, cancellationToken);
         return NoContent();
     }
 
@@ -253,8 +250,7 @@ public sealed class UtilisateursController : ControllerBase
         var utilisateurExistant = await _contexte.Utilisateurs
             .AsNoTracking()
             .Where(utilisateur =>
-                utilisateur.DateSuppression == null
-                && utilisateur.UtilisateurId != utilisateurIdExclu
+                utilisateur.UtilisateurId != utilisateurIdExclu
                 && (utilisateur.Email == email || utilisateur.Login == login))
             .Select(utilisateur => new
             {

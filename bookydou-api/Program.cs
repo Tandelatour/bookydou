@@ -71,6 +71,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
+builder.Services.AddScoped<ServiceCycleVieUtilisateur>();
 builder.Services.AddScoped<ServiceGestionCollections>();
 builder.Services.AddScoped<ServiceAutorisationCollections>();
 builder.Services.AddScoped<ServiceLivresCollection>();

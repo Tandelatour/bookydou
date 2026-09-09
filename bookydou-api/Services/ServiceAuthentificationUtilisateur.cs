@@ -40,4 +40,13 @@ public sealed class ServiceAuthentificationUtilisateur
             utilisateur => utilisateur.FirebaseUid == firebaseUid && utilisateur.DateSuppression == null,
             cancellationToken);
     }
+
+    public Task<Utilisateur?> ObtenirUtilisateurParFirebaseUidAsync(
+        string firebaseUid,
+        CancellationToken cancellationToken)
+    {
+        return _contexte.Utilisateurs.SingleOrDefaultAsync(
+            utilisateur => utilisateur.FirebaseUid == firebaseUid,
+            cancellationToken);
+    }
 }

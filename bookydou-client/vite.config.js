@@ -9,11 +9,13 @@ export default defineConfig({
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src/services/pwa',
-      filename: 'service-worker.ts',
+      // Le nom source détermine aussi le fichier distribué. Il doit rester
+      // identique à l'URL enregistrée dans main.tsx et configurée par Nginx.
+      filename: 'sw.ts',
       injectRegister: false,
       manifest: false,
       injectManifest: {
-        globPatterns: ['**/*.{css,html,js,svg,webmanifest,webp,woff2,ttf}'],
+        globPatterns: ['**/*.{css,html,js,png,svg,webmanifest,webp,woff2,ttf}'],
       },
     }),
   ],
