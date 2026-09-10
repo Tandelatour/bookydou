@@ -6,7 +6,7 @@
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/imageSite/LogoBookydouIconMobile.svg?v=1" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#6b8d46" />
+    <meta name="theme-color" content="#cfcf5a" />
     <meta name="description" content="Ajoutez vos livres, organisez vos collections, suivez vos lectures et retrouvez facilement votre prochaine lecture avec Bookydou." />
     <link rel="canonical" href="https://www.bookydou.com/" />
     <meta property="og:locale" content="fr_FR" />
@@ -25,8 +25,55 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Bookydou</title>
+    <style>
+      #ecran-demarrage-initial {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        background: #cfcf5a;
+      }
+
+      .ecran-demarrage-initial-contenu {
+        display: grid;
+        justify-items: center;
+        gap: 1.75rem;
+      }
+
+      .ecran-demarrage-initial-logo {
+        display: grid;
+        justify-items: center;
+        gap: 0.3rem;
+        color: #272031;
+        font: 400 clamp(1.5rem, 5vw, 2rem) / 1 Afacad, sans-serif;
+      }
+
+      .ecran-demarrage-initial-logo img {
+        display: block;
+        width: clamp(5rem, 22vw, 7rem);
+        height: clamp(5rem, 22vw, 7rem);
+      }
+
+      .ecran-demarrage-initial-livre {
+        display: block;
+        width: clamp(9rem, 32vw, 12rem);
+        aspect-ratio: 1;
+        mix-blend-mode: multiply;
+      }
+    </style>
   </head>
   <body>
+    <div id="ecran-demarrage-initial" role="status" aria-label="Chargement en cours">
+      <div class="ecran-demarrage-initial-contenu" aria-hidden="true">
+        <div class="ecran-demarrage-initial-logo">
+          <img src="/imageSite/LogoBookydouIconNoText.svg?v=2" alt="" />
+          <span>Bookydou</span>
+        </div>
+        <img class="ecran-demarrage-initial-livre" src="/animations/Book.svg" alt="" />
+      </div>
+    </div>
     <div id="root"></div>
     <script src="/configuration-runtime.js"></script>
     <script type="module" src="/src/main.tsx"></script>

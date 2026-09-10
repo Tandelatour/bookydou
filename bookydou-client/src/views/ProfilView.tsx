@@ -32,7 +32,7 @@ type ModeAffichageProfil = 'lecture' | 'edition'
 function ProfilView() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { actualiserUtilisateurConnecte, definirUtilisateurConnecte } = useSessionUtilisateur()
+  const { actualiserUtilisateurConnecte, definirUtilisateurConnecte, utilisateurConnecte } = useSessionUtilisateur()
   const [modeAffichage, setModeAffichage] = useState<ModeAffichageProfil>('lecture')
   const [profil, setProfil] = useState<UtilisateurDto | null>(null)
   const [valeursProfil, setValeursProfil] = useState<ModifierUtilisateurDto>(valeursProfilInitiales)
@@ -189,6 +189,7 @@ function ProfilView() {
       email: profilMisAJour.email,
       login: profilMisAJour.login,
       imageProfilUrl: profilMisAJour.imageProfilUrl,
+      estAdministrateur: utilisateurConnecte?.estAdministrateur ?? false,
     })
   }
 
@@ -254,6 +255,7 @@ function ProfilView() {
               profil={profil}
               messageSuccesProfil={messageSuccesProfil}
               onModifier={ouvrirEditionProfil}
+              estAdministrateur={utilisateurConnecte?.estAdministrateur ?? false}
             />
           ) : (
             <VueEditionProfil

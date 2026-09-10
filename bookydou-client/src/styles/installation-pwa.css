@@ -75,18 +75,6 @@
     overflow: visible;
   }
 
-  .installation-pwa-apercu::before {
-    content: '';
-    position: absolute;
-    z-index: 0;
-    top: -1rem;
-    left: -5rem;
-    width: 34rem;
-    height: 34rem;
-    border-radius: 50%;
-    background: rgba(184, 214, 147, 0.84);
-  }
-
   .installation-pwa-apercu img {
     position: absolute;
     z-index: 1;
@@ -97,16 +85,6 @@
     transform: translateX(-50%) rotate(-7deg) translate(-0.2rem, 0.2rem);
     transform-origin: top center;
     filter: drop-shadow(0 1.35rem 1.1rem rgba(21, 31, 18, 0.32));
-  }
-
-  .installation-pwa-apercu .installation-pwa-livre {
-    z-index: 0;
-    top: auto;
-    bottom: -7rem;
-    left: 60%;
-    width: 250%;
-    transform: translateX(-50%) rotate(-2deg);
-    filter: drop-shadow(0 0.8rem 0.75rem rgba(74, 52, 27, 0.2));
   }
 
   .installation-pwa-corps {
@@ -170,12 +148,6 @@
     max-height: none;
     transform: translateX(-50%) rotate(-5deg);
     transform-origin: top center;
-  }
-  .installation-pwa-mobile .installation-pwa-apercu .installation-pwa-livre {
-    top: auto;
-    bottom: -1.5rem;
-    width: 22rem;
-    transform: translateX(-50%) rotate(-2deg);
   }
   .installation-pwa { margin-top: 1.75rem; }
 }

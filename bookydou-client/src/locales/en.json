@@ -483,6 +483,7 @@
                     "deleteAction":  "Delete my account",
                     "deleteError":  "Unable to delete the account.",
                     "profileUpdated":  "Profile updated.",
+                    "administrationAction": "Administration",
                     "passwordUpdated":  "Password updated.",
                     "updateError":  "Unable to update the profile.",
                     "passwordError":  "Unable to change the password.",
@@ -511,6 +512,26 @@
                                            "confirm":  "Confirm new password"
                                        }
                 },
+    "administration": {
+        "eyebrow": "Private area",
+        "title": "Administration",
+        "description": "Track the latest accounts and books added to Bookydou.",
+        "accessDenied": "Your account is not authorized to access this page.",
+        "loadError": "Unable to load administration.",
+        "totalUsers": "Active users",
+        "totalBooks": "Active books",
+        "recentUsers": "Latest users",
+        "recentBooks": "Latest books",
+        "emptyUsers": "No users to display.",
+        "emptyBooks": "No books to display.",
+        "login": "Login",
+        "email": "Email address",
+        "registrationDate": "Registration date",
+        "titleColumn": "Title",
+        "author": "Author",
+        "isbn": "ISBN",
+        "addedDate": "Date added"
+    },
     "collections":  {
                         "eyebrow":  "Library",
                         "title":  "My collections",

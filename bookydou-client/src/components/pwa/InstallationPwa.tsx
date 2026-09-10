@@ -21,8 +21,7 @@ function InstallationPwa() {
 
       <Group className="installation-pwa-ligne" align="stretch" gap="lg" wrap="nowrap">
         <div className="installation-pwa-apercu" aria-hidden="true">
-          <img className="installation-pwa-livre" src="/imageSite/livreFond.png" alt="" />
-          <img src="/imageSite/telephone-bibliotheque-bookydou.png" alt="" />
+          <img src="/imageSite/livreFond.webp" alt="" />
         </div>
         <div className="installation-pwa-corps">
           <Group align="center" gap="lg" wrap="nowrap">

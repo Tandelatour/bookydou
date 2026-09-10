@@ -25,7 +25,15 @@ function NavigationMobile() {
     { chemin: '/collections/gestion', libelle: t('header.collections'), ariaLabel: t('header.mobileCollectionsAriaLabel'), icone: BookOpen },
   ]
 
-  const estActif = (chemin: string) => location.pathname === chemin || location.pathname.startsWith(`${chemin}/`)
+  const estBibliothequeOuverte = location.pathname === '/accueil-utilisateur'
+    || (/^\/collections\/\d+$/.test(location.pathname))
+  const estActif = (chemin: string) => {
+    if (chemin === '/accueil-utilisateur') {
+      return estBibliothequeOuverte
+    }
+
+    return location.pathname === chemin
+  }
 
   return (
     <nav className="navigation-mobile" aria-label={t('header.mobileNavigationAriaLabel')}>
@@ -39,6 +47,11 @@ function NavigationMobile() {
               className={`navigation-mobile-lien${central ? ' navigation-mobile-lien-central' : ''}${actif ? ' navigation-mobile-lien-actif' : ''}`}
               aria-label={ariaLabel}
               aria-current={actif ? 'page' : undefined}
+              onClick={(evenement) => {
+                if (actif) {
+                  evenement.preventDefault()
+                }
+              }}
             >
               <span className="navigation-mobile-icone" aria-hidden="true"><Icone size={central ? 25 : 21} strokeWidth={central ? 2.2 : 2} /></span>
               <span className="navigation-mobile-libelle">{libelle}</span>

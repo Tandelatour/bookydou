@@ -1,18 +1,21 @@
 import { Avatar, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
-import { PencilLine, UserRound } from 'lucide-react'
+import { PencilLine, ShieldCheck, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type { UtilisateurDto } from '../../dto/utilisateurs/ProfilUtilisateurDto'
 
 type VueLectureProfilProps = {
   messageSuccesProfil: string | null
   onModifier: () => void
   profil: UtilisateurDto
+  estAdministrateur: boolean
 }
 
 function VueLectureProfil({
   messageSuccesProfil,
   onModifier,
   profil,
+  estAdministrateur,
 }: VueLectureProfilProps) {
   const { t } = useTranslation()
   const imageProfilUrl = profil.imageProfilUrl?.trim() ?? ''
@@ -75,6 +78,19 @@ function VueLectureProfil({
                 estLien
               />
             </SimpleGrid>
+
+            {estAdministrateur ? (
+              <Button
+                component={Link}
+                to="/administration"
+                radius="xl"
+                variant="light"
+                color="forest"
+                leftSection={<ShieldCheck size={18} aria-hidden="true" />}
+              >
+                {t('profile.administrationAction')}
+              </Button>
+            ) : null}
           </Stack>
         </Paper>
 

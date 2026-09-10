@@ -32,6 +32,10 @@ Le reste a faire se concentre surtout sur :
 - [x] Image de profil.
 - [ ] Connexion Google par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
 
+### Administration privée
+
+- [ ] Consultation des utilisateurs et livres récents réservée aux UID Firebase configurés (implémentée, validation fonctionnelle à effectuer).
+
 ### Livres
 
 - [x] Creation manuelle d'un livre.
@@ -202,6 +206,7 @@ Le reste a faire se concentre surtout sur :
 - Le lancement de la PWA pointe désormais vers l’espace utilisateur ; une session valide évite l’écran de connexion et une session absente y est redirigée ; la validation fonctionnelle sur appareil reste à effectuer.
 - Le cache PWA est désormais généré à partir des ressources versionnées du build. Une mise à jour attend la fermeture de la session avant son activation, afin de ne pas mélanger les fichiers de deux déploiements ni provoquer de flash. Les appels API privés ne sont pas mis en cache ; hors connexion, seul le shell applicatif déjà installé reste disponible. Le démarrage donne priorité à la dernière collection mémorisée, puis à la collection par défaut. La validation fonctionnelle sur appareil, en mode avion et après un déploiement reste à effectuer.
 - L’écran de lancement natif de la PWA utilise désormais le même fond jaune Bookydou que l’écran de chargement applicatif ; la validation visuelle après installation ou mise à jour reste à effectuer.
+- Un écran de démarrage HTML reprend immédiatement le visuel de chargement Bookydou avant le chargement de React et de ses styles ; la validation visuelle après déploiement reste à effectuer.
 - Le serveur frontend compresse les ressources textuelles et applique des en-têtes de cache distincts aux assets Vite hashés, au service worker, au manifeste et aux visuels statiques. Speed Insights Vercel est activé uniquement en production avec un événement anonymisé pour les échecs de chargement de chunk ; la validation sur Vercel reste à effectuer.
 - Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
 - La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
@@ -233,6 +238,7 @@ Le reste a faire se concentre surtout sur :
 - La restauration de session distingue désormais une session réellement expirée d'une erreur réseau temporaire, et les tailles typographiques mobiles s'appuient davantage sur la taille système.
 - Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.
 - La navigation basse de la PWA est désormais portée par le conteneur de routes persistant : elle reste fixe en bas du viewport pendant le défilement et les transitions entre vues privées. La validation fonctionnelle sur appareil reste à effectuer.
+- La navigation basse n’ouvre plus à nouveau une vue déjà active ; l’ajout de livre actif est signalé par la couleur de son bouton, sans encadré de sélection. La validation fonctionnelle sur appareil reste à effectuer.
 - L’interface distingue désormais trois contextes d’affichage : PWA mobile avec navigation basse persistante, navigateur mobile avec en-tête compact, et ordinateur avec navigation et pied de page complets. La validation fonctionnelle sur les appareils cibles reste à effectuer.
 - La modal de scan ISBN est désormais compactée sur mobile : l’aperçu caméra est moins haut et les actions, dont la validation du scan, restent visibles sans défilement. La validation fonctionnelle sur appareil reste à effectuer.
 

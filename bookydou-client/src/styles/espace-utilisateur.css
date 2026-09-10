@@ -426,6 +426,32 @@
   word-break: break-word;
 }
 
+.administration-page {
+  padding-bottom: 2rem;
+}
+
+.administration-indicateur {
+  min-height: 9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.administration-indicateur-valeur {
+  color: var(--green);
+  font-family: var(--accent);
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  line-height: 1;
+}
+
+.administration-liste {
+  overflow: hidden;
+}
+
+.administration-titre-section {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
 .profil-recadrage-modal-corps {
   padding-top: 0.25rem;
 }

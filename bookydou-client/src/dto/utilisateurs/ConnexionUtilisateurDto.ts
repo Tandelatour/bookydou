@@ -9,4 +9,5 @@ export type UtilisateurConnecteDto = {
   email: string
   login: string
   imageProfilUrl: string | null
+  estAdministrateur: boolean
 }

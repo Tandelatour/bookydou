@@ -37,6 +37,7 @@ dotnet user-secrets set "Database:Name" "u288085659_bddbookydou"
 dotnet user-secrets set "Database:Username" "..."
 dotnet user-secrets set "Database:Password" "..."
 dotnet user-secrets set "Database:ServerVersion" "11.4.2-mariadb"
+dotnet user-secrets set "Administration:FirebaseUids:0" "UID_FIREBASE_DU_COMPTE_ADMINISTRATEUR"
 ```
 
 Ces valeurs sont stockees hors du depot, uniquement sur la machine locale.
@@ -143,6 +144,7 @@ BooksProvider__ApiKey
 ClientApp__BaseUrl
 Cors__AllowedOrigins__0
 Firebase__ProjectId
+Administration__FirebaseUids__0
 VITE_FIREBASE_API_KEY
 VITE_FIREBASE_AUTH_DOMAIN
 VITE_FIREBASE_PROJECT_ID
@@ -150,4 +152,6 @@ VITE_FIREBASE_APP_ID
 ```
 
 `Firebase__ProjectId` doit être l’identifiant du projet Firebase. Les variables `VITE_FIREBASE_*` proviennent de la configuration Web du même projet ; elles sont publiques par conception mais doivent correspondre exactement à ce projet. Activer dans Firebase Authentication les fournisseurs E-mail/mot de passe et Google, puis ajouter les domaines locaux et de production aux domaines autorisés. Les migrations doivent être appliquées avec `dotnet ef database update` sur la base de production, sans utiliser une commande de suppression ou de recréation de base.
+
+Pour accéder à l’administration privée, renseigner `Administration__FirebaseUids__0` avec l’UID Firebase du compte autorisé. Pour plusieurs comptes, utiliser les indices suivants (`__1`, `__2`, etc.). Cette liste est contrôlée uniquement par l’API et ne doit pas être ajoutée au client.
 

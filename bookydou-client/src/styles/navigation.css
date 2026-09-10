@@ -64,7 +64,7 @@
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central:hover,
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central:focus-visible,
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central.navigation-mobile-lien-actif {
-  color: #fff;
+  color: #052022;
   background: transparent;
   box-shadow: none;
   outline: none;
@@ -85,7 +85,7 @@
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central:hover .navigation-mobile-icone,
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central:focus-visible .navigation-mobile-icone,
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central.navigation-mobile-lien-actif .navigation-mobile-icone {
-  background: color-mix(in srgb, var(--green-action) 76%, white);
+  background: var(--gold);
 }
 
 :root[data-mode-affichage='pwa-mobile'] .navigation-mobile-lien-central .navigation-mobile-libelle {

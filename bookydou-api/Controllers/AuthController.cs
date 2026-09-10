@@ -20,16 +20,18 @@ public sealed class AuthController : ControllerBase
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
     private readonly ServiceGestionCollections _serviceGestionCollections;
     private readonly ServiceCycleVieUtilisateur _serviceCycleVieUtilisateur;
+    private readonly AdministrationOptions _administrationOptions;
 
     public AuthController(BookydouDbContext contexte, IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
         ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur, ServiceGestionCollections serviceGestionCollections,
-        ServiceCycleVieUtilisateur serviceCycleVieUtilisateur)
+        ServiceCycleVieUtilisateur serviceCycleVieUtilisateur, IOptions<AdministrationOptions> administrationOptions)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
         _serviceGestionCollections = serviceGestionCollections;
         _serviceCycleVieUtilisateur = serviceCycleVieUtilisateur;
+        _administrationOptions = administrationOptions.Value;
     }
 
     [Authorize]
@@ -133,5 +135,8 @@ public sealed class AuthController : ControllerBase
     private ObjectResult ConfigurationInvalide() => StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "La configuration de la base de données est incomplète." });
 
     private UtilisateurConnecteDto ConstruireUtilisateurConnecte(Utilisateur utilisateur) =>
-        UtilisateurConnecteDto.DepuisEntite(utilisateur, AssistantImageProfilUtilisateur.ConstruireUrlAffichage(Request, utilisateur));
+        UtilisateurConnecteDto.DepuisEntite(
+            utilisateur,
+            AssistantImageProfilUtilisateur.ConstruireUrlAffichage(Request, utilisateur),
+            _administrationOptions.EstAdministrateur(_serviceAuthentificationUtilisateur.ObtenirFirebaseUid(User)));
 }

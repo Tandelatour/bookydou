@@ -8,6 +8,7 @@ import ConnexionView from '../views/ConnexionView'
 const AProposView = lazy(() => import('../views/AProposView'))
 const AccueilView = lazy(() => import('../views/AccueilView'))
 const AccueilUtilisateurView = lazy(() => import('../views/AccueilUtilisateurView'))
+const AdministrationView = lazy(() => import('../views/AdministrationView'))
 const AjouterLivreView = lazy(() => import('../views/AjouterLivreView'))
 const ConfidentialiteView = lazy(() => import('../views/ConfidentialiteView'))
 const CookiesView = lazy(() => import('../views/CookiesView'))
@@ -79,6 +80,15 @@ const routeur = createBrowserRouter([
         element: (
           <RouteProtegee>
             <AccueilUtilisateurView />
+          </RouteProtegee>
+        ),
+        errorElement: elementErreurRoute,
+      },
+      {
+        path: '/administration',
+        element: (
+          <RouteProtegee>
+            <AdministrationView />
           </RouteProtegee>
         ),
         errorElement: elementErreurRoute,

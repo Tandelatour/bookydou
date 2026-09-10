@@ -20,6 +20,10 @@ var configurationBaseDeDonnees = builder.Configuration
     ?? new BaseDeDonneesOptions();
 
 var identifiantProjetFirebase = builder.Configuration["Firebase:ProjectId"];
+var configurationAdministration = builder.Configuration
+    .GetSection(AdministrationOptions.NomSection)
+    .Get<AdministrationOptions>()
+    ?? new AdministrationOptions();
 
 if (string.IsNullOrWhiteSpace(identifiantProjetFirebase))
 {
@@ -69,7 +73,17 @@ builder.Services
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.Configure<AdministrationOptions>(
+    builder.Configuration.GetSection(AdministrationOptions.NomSection));
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Administration", politique =>
+    {
+        politique.RequireAuthenticatedUser();
+        politique.RequireAssertion(contexte =>
+            configurationAdministration.EstAdministrateur(contexte.User.FindFirstValue("sub")));
+    });
+});
 builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
 builder.Services.AddScoped<ServiceCycleVieUtilisateur>();
 builder.Services.AddScoped<ServiceGestionCollections>();
