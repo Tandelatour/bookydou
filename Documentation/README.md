@@ -9,6 +9,7 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - [Plan d'action](./PlanAction.md)
 - [Suivi MVP](./SuiviMvp.md)
 - [Specifications fonctionnelles et techniques](./SPECS/README.md)
+- [Spécification de déploiement](./SPECS/SpecDeploiement.md)
 
 ## Structure
 
@@ -17,4 +18,5 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - `PlanAction.md` : decoupage des phases de développement jusqu'à la mise en production.
 - `SuiviMvp.md` : audit du MVP, reste à faire et checklist de validation.
 - `SPECS/` : vision métier, domaine, contraintes techniques et cadrage MVP.
+- `SPECS/SpecDeploiement.md` : architecture de production, migration depuis Vercel et procédure de bascule.
 

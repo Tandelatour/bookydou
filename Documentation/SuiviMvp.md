@@ -114,9 +114,11 @@ Le reste a faire se concentre surtout sur :
 
 ### Stabilisation technique
 
-- [ ] Refaire un `dotnet build` propre sans executable verrouille.
+- [x] `dotnet build` Release de l'API verifie le 20 octobre 2026 (aucune erreur).
 - [ ] Corriger l'alerte de vulnerabilite sur `Microsoft.OpenApi` 2.0.0 relevee au build.
 - [ ] Verifier la configuration CORS et variables d'environnement de production.
+- [ ] Préparer, valider puis déployer l'architecture OVH avec Docker Compose et Caddy, en conservant Vercel jusqu'à validation explicite.
+- [ ] Réparer le verrouillage Yarn de `react-easy-crop`, puis rendre les tests Vitest existants exécutables dans GitLab CI/CD.
 - [ ] Valider fonctionnellement l'installation PWA et l'ouverture hors connexion sur les navigateurs cibles.
 
 ## Validation fonctionnelle a cocher au fil de l'eau
@@ -172,3 +174,6 @@ Le reste a faire se concentre surtout sur :
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
+- Le 20 octobre 2026, le build Release de l'API a reussi. Il reste l'alerte de vulnerabilite connue sur `Microsoft.OpenApi` 2.0.0.
+- Le 20 octobre 2026, le VPS OVH a ete audite en lecture seule : Docker est utilisable par `ubuntu`, le reseau Docker externe `web` existe et Caddy est demarre. Il sert encore une page de test HTTP ; aucune configuration Bookydou, aucun secret ni aucune image Bookydou n'est present sur le VPS.
+- La specification de deploiement `Documentation/SPECS/SpecDeploiement.md` est la source de reference pour reprendre la migration Vercel vers OVH.

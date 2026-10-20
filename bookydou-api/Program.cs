@@ -3,6 +3,7 @@ using Bookydou.Api.Donnees;
 using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,19 @@ var configurationBaseDeDonnees = builder.Configuration
     ?? new BaseDeDonneesOptions();
 
 builder.Services.AddControllers();
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+        // L'API n'est pas exposée par un port du VPS : elle est joignable uniquement
+        // depuis le réseau Docker partagé où Caddy est le reverse proxy public.
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
+
 var gestionnaireAuthentification = builder.Services
     .AddAuthentication(options =>
     {
@@ -126,6 +140,11 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseForwardedHeaders();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
