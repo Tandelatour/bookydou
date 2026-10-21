@@ -1,14 +1,16 @@
-import { createContext, createElement, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
 import {
   ErreurAuthentificationApi,
+  observerAuthentificationFirebase,
   recupererUtilisateurCourant,
 } from '../services/authentification'
 
 type ValeurSessionUtilisateur = {
   utilisateurConnecte: UtilisateurConnecteDto | null
   sessionChargee: boolean
+  erreurRestaurationSession: boolean
   actualiserUtilisateurConnecte: () => Promise<UtilisateurConnecteDto | null>
   definirUtilisateurConnecte: (utilisateur: UtilisateurConnecteDto | null) => void
 }
@@ -22,40 +24,47 @@ type SessionUtilisateurProviderProps = {
 export function SessionUtilisateurProvider({ children }: SessionUtilisateurProviderProps) {
   const [utilisateurConnecte, setUtilisateurConnecte] = useState<UtilisateurConnecteDto | null>(null)
   const [sessionChargee, setSessionChargee] = useState(false)
-  const chargementInitialLance = useRef(false)
+  const [erreurRestaurationSession, setErreurRestaurationSession] = useState(false)
+  const utilisateurConnecteRef = useRef<UtilisateurConnecteDto | null>(null)
 
-  async function actualiserUtilisateurConnecte() {
+  const actualiserUtilisateurConnecte = useCallback(async () => {
+    setErreurRestaurationSession(false)
+
     try {
       const utilisateur = await recupererUtilisateurCourant()
+      utilisateurConnecteRef.current = utilisateur
       setUtilisateurConnecte(utilisateur)
       return utilisateur
     }
     catch (erreur) {
       if (erreur instanceof ErreurAuthentificationApi && erreur.codeStatut === 401) {
+        utilisateurConnecteRef.current = null
         setUtilisateurConnecte(null)
         return null
       }
 
-      throw erreur
+      // Une coupure réseau ne signifie pas que le cookie de session est expiré.
+      setErreurRestaurationSession(true)
+      return utilisateurConnecteRef.current
     }
     finally {
       setSessionChargee(true)
     }
-  }
+  }, [])
 
-  function definirUtilisateurConnecte(utilisateur: UtilisateurConnecteDto | null) {
+  const definirUtilisateurConnecte = useCallback((utilisateur: UtilisateurConnecteDto | null) => {
+    utilisateurConnecteRef.current = utilisateur
     setUtilisateurConnecte(utilisateur)
     setSessionChargee(true)
-  }
+  }, [])
 
   useEffect(() => {
-    if (chargementInitialLance.current) {
-      return
-    }
+    const arreterObservation = observerAuthentificationFirebase(() => {
+      void actualiserUtilisateurConnecte()
+    })
 
-    chargementInitialLance.current = true
-    void actualiserUtilisateurConnecte()
-  })
+    return arreterObservation
+  }, [actualiserUtilisateurConnecte])
 
   return createElement(
     ContexteSessionUtilisateur.Provider,
@@ -63,6 +72,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
       value: {
         utilisateurConnecte,
         sessionChargee,
+        erreurRestaurationSession,
         actualiserUtilisateurConnecte,
         definirUtilisateurConnecte,
       },

@@ -1,4 +1,4 @@
-import { Alert, Button, FileInput, Loader, NumberInput, Paper, Stack, Text, TextInput, Textarea, Title } from '@mantine/core'
+import { Alert, Button, FileInput, NumberInput, Paper, Stack, TextInput, Textarea, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { ModifierLivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import IndicateurChargement from '../components/public/IndicateurChargement'
 import { ErreurLivresApi, modifierLivre, recupererLivre, televerserImageCouverture } from '../services/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
@@ -114,7 +115,6 @@ function EditerLivreView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('books.eyebrow')}
           titre={t('bookEdit.title')}
           description={t('bookEdit.description')}
         />
@@ -123,12 +123,7 @@ function EditerLivreView() {
       classeContenu="page-publique-main"
     >
       <Paper className="espace-utilisateur-carte espace-utilisateur-carte-form" radius="xl" p="xl">
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('bookEdit.loading')}</Text>
-          </div>
-        ) : (
+        {chargement ? <IndicateurChargement /> : (
           <form onSubmit={soumettre}>
             <Stack gap="md">
               <Title order={2} className="espace-utilisateur-titre">

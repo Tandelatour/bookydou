@@ -8,7 +8,7 @@ import FormulaireSaisieLivre from '../components/livres/FormulaireSaisieLivre'
 import PanneauRechercheLivre from '../components/livres/PanneauRechercheLivre'
 import SelecteurCollectionAjoutLivre from '../components/collections/SelecteurCollectionAjoutLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
-import type { CreerLivreDto, LivreDto, ResultatRechercheLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
+import type { CreerLivreApiDto, CreerLivreDto, LivreDto, ResultatRechercheLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import {
   ajouterLivreDansCollection,
@@ -64,7 +64,6 @@ function AjouterLivreView() {
   const cacheRechercheRef = useRef(new Map<string, ResultatRechercheLivreDto>())
   const identifiantRechercheInstantaneeRef = useRef(0)
   const collectionIdAffiche = collectionIdSelectionnee?.toString() ?? null
-
   async function obtenirCollectionIdCible(): Promise<number | null> {
     if (collectionIdSelectionnee) {
       return collectionIdSelectionnee
@@ -291,7 +290,7 @@ function AjouterLivreView() {
     setMessageSucces(null)
 
     try {
-      const donneesNettoyees = {
+      const donneesNettoyees: CreerLivreApiDto = {
         ...donnees,
         isbn: donnees.isbn.trim(),
         titre: donnees.titre.trim(),
@@ -301,7 +300,7 @@ function AjouterLivreView() {
         editionNom: donnees.editionNom.trim(),
         tome: donnees.tome.trim(),
         imageUrl: donnees.imageUrl.trim(),
-        datePublication: donnees.datePublication.trim(),
+        datePublication: donnees.datePublication.trim() || null,
       }
 
       const collectionIdCible = await obtenirCollectionIdCible()
@@ -342,7 +341,6 @@ function AjouterLivreView() {
   }
 
   async function traiterIsbnDetecte(isbn: string) {
-    console.info('[Scanner ISBN] Recherche lancée avec l’ISBN détecté.', isbn)
     setModeAjout('recherche')
     setTermeRecherche(isbn)
     await lancerRecherche(isbn)
@@ -353,7 +351,6 @@ function AjouterLivreView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('books.eyebrow')}
           titre={t('books.addTitle')}
           description={t('books.addDescription')}
         />
@@ -364,11 +361,6 @@ function AjouterLivreView() {
       <Stack className="espace-utilisateur-shell" gap="lg">
         <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
           <Stack gap="md">
-            <SelecteurCollectionAjoutLivre
-              collectionIdInitiale={collectionIdSelectionnee}
-              onCollectionIdChange={setCollectionIdSelectionnee}
-            />
-
             <SegmentedControl
               value={modeAjout}
               onChange={(valeur) => {
@@ -417,18 +409,30 @@ function AjouterLivreView() {
                 suggestionsInstantanees={suggestionsInstantanees}
                 termeRecherche={termeRecherche}
                 valeursSelectionnees={valeurs}
+                selecteurCollection={(
+                  <SelecteurCollectionAjoutLivre
+                    collectionIdInitiale={collectionIdSelectionnee}
+                    onCollectionIdChange={setCollectionIdSelectionnee}
+                  />
+                )}
               />
             ) : (
-              <FormulaireSaisieLivre
-                collectionId={collectionIdAffiche}
-                estEnCoursCreation={estEnCoursCreation}
-                estPreRempli={suggestionSelectionnee !== null}
-                imageCouverture={imageCouverture}
-                onImageCouvertureChange={setImageCouverture}
-                onSoumettre={soumettreLivre}
-                onValeursChange={setValeurs}
-                valeurs={valeurs}
-              />
+              <>
+                <SelecteurCollectionAjoutLivre
+                  collectionIdInitiale={collectionIdSelectionnee}
+                  onCollectionIdChange={setCollectionIdSelectionnee}
+                />
+                <FormulaireSaisieLivre
+                  collectionId={collectionIdAffiche}
+                  estEnCoursCreation={estEnCoursCreation}
+                  estPreRempli={suggestionSelectionnee !== null}
+                  imageCouverture={imageCouverture}
+                  onImageCouvertureChange={setImageCouverture}
+                  onSoumettre={soumettreLivre}
+                  onValeursChange={setValeurs}
+                  valeurs={valeurs}
+                />
+              </>
             )}
 
             {messageErreur ? (

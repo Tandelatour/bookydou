@@ -1,3 +1,5 @@
+import { invaliderCacheRequetesApi, recupererReponseMemorisee, synchroniserCompteCache } from './cacheRequetesApi'
+
 export type CorpsErreurApi = {
   detail?: string
   errors?: Record<string, string[]>
@@ -5,7 +7,8 @@ export type CorpsErreurApi = {
   title?: string
 }
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5168'
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+  ?? (import.meta.env.DEV ? 'http://localhost:5168/api' : '/api')
 
 export async function lireCorpsJson<T>(response: Response): Promise<T | null> {
   try {
@@ -14,6 +17,28 @@ export async function lireCorpsJson<T>(response: Response): Promise<T | null> {
   catch {
     return null
   }
+}
+
+export function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
+  return typeof corps === 'object' && corps !== null && (
+    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
+  )
+}
+
+export function extraireMessageErreurApi(
+  corpsErreur: CorpsErreurApi | null,
+  messageParDefaut: string,
+): string {
+  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
+}
+
+export async function envoyerRequeteApiAvecCorps<T>(
+  chemin: string,
+  init: RequestInit = {},
+): Promise<{ response: Response, corps: T | null }> {
+  const response = await envoyerRequeteApi(chemin, init)
+  const corps = await lireCorpsJson<T>(response)
+  return { response, corps }
 }
 
 export async function envoyerRequeteApi(
@@ -26,9 +51,30 @@ export async function envoyerRequeteApi(
     headers.set('Accept', 'application/json')
   }
 
-  return fetch(`${API_BASE_URL}${chemin}`, {
+  const compte = authentificationFirebase.currentUser
+  synchroniserCompteCache(compte)
+  const jeton = await compte?.getIdToken()
+  if (compte !== authentificationFirebase.currentUser) {
+    throw new Error('Le compte a changé pendant le chargement.')
+  }
+  if (jeton) {
+    headers.set('Authorization', `Bearer ${jeton}`)
+  }
+
+  const charger = () => fetch(`${API_BASE_URL}${chemin}`, {
     ...init,
-    credentials: 'include',
     headers,
   })
+  const methode = (init.method ?? 'GET').toUpperCase()
+  if (methode !== 'GET' && methode !== 'HEAD') {
+    invaliderCacheRequetesApi()
+    try { return await charger() }
+    finally { invaliderCacheRequetesApi() }
+  }
+  const lectureMemorisable = /^\/(collections(?:\/(?:\d+|defaut))?|livres\/\d+)$/.test(chemin)
+  if (compte && methode === 'GET' && lectureMemorisable && !init.signal && !init.cache && !init.headers) {
+    return recupererReponseMemorisee(chemin, charger)
+  }
+  return charger()
 }
+import { authentificationFirebase } from './firebase'

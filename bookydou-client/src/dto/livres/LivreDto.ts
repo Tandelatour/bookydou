@@ -27,6 +27,10 @@ export type CreerLivreDto = {
   note: number | null
 }
 
+export type CreerLivreApiDto = Omit<CreerLivreDto, 'datePublication'> & {
+  datePublication: string | null
+}
+
 export type SuggestionLivreDto = Omit<CreerLivreDto, 'isbn'> & {
   isbn: string | null
   langue: string | null

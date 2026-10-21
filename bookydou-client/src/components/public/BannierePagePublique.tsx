@@ -3,14 +3,12 @@ import { Paper, Stack, Text, Title } from '@mantine/core'
 type BannierePagePubliqueProps = {
   description?: string
   sansCadre?: boolean
-  surTitre?: string
   titre: string
 }
 
 function BannierePagePublique({
   description,
   sansCadre = false,
-  surTitre,
   titre,
 }: BannierePagePubliqueProps) {
   return (
@@ -21,7 +19,6 @@ function BannierePagePublique({
       withBorder={false}
     >
       <Stack gap="md" align="center" className="page-publique-banniere-contenu">
-        {surTitre ? <Text className="page-publique-sur-titre">{surTitre}</Text> : null}
         <Title order={1} className="page-publique-titre">
           {titre}
         </Title>

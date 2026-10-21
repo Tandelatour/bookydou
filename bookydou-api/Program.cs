@@ -1,11 +1,12 @@
 using Bookydou.Api.Configuration;
 using Bookydou.Api.Donnees;
-using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,98 +20,93 @@ var configurationBaseDeDonnees = builder.Configuration
     .Get<BaseDeDonneesOptions>()
     ?? new BaseDeDonneesOptions();
 
+var identifiantProjetFirebase = builder.Configuration["Firebase:ProjectId"];
+var configurationAdministration = builder.Configuration
+    .GetSection(AdministrationOptions.NomSection)
+    .Get<AdministrationOptions>()
+    ?? new AdministrationOptions();
+
+if (string.IsNullOrWhiteSpace(identifiantProjetFirebase))
+{
+    throw new InvalidOperationException("La configuration Firebase:ProjectId est obligatoire.");
+}
+
 builder.Services.AddControllers();
 if (!builder.Environment.IsDevelopment())
 {
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {
         options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-
-        // L'API n'est pas exposée par un port du VPS : elle est joignable uniquement
-        // depuis le réseau Docker partagé où Caddy est le reverse proxy public.
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
     });
 }
-
-var gestionnaireAuthentification = builder.Services
+builder.Services
     .AddAuthentication(options =>
     {
-        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-        options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
     })
-    .AddCookie(options =>
+    .AddJwtBearer(options =>
     {
-        options.Cookie.Name = "bookydou.auth";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
-        options.SlidingExpiration = true;
-        options.Events = new CookieAuthenticationEvents
+        options.Authority = $"https://securetoken.google.com/{identifiantProjetFirebase}";
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
         {
-            OnRedirectToLogin = context =>
+            ValidateIssuer = true,
+            ValidIssuer = $"https://securetoken.google.com/{identifiantProjetFirebase}",
+            ValidateAudience = true,
+            ValidAudience = identifiantProjetFirebase,
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async contexte =>
             {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return Task.CompletedTask;
-            },
-            OnRedirectToAccessDenied = context =>
-            {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                return Task.CompletedTask;
+                var firebaseUid = contexte.Principal?.FindFirstValue("sub");
+                if (string.IsNullOrWhiteSpace(firebaseUid) || contexte.Principal?.Identity is not ClaimsIdentity identite)
+                {
+                    return;
+                }
+
+                using var portee = contexte.HttpContext.RequestServices.CreateScope();
+                var baseDeDonnees = portee.ServiceProvider.GetRequiredService<BookydouDbContext>();
+                var utilisateurId = await baseDeDonnees.Utilisateurs
+                    .Where(utilisateur => utilisateur.FirebaseUid == firebaseUid && utilisateur.DateSuppression == null)
+                    .Select(utilisateur => (int?)utilisateur.UtilisateurId)
+                    .SingleOrDefaultAsync(contexte.HttpContext.RequestAborted);
+
+                if (utilisateurId.HasValue)
+                {
+                    identite.AddClaim(new Claim(ClaimTypes.NameIdentifier, utilisateurId.Value.ToString()));
+                }
             },
         };
-    })
-    .AddCookie(ConstantesAuthentification.SchemaExterne, options =>
-    {
-        options.Cookie.Name = "bookydou.auth.externe";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
     });
 
-if (ConfigurationExterneComplete("Google"))
+builder.Services.Configure<AdministrationOptions>(
+    builder.Configuration.GetSection(AdministrationOptions.NomSection));
+builder.Services.AddAuthorization(options =>
 {
-    gestionnaireAuthentification.AddGoogle(ConstantesAuthentification.FournisseurGoogle, options =>
+    options.AddPolicy("Administration", politique =>
     {
-        options.SignInScheme = ConstantesAuthentification.SchemaExterne;
-        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
-        options.CallbackPath = "/signin-google";
+        politique.RequireAuthenticatedUser();
+        politique.RequireAssertion(contexte =>
+            configurationAdministration.EstAdministrateur(contexte.User.FindFirstValue("sub")));
     });
-}
-
-if (ConfigurationExterneComplete("Microsoft"))
-{
-    gestionnaireAuthentification.AddMicrosoftAccount(ConstantesAuthentification.FournisseurMicrosoft, options =>
-    {
-        options.SignInScheme = ConstantesAuthentification.SchemaExterne;
-        options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"]!;
-        options.CallbackPath = "/signin-microsoft";
-    });
-}
-
-builder.Services.AddAuthorization();
-builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisateur>>();
+});
 builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
-builder.Services.AddScoped<ServiceAuthentificationExterne>();
+builder.Services.AddScoped<ServiceCycleVieUtilisateur>();
 builder.Services.AddScoped<ServiceGestionCollections>();
 builder.Services.AddScoped<ServiceAutorisationCollections>();
 builder.Services.AddScoped<ServiceLivresCollection>();
 builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient =>
 {
-    httpClient.Timeout = Timeout.InfiniteTimeSpan;
+    httpClient.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient =>
 {
-    httpClient.Timeout = Timeout.InfiniteTimeSpan;
+    httpClient.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.Configure<BaseDeDonneesOptions>(
     builder.Configuration.GetSection(BaseDeDonneesOptions.NomSection));
@@ -122,6 +118,9 @@ builder.Services.AddDbContext<BookydouDbContext>(options =>
         configurationBaseDeDonnees.ConstruireChaineConnexion(),
         configurationBaseDeDonnees.ObtenirVersionServeur());
 });
+builder.Services
+    .AddDataProtection()
+    .PersistKeysToDbContext<BookydouDbContext>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApp", policy =>
@@ -129,8 +128,7 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
+            .AllowAnyMethod();
     });
 });
 
@@ -176,12 +174,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-bool ConfigurationExterneComplete(string fournisseur)
-{
-    return !string.IsNullOrWhiteSpace(builder.Configuration[$"Authentication:{fournisseur}:ClientId"])
-        && !string.IsNullOrWhiteSpace(builder.Configuration[$"Authentication:{fournisseur}:ClientSecret"]);
-}
 
 app.Run();
 

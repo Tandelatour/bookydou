@@ -212,6 +212,35 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("Genres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.InstallationPwa", b =>
+                {
+                    b.Property<int>("InstallationPwaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("InstallationPwaId"));
+
+                    b.Property<DateTime>("DateInstallation")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("IdentifiantInstallation")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("Plateforme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("InstallationPwaId");
+
+                    b.HasIndex("IdentifiantInstallation")
+                        .IsUnique();
+
+                    b.ToTable("InstallationsPwa", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.InvitationCollection", b =>
                 {
                     b.Property<int>("InvitationCollectionId")
@@ -314,16 +343,16 @@ namespace Bookydou.Api.Migrations
                     b.Property<int?>("EditionId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ImageUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
-
                     b.Property<byte[]>("ImageCouvertureDonnees")
                         .HasColumnType("longblob");
 
                     b.Property<string>("ImageCouvertureTypeMime")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<string>("Isbn")
                         .IsRequired()
@@ -377,6 +406,11 @@ namespace Bookydou.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("FirebaseUid")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
                     b.Property<byte[]>("ImageProfilDonnees")
                         .HasColumnType("longblob");
 
@@ -393,11 +427,6 @@ namespace Bookydou.Api.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<string>("MotDePasseHash")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
-
                     b.Property<string>("Nom")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
@@ -411,6 +440,9 @@ namespace Bookydou.Api.Migrations
                     b.HasIndex("CollectionParDefautId");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("FirebaseUid")
                         .IsUnique();
 
                     b.HasIndex("Login")
@@ -447,6 +479,25 @@ namespace Bookydou.Api.Migrations
                     b.HasIndex("AuteurId");
 
                     b.ToTable("LivreAuteur", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
                 });
 
             modelBuilder.Entity("Bookydou.Api.Entites.Collection", b =>

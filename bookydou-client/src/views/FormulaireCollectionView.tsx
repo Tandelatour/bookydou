@@ -1,4 +1,4 @@
-import { Alert, Button, Loader, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Paper, Stack, Textarea, TextInput, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { CreerCollectionDto } from '../dto/collections/CollectionDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import IndicateurChargement from '../components/public/IndicateurChargement'
 import {
   ErreurCollectionsApi,
   creerCollection,
@@ -100,7 +101,6 @@ function FormulaireCollectionView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('collections.eyebrow')}
           titre={modeEdition ? t('collectionForm.editTitle') : t('collectionForm.createTitle')}
           description={modeEdition ? t('collectionForm.editDescription') : t('collectionForm.createDescription')}
         />
@@ -109,12 +109,7 @@ function FormulaireCollectionView() {
       classeContenu="page-publique-main"
     >
       <Paper className="espace-utilisateur-carte espace-utilisateur-carte-form" radius="xl" p="xl">
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('collectionForm.loading')}</Text>
-          </div>
-        ) : (
+        {chargement ? <IndicateurChargement /> : (
           <form onSubmit={soumettre}>
             <Stack gap="md">
               <Title order={2} className="espace-utilisateur-titre">

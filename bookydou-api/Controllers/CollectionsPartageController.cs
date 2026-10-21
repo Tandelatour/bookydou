@@ -12,7 +12,7 @@ namespace Bookydou.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("collections")]
+[Route("api/collections")]
 public sealed class CollectionsPartageController : ControllerBase
 {
     private readonly BookydouDbContext _contexte;

@@ -12,7 +12,6 @@ function CookiesView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('legalPages.eyebrow')}
           titre={t('cookies.title')}
           description={t('cookies.description')}
         />

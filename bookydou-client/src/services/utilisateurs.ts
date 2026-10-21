@@ -1,4 +1,5 @@
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
+import { deleteUser } from 'firebase/auth'
 import type { UtilisateurSuggestionDto } from '../dto/utilisateurs/UtilisateurSuggestionDto'
 import type { InscriptionUtilisateurDto } from '../dto/utilisateurs/InscriptionUtilisateurDto'
 import type {
@@ -7,10 +8,13 @@ import type {
   UtilisateurDto,
 } from '../dto/utilisateurs/ProfilUtilisateurDto'
 import {
+  estCorpsErreurApi,
   envoyerRequeteApi,
+  extraireMessageErreurApi,
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
+import { authentificationFirebase } from './firebase'
 
 type ChampInscription = keyof InscriptionUtilisateurDto
 type ChampProfil = keyof ModifierUtilisateurDto
@@ -65,7 +69,7 @@ export async function rechercherSuggestionsUtilisateurs(
   }
 
   throw new ErreurUtilisateursApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       Array.isArray(corps) ? null : corps,
       'Impossible de rechercher les utilisateurs.',
     ),
@@ -124,19 +128,6 @@ function extraireErreursParChamp<T extends string>(
   return erreursParChamp
 }
 
-function extraireMessageErreur(
-  corpsErreur: CorpsErreurApi | null,
-  messageParDefaut: string,
-): string {
-  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
-}
-
-function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
-  return typeof corps === 'object' && corps !== null && (
-    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
-  )
-}
-
 export async function inscrireUtilisateur(
   donnees: InscriptionUtilisateurDto,
 ): Promise<UtilisateurConnecteDto> {
@@ -166,7 +157,7 @@ export async function inscrireUtilisateur(
   }
 
   throw new ErreurInscriptionApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       estCorpsErreurApi(corps) ? corps : null,
       "L'inscription n'a pas pu être finalisée.",
     ),
@@ -191,7 +182,7 @@ export async function recupererProfilUtilisateur(): Promise<UtilisateurDto> {
   }
 
   throw new ErreurUtilisateursApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de charger votre profil."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de charger votre profil."),
     response.status,
   )
 }
@@ -221,7 +212,7 @@ export async function mettreAJourProfilUtilisateur(
   }
 
   throw new ErreurUtilisateursApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour le profil."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour le profil."),
     response.status,
     extraireErreursParChamp<ChampProfil>(estCorpsErreurApi(corps) ? corps : null),
   )
@@ -250,7 +241,7 @@ export async function televerserImageProfilUtilisateur(fichier: File): Promise<U
   }
 
   throw new ErreurUtilisateursApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       estCorpsErreurApi(corps) ? corps : null,
       "Impossible d'enregistrer l'image de profil.",
     ),
@@ -278,13 +269,16 @@ export async function changerMotDePasseUtilisateur(
   }
 
   if (response.ok) {
+    if (authentificationFirebase.currentUser) {
+      await deleteUser(authentificationFirebase.currentUser)
+    }
     return
   }
 
   const corps = await lireCorpsJson<CorpsErreurApi>(response)
 
   throw new ErreurUtilisateursApi(
-    extraireMessageErreur(corps, 'Impossible de changer le mot de passe.'),
+    extraireMessageErreurApi(corps, 'Impossible de changer le mot de passe.'),
     response.status,
     extraireErreursParChamp<ChampMotDePasse>(corps),
   )
@@ -309,7 +303,7 @@ export async function supprimerCompteUtilisateur(): Promise<void> {
   const corps = await lireCorpsJson<CorpsErreurApi>(response)
 
   throw new ErreurUtilisateursApi(
-    extraireMessageErreur(corps, 'Impossible de supprimer le compte.'),
+    extraireMessageErreurApi(corps, 'Impossible de supprimer le compte.'),
     response.status,
   )
 }

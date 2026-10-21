@@ -53,6 +53,7 @@ function ModalSuppressionCollection({
       classNames={{
         content: 'collection-suppression-modal-contenu',
         body: 'collection-suppression-modal-corps',
+        overlay: 'collection-suppression-modal-overlay',
       }}
     >
       <Stack gap="lg">

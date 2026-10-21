@@ -50,25 +50,25 @@
   z-index: 20;
   border-bottom: 1px solid var(--border);
   background: var(--nav-bg);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 6px 18px rgba(31, 35, 28, 0.12);
+  box-shadow: 0 8px 24px rgba(31, 35, 28, 0.1);
 }
 
 .header-inner {
-  padding-right: clamp(18px, 7.3vw, 140px);
-  padding-left: clamp(18px, 7.3vw, 140px);
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-right: clamp(14px, 6vw, 96px);
+  padding-left: clamp(14px, 6vw, 96px);
+  padding-top: 9px;
+  padding-bottom: 9px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
+  padding: 0;
 }
 
 .brand img {
   display: block;
-  width: 128px;
+  width: clamp(142px, 13vw, 174px);
   max-width: 100%;
   height: auto;
 }
@@ -79,6 +79,13 @@
   gap: 0.45rem;
   margin-left: auto;
 }
+
+.brand-logo-compact { display: none !important; }
+.header-titre-mobile { display: none; }
+
+.menu-informations-mobile-bouton { display: none; }
+
+.header-actions-connecte { display: contents; }
 
 .header-button {
   min-width: auto;
@@ -110,11 +117,49 @@
   box-shadow: none;
 }
 
+.site-header .header-button-secondaire .mantine-Button-label {
+  color: var(--ink);
+}
+
 .site-header .header-button-primaire {
   border-color: rgba(78, 106, 48, 0.24);
-  background: linear-gradient(135deg, var(--green), var(--green-deep));
+  background: var(--green-action);
   color: #fff;
   box-shadow: none;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header {
+  --nav-bg: rgba(13, 28, 20, 0.94);
+  border-bottom-color: rgba(207, 207, 90, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+}
+
+:root[data-mantine-color-scheme='dark'] .brand {
+  padding: 0;
+  background: transparent;
+}
+
+:root[data-mantine-color-scheme='dark'] .app-shell :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .mantine-Title-root
+) {
+  color: #b7d88f;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-secondaire {
+  border-color: rgba(201, 210, 193, 0.2);
+  background: rgba(57, 70, 55, 0.9);
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-primaire {
+  border-color: rgba(126, 160, 90, 0.45);
+  background: #7ea05a;
+  color: #152015;
 }
 
 .site-header .header-button-compte {
@@ -198,7 +243,7 @@
 .header-menu-dropdown {
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: var(--panel-bg-strong);
+  background: var(--surface-strong);
   opacity: 1;
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2);
   padding: 0.35rem;
@@ -394,9 +439,84 @@
   transform: translateY(-1px);
 }
 
+.header-avatar-mobile {
+  display: none;
+}
+
+/* Les transitions de navigation sont activées uniquement sur les shells privés mobiles. */
 @media (max-width: 768px) {
+  .transition-vue-mobile {
+    width: 100%;
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+
+  .transition-vue-mobile-avant {
+    animation: transition-vue-mobile-avant 240ms cubic-bezier(0.22, 0.72, 0.25, 1) both;
+  }
+
+  .transition-vue-mobile-arriere {
+    animation: transition-vue-mobile-arriere 240ms cubic-bezier(0.22, 0.72, 0.25, 1) both;
+  }
+}
+
+@keyframes transition-vue-mobile-avant {
+  from {
+    opacity: 0.72;
+    transform: translate3d(100%, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes transition-vue-mobile-arriere {
+  from {
+    opacity: 0.72;
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .site-footer { display: none; }
+
+  .menu-informations-mobile-bouton { display: inline-flex; }
+
+  .header-inner {
+    min-height: calc(3rem + env(safe-area-inset-top));
+  }
+
+  .brand-logo-complet { display: none !important; }
+  .brand-logo-compact { display: block !important; width: 1.7rem !important; height: 1.7rem; }
+  .header-titre-mobile {
+    display: block;
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--accent);
+    font-size: 0.98rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-header-formulaire .header-button { display: none; }
+
+  .header-inner {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 8px;
+  }
+
   .brand img {
-    width: min(220px, 64vw);
+    width: min(132px, 42vw);
   }
 
   .header-actions {
@@ -412,25 +532,45 @@
 
   .header-avatar-bouton {
     margin-left: auto;
+    min-width: 40px;
+    min-height: 40px;
   }
 
-  .site-footer-inner {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    justify-content: center;
-    padding-top: 30px;
+  .header-actions-connecte {
+    display: none;
   }
 
-  .site-footer-identite,
-  .site-footer-note {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-  }
+}
 
-  .site-footer-utilitaires {
-    justify-content: center;
-  }
+:root[data-mode-affichage='pwa-mobile'] .main-view-contenu {
+  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+}
+
+/* Tous les titres conservent le même contraste dans le thème sombre. */
+:root[data-mantine-color-scheme='dark'] .app-shell :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .mantine-Title-root,
+  .hero-title,
+  .section-title,
+  .feature-title,
+  .page-publique-titre,
+  .page-information-titre-section,
+  .page-editoriale-titre,
+  .inscription-titre,
+  .espace-utilisateur-titre,
+  .collection-carte-titre,
+  .ajout-livre-titre-carte,
+  .collection-detail-tableau-titre,
+  .collection-detail-carte-titre,
+  .menu-profil-titre,
+  .installation-pwa-titre
+) {
+  color: #c5e39a;
 }
 
 @media (max-width: 576px) {
@@ -439,10 +579,138 @@
   }
 
   .main-view-contenu {
-    padding-bottom: 56px;
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
   .header-button {
     width: auto;
+  }
+}
+
+/* Direction editoriale : le contenu prime sur les conteneurs. */
+.site-header {
+  border-bottom-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: none;
+}
+
+.brand {
+  min-height: 2.5rem;
+}
+
+.site-header .header-button-secondaire {
+  border: 1px solid color-mix(in srgb, var(--green-deep) 54%, transparent);
+  background: transparent;
+  color: var(--ink);
+}
+
+.site-header .header-button-primaire {
+  border: 1px solid color-mix(in srgb, var(--green-action) 82%, var(--ink));
+  background: var(--green-action);
+  color: #fff;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-primaire {
+  border-color: color-mix(in srgb, var(--gold) 78%, var(--ink));
+  background: var(--gold);
+  color: #17332d;
+}
+
+:root[data-mantine-color-scheme='dark'] .site-header .header-button-secondaire {
+  border-color: color-mix(in srgb, var(--green) 62%, transparent);
+}
+
+:root[data-mantine-color-scheme='dark'] .brand {
+  background: transparent;
+}
+
+:root[data-mantine-color-scheme='dark'] .app-shell :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .mantine-Title-root
+) {
+  color: #c5e39a;
+}
+
+/* Ajustements dédiés à l’application mobile. */
+@media (max-width: 768px) {
+  .app-shell {
+    background: var(--page-bg);
+  }
+
+  .connexion-shell .site-header {
+    display: none;
+  }
+
+  .menu-profil-dropdown {
+    position: fixed !important;
+    top: calc(3rem + env(safe-area-inset-top)) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    box-sizing: border-box;
+    width: 100dvw !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow-y: auto;
+    padding: 0.9rem 1rem max(1.25rem, env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface-strong);
+    box-shadow: 0 18px 34px rgba(22, 59, 69, 0.16);
+  }
+
+  .menu-profil-entete {
+    display: flex;
+    position: sticky;
+    top: -0.75rem;
+    z-index: 1;
+    padding: 0.25rem 0 0.75rem;
+    background: var(--surface-strong);
+  }
+
+  .menu-profil-titre {
+    color: var(--ink);
+    font-family: var(--accent);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .menu-profil-identifiant {
+    margin: 0.1rem 0 0.45rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-transform: none;
+  }
+
+  .menu-profil-actions-principales {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .menu-profil-dropdown .header-menu-item {
+    min-height: 2.85rem;
+    padding: 0.65rem 0.7rem;
+    border-radius: 0.8rem;
+    font-size: 1rem;
+  }
+
+  .menu-profil-dropdown .mantine-Menu-divider {
+    margin: 0.9rem 0;
+  }
+
+  .menu-profil-informations .header-menu-item {
+    min-height: 2.5rem;
+    padding-block: 0.45rem;
+    font-size: 0.94rem;
+  }
+
+  .menu-profil-informations .mantine-Menu-label {
+    padding-inline: 0.7rem;
   }
 }

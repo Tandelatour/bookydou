@@ -6,9 +6,9 @@ public sealed class Utilisateur
 
     public string Email { get; set; } = string.Empty;
 
-    public string Login { get; set; } = string.Empty;
+    public string FirebaseUid { get; set; } = string.Empty;
 
-    public string MotDePasseHash { get; set; } = string.Empty;
+    public string Login { get; set; } = string.Empty;
 
     public string? Nom { get; set; }
 

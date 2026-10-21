@@ -14,7 +14,6 @@ function ErreurRouteView() {
       <Paper radius="xl" shadow="sm" p="xl">
         <Stack gap="lg">
           <div>
-            <Text className="section-kicker">{t('routeError.eyebrow')}</Text>
             <Title order={1}>{t('routeError.title')}</Title>
             <Text c="dimmed" mt="sm">
               {t('routeError.description')}

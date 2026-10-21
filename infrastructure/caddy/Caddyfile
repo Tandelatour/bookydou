@@ -8,12 +8,6 @@ bookydou.com {
 		reverse_proxy bookydou-api:8080
 	}
 
-	# Les fournisseurs OAuth reviennent directement sur ces URLs publiques.
-	@retoursAuthentification path /signin-google /signin-microsoft
-	handle @retoursAuthentification {
-		reverse_proxy bookydou-api:8080
-	}
-
 	# Toutes les autres requêtes concernent le client React servi par Nginx.
 	handle {
 		reverse_proxy bookydou-client:80

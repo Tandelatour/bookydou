@@ -1,3 +1,4 @@
+import { invaliderCacheRequetesApi } from './cacheRequetesApi'
 import type {
   AjouterLivreDansCollectionDto,
   CollectionDetailDto,
@@ -11,9 +12,12 @@ import type {
   InviterUtilisateurCollectionDto,
   CollectionMembreDto,
 } from '../dto/collections/CollectionDto'
-import type { CreerLivreDto } from '../dto/livres/LivreDto'
+import type { CreerLivreApiDto } from '../dto/livres/LivreDto'
 import {
+  estCorpsErreurApi,
   envoyerRequeteApi,
+  envoyerRequeteApiAvecCorps,
+  extraireMessageErreurApi,
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
@@ -28,26 +32,62 @@ export class ErreurCollectionsApi extends Error {
   }
 }
 
+const dureeCacheDetailsMs = 120_000
 let cacheCollections: CollectionDto[] | null = null
-let chargementCollections: Promise<CollectionDto[]> | null = null
+const cacheDetails = new Map<number, { donnees: CollectionDetailDto, expireA: number }>()
 const chargementsDetails = new Map<number, Promise<CollectionDetailDto>>()
 
 export function invaliderCacheCollections(): void {
   cacheCollections = null
+  cacheDetails.clear()
+  chargementsDetails.clear()
+  invaliderCacheRequetesApi()
+}
+
+export function obtenirCollectionsEnCache(): CollectionDto[] | null {
+  return cacheCollections
+}
+
+export function obtenirCollectionEnCache(collectionId: number): CollectionDetailDto | null {
+  const detailEnCache = cacheDetails.get(collectionId)
+
+  if (!detailEnCache) {
+    return null
+  }
+
+  if (detailEnCache.expireA > Date.now()) {
+    return detailEnCache.donnees
+  }
+
+  cacheDetails.delete(collectionId)
+  return null
 }
 
 export function invaliderCacheCollection(collectionId: number): void {
+  cacheDetails.delete(collectionId)
   chargementsDetails.delete(collectionId)
   invaliderCacheCollections()
 }
 
+function memoriserCollectionDetail(collection: CollectionDetailDto): CollectionDetailDto {
+  cacheDetails.set(collection.collectionId, {
+    donnees: collection,
+    expireA: Date.now() + dureeCacheDetailsMs,
+  })
+  return collection
+}
+
 async function executerPartage<T>(chemin: string, options: RequestInit, message: string): Promise<T> {
-  let response: Response
-  try { response = await envoyerRequeteApi(chemin, options) }
+  let resultat: { response: Response, corps: T | CorpsErreurApi | null }
+  try {
+    resultat = await envoyerRequeteApiAvecCorps<T | CorpsErreurApi>(chemin, options)
+  }
   catch { throw new ErreurCollectionsApi(message) }
-  const corps = await lireCorpsJson<T | CorpsErreurApi>(response)
-  if (response.ok) return corps as T
-  throw new ErreurCollectionsApi(extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, message), response.status)
+  if (resultat.response.ok) return resultat.corps as T
+  throw new ErreurCollectionsApi(
+    extraireMessageErreurApi(estCorpsErreurApi(resultat.corps) ? resultat.corps : null, message),
+    resultat.response.status,
+  )
 }
 
 export function listerInvitationsCollections(): Promise<InvitationCollectionDto[]> {
@@ -86,19 +126,6 @@ export function annulerInvitationCollection(collectionId: number, invitationId: 
   return executerPartage(`/collections/${collectionId}/partage/invitations/${invitationId}`, { method: 'DELETE' }, 'Impossible d’annuler l’invitation.')
 }
 
-function extraireMessageErreur(
-  corpsErreur: CorpsErreurApi | null,
-  messageParDefaut: string,
-): string {
-  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
-}
-
-function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
-  return typeof corps === 'object' && corps !== null && (
-    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
-  )
-}
-
 function normaliserLivreCollection(livre: CollectionDetailDto['livres'][number]): CollectionDetailDto['livres'][number] {
   return {
     ...livre,
@@ -113,18 +140,12 @@ function normaliserCollectionDetail(collection: CollectionDetailDto): Collection
   }
 }
 
-export async function listerCollections(): Promise<CollectionDto[]> {
-  if (cacheCollections) return cacheCollections
-  if (chargementCollections) return chargementCollections
+export function listerCollections(): Promise<CollectionDto[]> {
+  if (cacheCollections) {
+    return Promise.resolve(cacheCollections)
+  }
 
-  chargementCollections = chargerCollections()
-  try {
-    cacheCollections = await chargementCollections
-    return cacheCollections
-  }
-  finally {
-    chargementCollections = null
-  }
+  return chargerCollections()
 }
 
 async function chargerCollections(): Promise<CollectionDto[]> {
@@ -140,11 +161,12 @@ async function chargerCollections(): Promise<CollectionDto[]> {
   const corps = await lireCorpsJson<CollectionDto[] | CorpsErreurApi>(response)
 
   if (response.ok && Array.isArray(corps)) {
-    return corps
+    cacheCollections = corps
+    return cacheCollections
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       Array.isArray(corps) ? null : corps,
       "Impossible d'afficher les collections.",
     ),
@@ -174,7 +196,7 @@ export async function recupererCollectionParDefaut(): Promise<CollectionDetailDt
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       estCorpsErreurApi(corps) ? corps : null,
       "Impossible de charger la collection par défaut.",
     ),
@@ -183,10 +205,13 @@ export async function recupererCollectionParDefaut(): Promise<CollectionDetailDt
 }
 
 export function recupererCollection(collectionId: number): Promise<CollectionDetailDto> {
+  const detailEnCache = obtenirCollectionEnCache(collectionId)
+  if (detailEnCache) return Promise.resolve(detailEnCache)
+
   const chargementExistant = chargementsDetails.get(collectionId)
   if (chargementExistant) return chargementExistant
 
-  const chargement = chargerCollection(collectionId)
+  const chargement = chargerCollection(collectionId).then(memoriserCollectionDetail)
   chargementsDetails.set(collectionId, chargement)
   void chargement.then(
     () => chargementsDetails.delete(collectionId),
@@ -212,7 +237,7 @@ async function chargerCollection(collectionId: number): Promise<CollectionDetail
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de charger la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de charger la collection."),
     response.status,
   )
 }
@@ -241,7 +266,7 @@ export async function creerCollection(donnees: CreerCollectionDto): Promise<Coll
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de créer la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de créer la collection."),
     response.status,
   )
 }
@@ -269,11 +294,12 @@ export async function modifierCollection(
 
   if (response.ok && corps && 'collectionId' in corps) {
     invaliderCacheCollections()
+    invaliderCacheCollection(collectionId)
     return corps
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour la collection."),
     response.status,
   )
 }
@@ -298,7 +324,7 @@ export async function definirCollectionParDefaut(collectionId: number): Promise<
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       estCorpsErreurApi(corps) ? corps : null,
       "Impossible de définir la collection par défaut.",
     ),
@@ -326,7 +352,7 @@ export async function supprimerCollection(collectionId: number): Promise<void> {
   const corps = await lireCorpsJson<CorpsErreurApi>(response)
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(corps, "Impossible de supprimer la collection."),
+    extraireMessageErreurApi(corps, "Impossible de supprimer la collection."),
     response.status,
   )
 }
@@ -353,11 +379,12 @@ export async function ajouterLivreDansCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
     return normaliserCollectionDetail(corps)
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible d'ajouter le livre à la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible d'ajouter le livre à la collection."),
     response.status,
   )
 }
@@ -385,11 +412,12 @@ export async function mettreEtatLectureCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
     return normaliserCollectionDetail(corps)
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour l'état de lecture."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour l'état de lecture."),
     response.status,
   )
 }
@@ -416,11 +444,12 @@ export async function mettreEtatLectureLivresCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
     return normaliserCollectionDetail(corps)
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour l'état de lecture."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de mettre à jour l'état de lecture."),
     response.status,
   )
 }
@@ -443,11 +472,12 @@ export async function retirerLivreDeCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
     return normaliserCollectionDetail(corps)
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de retirer le livre de la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de retirer le livre de la collection."),
     response.status,
   )
 }
@@ -474,18 +504,19 @@ export async function retirerLivresDeCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
+    invaliderCacheCollections()
     return normaliserCollectionDetail(corps)
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible de retirer les livres de la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible de retirer les livres de la collection."),
     response.status,
   )
 }
 
 export async function creerOuAjouterLivreDansCollection(
   collectionId: number,
-  donnees: CreerLivreDto,
+  donnees: CreerLivreApiDto,
 ): Promise<CollectionDetailDto> {
   let response: Response
 
@@ -505,11 +536,13 @@ export async function creerOuAjouterLivreDansCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    return normaliserCollectionDetail(corps)
+    const collection = normaliserCollectionDetail(corps)
+    invaliderCacheCollections()
+    return collection
   }
 
   throw new ErreurCollectionsApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible d'ajouter le livre à la collection."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible d'ajouter le livre à la collection."),
     response.status,
   )
 }

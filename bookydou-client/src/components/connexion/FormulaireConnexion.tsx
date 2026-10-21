@@ -7,6 +7,7 @@ import type { ConnexionUtilisateurDto } from '../../dto/utilisateurs/ConnexionUt
 import { useSessionUtilisateur } from '../../hooks/useSessionUtilisateur'
 import {
   ErreurAuthentificationApi,
+  connecterAvecGoogle,
   connecterUtilisateur,
 } from '../../services/authentification'
 import { traduireErreurAuthentificationExterne } from '../../utils/messageErreurAuthentificationExterne'
@@ -17,7 +18,7 @@ type ErreursFormulaireConnexion = Partial<Record<keyof ConnexionUtilisateurDto, 
 const valeursInitiales: ConnexionUtilisateurDto = {
   loginOuEmail: '',
   motDePasse: '',
-  seSouvenirDeMoi: false,
+  seSouvenirDeMoi: true,
 }
 
 function FormulaireConnexion() {
@@ -77,11 +78,11 @@ function FormulaireConnexion() {
     setMessageErreurGlobal(null)
 
     try {
-      const utilisateur = await connecterUtilisateur({
-        loginOuEmail: valeursFormulaire.loginOuEmail.trim(),
-        motDePasse: valeursFormulaire.motDePasse,
-        seSouvenirDeMoi: valeursFormulaire.seSouvenirDeMoi,
-      })
+      const utilisateur = await connecterUtilisateur(
+        valeursFormulaire.loginOuEmail.trim(),
+        valeursFormulaire.motDePasse,
+        valeursFormulaire.seSouvenirDeMoi,
+      )
 
       definirUtilisateurConnecte(utilisateur)
       void navigate('/accueil-utilisateur', { replace: true })
@@ -100,7 +101,7 @@ function FormulaireConnexion() {
   }
 
   return (
-    <form onSubmit={soumettreFormulaire} noValidate>
+    <form onSubmit={soumettreFormulaire} noValidate aria-busy={estEnCoursConnexion}>
       <Stack gap="md" className="connexion-formulaire-simple">
         <TextInput
           label={t('signIn.form.fields.login.label')}
@@ -182,9 +183,12 @@ function FormulaireConnexion() {
         <Divider label={t('authExternal.separator')} labelPosition="center" />
 
         <BoutonsConnexionExterne
-          retour="/connexion"
-          seSouvenirDeMoi={valeursFormulaire.seSouvenirDeMoi}
           texteGoogle={t('authExternal.google')}
+          onConnexionGoogle={async () => {
+            const utilisateur = await connecterAvecGoogle(valeursFormulaire.seSouvenirDeMoi)
+            definirUtilisateurConnecte(utilisateur)
+            void navigate('/accueil-utilisateur', { replace: true })
+          }}
         />
       </Stack>
     </form>

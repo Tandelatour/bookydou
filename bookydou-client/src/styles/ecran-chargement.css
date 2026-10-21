@@ -1,0 +1,63 @@
+.ecran-chargement {
+  width: 100%;
+  overflow: hidden;
+}
+
+.ecran-chargement-plein-ecran {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  min-height: 100svh;
+  background: #cfcf5a;
+}
+
+.ecran-chargement-local {
+  min-height: 12rem;
+  padding: 1.5rem;
+  background: transparent;
+}
+
+.ecran-chargement-animation {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+}
+
+.ecran-chargement-livre {
+  width: clamp(9rem, 32vw, 12rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: transparent;
+}
+
+.ecran-chargement-livre img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+
+.ecran-chargement-logo {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  box-sizing: border-box;
+  color: #272031;
+  font-family: 'Afacad', sans-serif;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1;
+}
+
+.ecran-chargement-logo img {
+  display: block;
+  width: clamp(5rem, 22vw, 7rem);
+  height: clamp(5rem, 22vw, 7rem);
+}
+
+@media (max-width: 576px) {
+  .ecran-chargement-livre { width: min(10rem, 45vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecran-chargement-livre { display: none; }
+}

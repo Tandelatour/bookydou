@@ -1,29 +1,25 @@
-import { Button, Checkbox, Group, Paper, Stack, Text } from '@mantine/core'
-import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Paper, Text } from '@mantine/core'
+import { useNavigate } from 'react-router-dom'
 import type { CollectionLivreDto } from '../../dto/collections/CollectionDto'
-import { extraireAnneePublication } from '../../utils/livres'
-import CouvertureLivre from '../livres/CouvertureLivre'
 
 type GrilleLivresCollectionProps = {
   collectionId: number
   livres: CollectionLivreDto[]
-  onLectureChange: (livreId: number, lu: boolean) => void
   tailleCartes: 'petite' | 'moyenne'
   tailleTexte: 'normale' | 'grande'
-  peutModifier?: boolean
 }
 
 function GrilleLivresCollection({
   collectionId,
   livres,
-  onLectureChange,
   tailleCartes,
   tailleTexte,
-  peutModifier = true,
 }: GrilleLivresCollectionProps) {
-  const { t } = useTranslation()
-  const formatCompact = tailleCartes === 'petite'
+  const naviguer = useNavigate()
+
+  function ouvrirLivre(livreId: number) {
+    naviguer(`/livres/${livreId}?collectionId=${collectionId}`)
+  }
 
   return (
     <div className={`collection-detail-grille collection-detail-grille-${tailleCartes} collection-detail-grille-texte-${tailleTexte}`}>
@@ -32,52 +28,35 @@ function GrilleLivresCollection({
           key={livre.livreId}
           className={`espace-utilisateur-carte collection-detail-carte-livre collection-detail-carte-livre-${tailleCartes}`}
           radius="xl"
-          p={formatCompact ? 'md' : 'lg'}
+          role="link"
+          tabIndex={0}
+          aria-label={livre.titre}
+          onDoubleClick={() => ouvrirLivre(livre.livreId)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              ouvrirLivre(livre.livreId)
+            }
+          }}
         >
-          <Stack gap={formatCompact ? 'sm' : 'md'}>
-            <CouvertureLivre
-              format={formatCompact ? 'standard' : 'medium'}
-              imageUrl={livre.imageUrl}
-              titre={livre.titre}
+          {livre.imageUrl ? (
+            <img
+              className="collection-detail-carte-image"
+              src={livre.imageUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={(event) => {
+                event.currentTarget.style.display = 'none'
+              }}
             />
-
-            <Stack gap={formatCompact ? 4 : 'xs'}>
-              <Text component="h3" className="collection-detail-carte-titre">
-                {livre.titre}
-              </Text>
-              <Text className="collection-detail-carte-auteur">{livre.auteurTexte}</Text>
-              {formatCompact ? (
-                <Text className="collection-detail-carte-meta">
-                  {livre.editeur || t('bookDetail.notProvided')}
-                  {livre.tome ? ` / ${livre.tome}` : ''}
-                  {' / '}
-                  {extraireAnneePublication(livre.datePublication) || t('bookDetail.notProvided')}
-                </Text>
-              ) : null}
-            </Stack>
-
-            <Group justify="space-between" align="center" gap="xs" className="collection-detail-carte-actions">
-              <Button
-                component={Link}
-                to={`/livres/${livre.livreId}?collectionId=${collectionId}`}
-                radius="xl"
-                size="sm"
-                variant={formatCompact ? 'subtle' : 'light'}
-                color="forest"
-              >
-                {t('collectionDetail.openBook')}
-              </Button>
-              <Checkbox
-                checked={livre.lu}
-                size={formatCompact ? 'xs' : 'sm'}
-                label={livre.lu ? t('collectionDetail.read') : t('collectionDetail.unread')}
-                disabled={!peutModifier}
-                onChange={(event) => {
-                  onLectureChange(livre.livreId, event.currentTarget.checked)
-                }}
-              />
-            </Group>
-          </Stack>
+          ) : null}
+          <div className="collection-detail-carte-contenu">
+            <Text component="h3" className="collection-detail-carte-titre">
+              {livre.titre}
+            </Text>
+            <Text className="collection-detail-carte-auteur">{livre.auteurTexte}</Text>
+          </div>
         </Paper>
       ))}
     </div>

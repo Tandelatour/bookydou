@@ -12,7 +12,6 @@ function HistoireBookydouView() {
       banniere={
         <BannierePagePublique
           sansCadre
-          surTitre={t('editorialPages.eyebrow')}
           titre={t('bookydouStory.title')}
         />
       }

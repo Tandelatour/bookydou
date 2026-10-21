@@ -31,7 +31,7 @@
   --accueil-texte: #f3f4e8;
   --accueil-texte-doux: rgba(243, 244, 232, 0.78);
   --accueil-texte-muet: rgba(243, 244, 232, 0.58);
-  --accueil-titre: #f3f4e8;
+  --accueil-titre: #c5e39a;
   --accueil-accent: #9abc7d;
   --accueil-accent-fort: #6f8e4f;
   --accueil-bouton-fond: #557039;
@@ -41,11 +41,6 @@
   --accueil-surface-legere: rgba(154, 188, 125, 0.12);
   --accueil-bouton-texte: #fff;
   --accueil-ombre-produit: 0 18px 34px rgba(0, 0, 0, 0.24);
-}
-
-.accueil-shell::before,
-.accueil-shell::after {
-  display: none;
 }
 
 .accueil-shell .main-view-banniere {
@@ -111,9 +106,20 @@
   min-width: 0;
 }
 
-.hero-badge,
-.section-kicker,
-.feature-kicker {
+.animation-entree {
+  animation: entree-accueil 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animation-entree-1 { animation-delay: 80ms; }
+.animation-entree-2 { animation-delay: 150ms; }
+.animation-entree-3 { animation-delay: 230ms; }
+.animation-entree-4 { animation-delay: 310ms; }
+
+.animation-entree-apercu {
+  animation: entree-apercu-accueil 820ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+
+.hero-badge {
   color: var(--accueil-accent);
   font-family: var(--accent);
   font-size: 0.76rem;
@@ -160,6 +166,11 @@
   font-size: 1rem;
   font-weight: 800;
   text-align: center;
+  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.hero-action-button:hover {
+  transform: translateY(-3px);
 }
 
 .hero-action-button .mantine-Button-label {
@@ -173,6 +184,11 @@
   background: linear-gradient(135deg, var(--accueil-bouton-fond), var(--accueil-bouton-survol));
   color: var(--accueil-bouton-texte);
   box-shadow: 0 12px 24px color-mix(in srgb, var(--accueil-accent) 28%, transparent);
+}
+
+.hero-action-button-primaire:hover,
+.hero-action-button-primaire:focus-visible {
+  box-shadow: 0 16px 30px color-mix(in srgb, var(--accueil-accent) 38%, transparent);
 }
 
 .hero-action-button-secondaire {
@@ -197,6 +213,13 @@
     linear-gradient(160deg, transparent 64%, color-mix(in srgb, var(--accueil-chartreuse) 16%, transparent)),
     var(--accueil-surface);
   box-shadow: var(--accueil-ombre-produit);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 340ms ease;
+}
+
+.apercu-produit:hover,
+.apercu-produit:focus-within {
+  transform: translateY(-6px) rotate(0.35deg);
+  box-shadow: 0 26px 44px color-mix(in srgb, var(--accueil-accent) 22%, transparent);
 }
 
 .apercu-produit-fenetre {
@@ -276,6 +299,21 @@
   max-width: 100%;
 }
 
+.animation-revelation {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 620ms ease, transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--delai-revelation, 0ms);
+}
+
+.animation-revelation-image { transform: translateX(-32px) scale(0.97); }
+.animation-revelation-contenu { transform: translateX(26px); }
+
+.features-section-visible .animation-revelation {
+  opacity: 1;
+  transform: translate(0) scale(1);
+}
+
 .features-grille {
   display: grid;
   grid-template-columns: minmax(18rem, 0.82fr) minmax(0, 1.18fr);
@@ -313,25 +351,29 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: clamp(10px, 1.5vw, 16px) 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  transition: transform 180ms ease;
+  padding: clamp(18px, 2vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--accueil-accent) 14%, transparent);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(145deg, var(--accueil-surface), color-mix(in srgb, var(--accueil-surface) 72%, transparent));
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--accueil-accent) 7%, transparent);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease, background-color 240ms ease;
 }
 
 .feature-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-7px);
+  border-color: color-mix(in srgb, var(--accueil-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accueil-surface) 88%, var(--accueil-fond));
+  box-shadow: 0 18px 30px color-mix(in srgb, var(--accueil-accent) 16%, transparent);
+}
+
+.feature-card:hover .feature-icon {
+  transform: rotate(-7deg) scale(1.08);
 }
 
 .feature-icon {
   color: var(--accueil-accent);
   background: color-mix(in srgb, var(--accueil-accent) 12%, transparent);
-}
-
-.feature-kicker {
-  margin-top: 16px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .feature-title {
@@ -363,6 +405,13 @@
   background-position: center;
   background-size: cover;
   box-shadow: 0 18px 34px color-mix(in srgb, var(--accueil-accent) 8%, transparent);
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease;
+}
+
+.accueil-image-large:hover,
+.accueil-image-illustrative:hover {
+  transform: scale(1.012);
+  box-shadow: 0 24px 40px color-mix(in srgb, var(--accueil-accent) 16%, transparent);
 }
 
 .accueil-image-large {
@@ -392,7 +441,16 @@
       color-mix(in srgb, var(--accueil-accent) 8%, transparent),
       color-mix(in srgb, var(--accueil-fond) 8%, transparent)
     ),
-    url('/imageSite/image1_accueil.jpg');
+    url('/imageSite/image1_accueil.webp');
+}
+
+.accueil-image-large:not(.accueil-image-large-livres) {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.accueil-image-large-livres {
+  animation: revelation-image-accueil 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .accueil-image-illustrative {
@@ -411,7 +469,7 @@
       color-mix(in srgb, var(--accueil-fond) 4%, transparent),
       color-mix(in srgb, var(--accueil-accent) 10%, transparent)
     ),
-    url('/imageSite/pexels-livres-rayon.jpg');
+    url('/imageSite/pexels-livres-rayon.webp');
 }
 
 @media (max-width: 992px) {
@@ -465,11 +523,83 @@
     font-size: clamp(2.65rem, 14vw, 4rem);
   }
 
+  .hero-description-principale { font-size: 1rem; }
+
+  .features-section { margin-top: 12px; }
+
+  .features-grille { gap: 18px; }
+
   .apercu-produit {
     padding: 8px;
   }
 
   .apercu-produit-fenetre {
     max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .accueil-shell {
+    background: var(--page-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animation-entree,
+  .animation-entree-apercu,
+  .accueil-image-large-livres {
+    animation: none;
+  }
+
+  .animation-revelation,
+  .accueil-image-large:not(.accueil-image-large-livres) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-action-button,
+  .apercu-produit,
+  .feature-card,
+  .feature-icon,
+  .accueil-image-large,
+  .accueil-image-illustrative {
+    transition: none;
+  }
+}
+
+@keyframes entree-accueil {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes entree-apercu-accueil {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes revelation-image-accueil {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

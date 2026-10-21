@@ -2,21 +2,38 @@
   "meta": {
     "title": "Bookydou"
   },
+  "pwa": {
+    "installTitle": "Installer l’application Bookydou",
+    "installDescription": "Installez Bookydou sur votre téléphone pour retrouver votre bibliothèque rapidement, comme avec une application.",
+    "installButton": "Installer l’application",
+    "androidInstructions": "Si le bouton n’apparaît pas, ouvrez le menu de votre navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+    "iphoneInstructions": "Dans Safari, touchez Partager, choisissez « Sur l’écran d’accueil », puis confirmez avec Ajouter. L’icône Bookydou sera ensuite disponible comme une application.",
+    "android": "Android",
+    "apple": "Apple",
+    "platformsLabel": "Choisir mon téléphone"
+  },
   "header": {
     "homeAriaLabel": "Accueil de Bookydou",
     "logoAlt": "Logo Bookydou",
     "signUp": "Inscription",
     "signIn": "Connexion",
     "account": "Mon compte",
+    "closeMenu": "Fermer le menu",
     "signOut": "Déconnexion",
     "connectedHome": "Mes collections",
     "invitations": "Invitations",
     "profile": "Mon profil",
     "share": "Partager",
     "addBook": "Ajouter un livre",
+    "book": "Livre",
     "notifications": "Notifications et invitations",
     "collections": "Mes collections",
     "myLibrary": "Ma bibliothèque",
+    "mobileLibrary": "Bibliothèque",
+    "mobileLibraryAriaLabel": "Ouvrir ma bibliothèque",
+    "mobileCollectionsAriaLabel": "Ouvrir mes collections",
+    "mobileNavigationAriaLabel": "Navigation principale",
+    "mobileInformationAriaLabel": "Ouvrir les informations du site",
     "languageLabel": "Langue",
     "switchToLightTheme": "Passer au thème clair",
     "switchToDarkTheme": "Passer au thème sombre"
@@ -303,7 +320,7 @@
         "titre": "Aucun traceur non essentiel",
         "paragraphes": [
           "BookyDou n'utilise pas de cookies publicitaires, marketing ou analytics dans cette version.",
-          "Cette page sera mise à jour si des outils de mesure d'audience ou des traceurs non essentiels sont ajoutés."
+          "Un identifiant technique local, sans information de compte, est utilisé uniquement pour compter une seule fois les installations confirmées de l’application."
         ]
       }
     ]
@@ -408,6 +425,10 @@
       "unknownProvider": "Ce service de connexion n'est pas disponible."
     }
   },
+  "session": {
+    "restoreError": "La connexion n’a pas pu être vérifiée. Vos données sont conservées.",
+    "retry": "Réessayer"
+  },
   "profile": {
     "eyebrow": "Compte utilisateur",
     "title": "Mon profil",
@@ -423,6 +444,7 @@
     "deleteAction": "Supprimer mon compte",
     "deleteError": "Impossible de supprimer le compte.",
     "profileUpdated": "Profil mis à jour.",
+    "administrationAction": "Administration",
     "passwordUpdated": "Mot de passe mis à jour.",
     "updateError": "Impossible de mettre à jour le profil.",
     "passwordError": "Impossible de changer le mot de passe.",
@@ -450,6 +472,26 @@
       "new": "Nouveau mot de passe",
       "confirm": "Confirmation du nouveau mot de passe"
     }
+  },
+  "administration": {
+    "eyebrow": "Espace privé",
+    "title": "Administration",
+    "description": "Suivez les derniers comptes et livres ajoutés à Bookydou.",
+    "accessDenied": "Votre compte n’est pas autorisé à accéder à cette page.",
+    "loadError": "Impossible de charger l’administration.",
+    "totalUsers": "Utilisateurs actifs",
+    "totalBooks": "Livres actifs",
+    "recentUsers": "Derniers utilisateurs",
+    "recentBooks": "Derniers livres ajoutés",
+    "emptyUsers": "Aucun utilisateur à afficher.",
+    "emptyBooks": "Aucun livre à afficher.",
+    "login": "Login",
+    "email": "Adresse e-mail",
+    "registrationDate": "Date d’inscription",
+    "titleColumn": "Titre",
+    "author": "Auteur",
+    "isbn": "ISBN",
+    "addedDate": "Date d’ajout"
   },
   "collections": {
     "eyebrow": "Bibliothèque",
@@ -613,6 +655,11 @@
     "addDescription": "Recherchez un livre ou ajoutez-le manuellement.",
     "searchMode": "Rechercher un livre",
     "manualMode": "Ajouter manuellement",
+    "steps": {
+      "search": "Rechercher",
+      "verify": "Vérifier",
+      "add": "Ajouter"
+    },
     "searchTitle": "Recherche",
     "searchDescription": "",
     "searchInputLabel": "Recherche",

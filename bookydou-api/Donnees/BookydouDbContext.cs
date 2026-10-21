@@ -1,9 +1,10 @@
 using Bookydou.Api.Entites;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace Bookydou.Api.Donnees;
 
-public sealed class BookydouDbContext : DbContext
+public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
 {
     public BookydouDbContext(DbContextOptions<BookydouDbContext> options)
         : base(options)
@@ -20,7 +21,9 @@ public sealed class BookydouDbContext : DbContext
     public DbSet<Livre> Livres => Set<Livre>();
     public DbSet<CollectionMembre> CollectionMembres => Set<CollectionMembre>();
     public DbSet<InvitationCollection> InvitationsCollections => Set<InvitationCollection>();
+    public DbSet<InstallationPwa> InstallationsPwa => Set<InstallationPwa>();
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +36,9 @@ public sealed class BookydouDbContext : DbContext
             entity.HasIndex(utilisateur => utilisateur.Email)
                 .IsUnique();
 
+            entity.HasIndex(utilisateur => utilisateur.FirebaseUid)
+                .IsUnique();
+
             entity.HasIndex(utilisateur => utilisateur.Login)
                 .IsUnique();
 
@@ -40,12 +46,12 @@ public sealed class BookydouDbContext : DbContext
                 .HasMaxLength(255)
                 .IsRequired();
 
-            entity.Property(utilisateur => utilisateur.Login)
-                .HasMaxLength(50)
+            entity.Property(utilisateur => utilisateur.FirebaseUid)
+                .HasMaxLength(128)
                 .IsRequired();
 
-            entity.Property(utilisateur => utilisateur.MotDePasseHash)
-                .HasMaxLength(500)
+            entity.Property(utilisateur => utilisateur.Login)
+                .HasMaxLength(50)
                 .IsRequired();
 
             entity.Property(utilisateur => utilisateur.Nom)
@@ -120,6 +126,16 @@ public sealed class BookydouDbContext : DbContext
 
             entity.Property(compte => compte.DateCreation)
                 .IsRequired();
+        });
+
+        modelBuilder.Entity<InstallationPwa>(entity =>
+        {
+            entity.ToTable("InstallationsPwa");
+            entity.HasKey(installation => installation.InstallationPwaId);
+            entity.HasIndex(installation => installation.IdentifiantInstallation).IsUnique();
+            entity.Property(installation => installation.IdentifiantInstallation).HasMaxLength(36).IsRequired();
+            entity.Property(installation => installation.Plateforme).HasMaxLength(20).IsRequired();
+            entity.Property(installation => installation.DateInstallation).IsRequired();
         });
 
         modelBuilder.Entity<Auteur>(entity =>

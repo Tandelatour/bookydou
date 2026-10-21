@@ -1,5 +1,6 @@
+import { invaliderCacheRequetesApi } from './cacheRequetesApi'
 import type {
-  CreerLivreDto,
+  CreerLivreApiDto,
   LivreDto,
   ModifierLivreDto,
   RechercheLivreDto,
@@ -7,7 +8,9 @@ import type {
   SuggestionLivreDto,
 } from '../dto/livres/LivreDto'
 import {
+  estCorpsErreurApi,
   envoyerRequeteApi,
+  extraireMessageErreurApi,
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
@@ -22,21 +25,18 @@ export class ErreurLivresApi extends Error {
   }
 }
 
+const dureeCacheLivresMs = 120_000
+const cacheLivres = new Map<number, { donnees: LivreDto, expireA: number }>()
+const chargementsLivres = new Map<number, Promise<LivreDto>>()
+
+export function invaliderCacheLivre(livreId: number): void {
+  cacheLivres.delete(livreId)
+  chargementsLivres.delete(livreId)
+  invaliderCacheRequetesApi()
+}
+
 function estErreurAnnulation(erreur: unknown) {
   return erreur instanceof Error && erreur.name === 'AbortError'
-}
-
-function extraireMessageErreur(
-  corpsErreur: CorpsErreurApi | null,
-  messageParDefaut: string,
-): string {
-  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
-}
-
-function estCorpsErreurApi(corps: unknown): corps is CorpsErreurApi {
-  return typeof corps === 'object' && corps !== null && (
-    'message' in corps || 'detail' in corps || 'title' in corps || 'errors' in corps
-  )
 }
 
 function normaliserLivre(livre: LivreDto): LivreDto {
@@ -72,6 +72,27 @@ function normaliserResultatRecherche(resultat: ResultatRechercheLivreDto): Resul
 }
 
 export async function recupererLivre(livreId: number): Promise<LivreDto> {
+  const livreEnCache = cacheLivres.get(livreId)
+  if (livreEnCache && livreEnCache.expireA > Date.now()) {
+    return livreEnCache.donnees
+  }
+  cacheLivres.delete(livreId)
+
+  const chargementExistant = chargementsLivres.get(livreId)
+  if (chargementExistant) {
+    return chargementExistant
+  }
+
+  const chargement = chargerLivre(livreId)
+  chargementsLivres.set(livreId, chargement)
+  void chargement.then(
+    () => chargementsLivres.delete(livreId),
+    () => chargementsLivres.delete(livreId),
+  )
+  return chargement
+}
+
+async function chargerLivre(livreId: number): Promise<LivreDto> {
   let response: Response
 
   try {
@@ -84,16 +105,18 @@ export async function recupererLivre(livreId: number): Promise<LivreDto> {
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    return livre
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de charger le livre.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de charger le livre.'),
     response.status,
   )
 }
 
-export async function creerLivre(donnees: CreerLivreDto): Promise<LivreDto> {
+export async function creerLivre(donnees: CreerLivreApiDto): Promise<LivreDto> {
   let response: Response
 
   try {
@@ -112,11 +135,12 @@ export async function creerLivre(donnees: CreerLivreDto): Promise<LivreDto> {
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    return livre
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de créer le livre.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de créer le livre.'),
     response.status,
   )
 }
@@ -143,11 +167,12 @@ export async function modifierLivre(
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    return livre
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
     response.status,
   )
 }
@@ -174,11 +199,12 @@ export async function televerserImageCouverture(
   const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'livreId' in corps) {
-    return normaliserLivre(corps)
+    const livre = normaliserLivre(corps)
+    return livre
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(
+    extraireMessageErreurApi(
       estCorpsErreurApi(corps) ? corps : null,
       "Impossible d'enregistrer la couverture du livre.",
     ),
@@ -217,7 +243,7 @@ export async function rechercherLivre(
   }
 
   throw new ErreurLivresApi(
-    extraireMessageErreur(estCorpsErreurApi(corps) ? corps : null, "Impossible d'effectuer la recherche de livre."),
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, "Impossible d'effectuer la recherche de livre."),
     response.status,
   )
 }

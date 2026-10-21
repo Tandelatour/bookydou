@@ -2,21 +2,38 @@
     "meta":  {
                  "title":  "Bookydou"
              },
+    "pwa":  {
+                 "installTitle":  "Install the Bookydou app",
+                 "installDescription":  "Install Bookydou on your phone to quickly find your library, just like an app.",
+                 "installButton":  "Install the app",
+                 "androidInstructions":  "If the button does not appear, open your browser menu and choose “Install app” or “Add to Home screen”.",
+                 "iphoneInstructions":  "In Safari, tap Share, choose “Add to Home Screen”, then confirm with Add. The Bookydou icon will then be available like an app.",
+                 "android":  "Android",
+                 "apple":  "Apple",
+                 "platformsLabel":  "Choose my phone"
+             },
     "header":  {
                    "homeAriaLabel":  "Bookydou home",
                    "logoAlt":  "Bookydou logo",
                    "signUp":  "Sign up",
                    "signIn":  "Sign in",
                    "account":  "My account",
+                   "closeMenu":  "Close menu",
                    "signOut":  "Sign out",
                    "connectedHome":  "My collections",
                    "invitations":  "Invitations",
                    "profile":  "My profile",
                    "share":  "Share",
                    "addBook":  "Add a book",
+                   "book":  "Book",
                    "notifications":  "Notifications and invitations",
                    "collections":  "My collections",
                    "myLibrary":  "My library",
+                   "mobileLibrary":  "Library",
+                   "mobileLibraryAriaLabel":  "Open my library",
+                   "mobileCollectionsAriaLabel":  "Open my collections",
+                   "mobileNavigationAriaLabel":  "Main navigation",
+                   "mobileInformationAriaLabel":  "Open site information",
                    "languageLabel":  "Language",
                    "switchToLightTheme":  "Switch to light theme",
                    "switchToDarkTheme":  "Switch to dark theme"
@@ -445,8 +462,12 @@
                                         "incompleteConfiguration":  "This sign-in service is not configured yet.",
                                         "invalidExternalAccount":  "The external account could not be verified.",
                                         "unknownProvider":  "This sign-in service is not available."
-                                    }
-                     },
+                      }
+                  },
+    "session":  {
+                    "restoreError":  "Your sign-in could not be verified. Your data is preserved.",
+                    "retry":  "Try again"
+                },
     "profile":  {
                     "eyebrow":  "User account",
                     "title":  "My profile",
@@ -462,6 +483,7 @@
                     "deleteAction":  "Delete my account",
                     "deleteError":  "Unable to delete the account.",
                     "profileUpdated":  "Profile updated.",
+                    "administrationAction": "Administration",
                     "passwordUpdated":  "Password updated.",
                     "updateError":  "Unable to update the profile.",
                     "passwordError":  "Unable to change the password.",
@@ -490,6 +512,26 @@
                                            "confirm":  "Confirm new password"
                                        }
                 },
+    "administration": {
+        "eyebrow": "Private area",
+        "title": "Administration",
+        "description": "Track the latest accounts and books added to Bookydou.",
+        "accessDenied": "Your account is not authorized to access this page.",
+        "loadError": "Unable to load administration.",
+        "totalUsers": "Active users",
+        "totalBooks": "Active books",
+        "recentUsers": "Latest users",
+        "recentBooks": "Latest books",
+        "emptyUsers": "No users to display.",
+        "emptyBooks": "No books to display.",
+        "login": "Login",
+        "email": "Email address",
+        "registrationDate": "Registration date",
+        "titleColumn": "Title",
+        "author": "Author",
+        "isbn": "ISBN",
+        "addedDate": "Date added"
+    },
     "collections":  {
                         "eyebrow":  "Library",
                         "title":  "My collections",
@@ -652,6 +694,11 @@
                   "addDescription":  "Search a book by ISBN or enter it manually.",
                   "searchMode":  "Search for a book",
                   "manualMode":  "Add manually",
+                  "steps":  {
+                                  "search":  "Search",
+                                  "verify":  "Review",
+                                  "add":  "Add"
+                              },
                   "searchTitle":  "Guided search",
                   "searchDescription":  "Search for a book, then choose the closest record.",
                   "searchInputLabel":  "ISBN, title, or author",

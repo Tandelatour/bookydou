@@ -14,17 +14,17 @@ function BanniereAccueil({ onVoirFonctionnalites }: BanniereAccueilProps) {
     <Paper className="hero-shell" radius="lg">
       <div className="hero-grille">
         <Stack gap="lg" align="flex-start" className="hero-contenu">
-          <Text className="hero-badge">{t('hero.badge')}</Text>
+          <Text className="hero-badge animation-entree animation-entree-1">{t('hero.badge')}</Text>
 
-          <Title order={1} className="hero-title">
+          <Title order={1} className="hero-title animation-entree animation-entree-2">
             {t('hero.title')}
           </Title>
 
-          <Text size="lg" className="hero-description-principale">
+          <Text size="lg" className="hero-description-principale animation-entree animation-entree-3">
             {t('hero.description')}
           </Text>
 
-          <Group gap="md" className="hero-actions">
+          <Group gap="md" className="hero-actions animation-entree animation-entree-4">
             <Button
               component={Link}
               to="/inscription"
@@ -48,7 +48,9 @@ function BanniereAccueil({ onVoirFonctionnalites }: BanniereAccueilProps) {
           </Group>
         </Stack>
 
-        <ApercuProduitAccueil />
+        <div className="animation-entree animation-entree-apercu">
+          <ApercuProduitAccueil />
+        </div>
       </div>
     </Paper>
   )

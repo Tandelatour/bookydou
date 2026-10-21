@@ -13,7 +13,7 @@ namespace Bookydou.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("livres")]
+[Route("api/livres")]
 public sealed class LivresController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+  <title id="title">Bookydou</title>
+  <desc id="desc">Icône Bookydou pour téléphone avec quatre livres centrés et une marge de sécurité.</desc>
+  <rect width="800" height="800" fill="#cfcf5a" />
+  <g aria-hidden="true">
+    <rect x="194" y="190" width="86" height="420" rx="5" fill="#f3f4e8" />
+    <path d="M296 190h66l37 420h-67l-36-420Z" fill="#052022" />
+    <rect x="430" y="190" width="64" height="420" rx="5" fill="#587a33" />
+    <rect x="544" y="190" width="86" height="420" rx="5" fill="#ffffff" />
+  </g>
+</svg>

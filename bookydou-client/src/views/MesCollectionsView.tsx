@@ -1,11 +1,12 @@
-import { ActionIcon, Alert, Badge, Button, Group, Loader, Paper, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core'
+import { ActionIcon, Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text, Title, Tooltip } from '@mantine/core'
 import { Check, CircleAlert, Plus, Star, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import type { CollectionDto } from '../dto/collections/CollectionDto'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
+import IndicateurChargement from '../components/public/IndicateurChargement'
 import {
   definirCollectionParDefaut,
   ErreurCollectionsApi,
@@ -26,6 +27,7 @@ function MesCollectionsView() {
   const [collectionASupprimer, setCollectionASupprimer] = useState<CollectionDto | null>(null)
   const [suppressionEnCours, setSuppressionEnCours] = useState(false)
   const [collectionParDefautEnCours, setCollectionParDefautEnCours] = useState<number | null>(null)
+  const identifiantChargementCollections = useRef(0)
   const collectionsTriees = [...collections].sort((premiereCollection, secondeCollection) => {
     if (premiereCollection.estParDefaut === secondeCollection.estParDefaut) {
       return premiereCollection.nom.localeCompare(secondeCollection.nom, 'fr', {
@@ -38,17 +40,38 @@ function MesCollectionsView() {
 
   useEffect(() => {
     async function chargerCollections() {
+      const identifiantChargement = ++identifiantChargementCollections.current
       setChargement(true)
       setMessageErreur(null)
 
       try {
-        setCollections(await listerCollections())
-      }
-      catch (erreur) {
-        if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
+        let collectionsChargees: CollectionDto[]
+
+        try {
+          collectionsChargees = await listerCollections()
+        }
+        catch (erreur) {
+          if (!(erreur instanceof ErreurCollectionsApi) || erreur.codeStatut !== 401) {
+            throw erreur
+          }
+
           await actualiserUtilisateurConnecte()
+          collectionsChargees = await listerCollections()
+        }
+
+        if (identifiantChargement !== identifiantChargementCollections.current) {
           return
         }
+
+        setCollections(collectionsChargees)
+        setMessageErreur(null)
+      }
+      catch (erreur) {
+        if (identifiantChargement !== identifiantChargementCollections.current) {
+          return
+        }
+
+        console.error('[BookyDou] Échec du chargement des collections', erreur)
 
         setMessageErreur(
           erreur instanceof ErreurCollectionsApi
@@ -57,7 +80,9 @@ function MesCollectionsView() {
         )
       }
       finally {
-        setChargement(false)
+        if (identifiantChargement === identifiantChargementCollections.current) {
+          setChargement(false)
+        }
       }
     }
 
@@ -140,12 +165,7 @@ function MesCollectionsView() {
           {t('collections.create')}
         </Button>
 
-        {chargement ? (
-          <div className="liste-utilisateurs-etat">
-            <Loader color="forest" size="sm" />
-            <Text>{t('collections.loading')}</Text>
-          </div>
-        ) : null}
+        {chargement ? <IndicateurChargement /> : null}
 
         {messageErreur ? (
           <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">
@@ -153,8 +173,7 @@ function MesCollectionsView() {
           </Alert>
         ) : null}
 
-        {!chargement && !messageErreur ? (
-          collectionsTriees.length > 0 ? (
+        {!chargement && collectionsTriees.length > 0 ? (
             <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md" className="collection-grille">
               {collectionsTriees.map((collection) => (
                 <Paper
@@ -198,9 +217,9 @@ function MesCollectionsView() {
                       </ActionIcon>
                     </Group>
 
-                    <Title order={2} className="espace-utilisateur-titre collection-carte-titre">
+                    <Title order={2} className="collection-carte-titre">
                       <Link
-                        className="espace-utilisateur-titre-lien"
+                        className="espace-utilisateur-titre espace-utilisateur-titre-lien"
                         to={`/collections/${collection.collectionId}`}
                       >
                         {collection.nom}
@@ -264,11 +283,12 @@ function MesCollectionsView() {
                 </Paper>
               ))}
             </SimpleGrid>
-          ) : (
+          ) : null}
+
+        {!chargement && !messageErreur && collectionsTriees.length === 0 ? (
             <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
               <Text className="espace-utilisateur-texte">{t('collections.empty')}</Text>
             </Paper>
-          )
         ) : null}
 
         <ModalSuppressionCollection

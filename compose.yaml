@@ -18,6 +18,8 @@ services:
   client:
     image: ${BOOKYDOU_CLIENT_IMAGE:?Définir BOOKYDOU_CLIENT_IMAGE dans la configuration de déploiement}
     restart: unless-stopped
+    env_file:
+      - /opt/webapp/bookydou/config/client.env
     networks:
       web:
         aliases:

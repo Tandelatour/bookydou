@@ -6,6 +6,23 @@
   width: min(100%, 72rem);
 }
 
+.profil-page-shell {
+  width: min(100%, 72rem);
+}
+
+.profil-page-fil-ariane {
+  margin-bottom: -0.65rem;
+  color: var(--muted);
+  font-family: var(--accent);
+  font-size: 0.76rem;
+}
+
+.profil-page-description {
+  margin-top: -0.75rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .espace-utilisateur-carte {
   border: 1px solid var(--border);
   background: var(--panel-bg);
@@ -23,9 +40,7 @@
 
 .ajout-livre-collection {
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--green) 18%, var(--border));
-  border-radius: 1.15rem;
-  background: color-mix(in srgb, var(--green) 5%, var(--panel-bg));
+  background: color-mix(in srgb, var(--green) 5%, transparent);
 }
 
 .ajout-livre-collection-selecteur {
@@ -49,8 +64,13 @@
 .collection-suppression-modal-contenu {
   overflow: hidden;
   border: 1px solid var(--border);
-  background: var(--panel-bg);
+  background: var(--surface-elevated);
   box-shadow: 0 24px 54px rgba(31, 35, 28, 0.2);
+}
+
+.collection-suppression-modal-overlay {
+  background: rgba(19, 37, 36, 0.28);
+  backdrop-filter: none;
 }
 
 .collection-suppression-modal-corps {
@@ -311,6 +331,83 @@
   gap: 1rem;
 }
 
+.profil-page-grille {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.62fr) minmax(0, 1.7fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.profil-panneau-identite,
+.profil-carte-compte {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-elevated) 76%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+
+.profil-panneau-identite {
+  min-height: 18rem;
+}
+
+.profil-page-contenu {
+  min-width: 0;
+}
+
+.profil-identite-login {
+  color: var(--ink);
+  font-family: var(--accent);
+  font-size: 1.45rem;
+}
+
+.profil-identite-separateur {
+  width: 100%;
+  height: 1px;
+  margin: 0.6rem 0;
+  background: var(--border);
+}
+
+.profil-identite-libelle {
+  color: var(--green-deep);
+  font-family: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.profil-icone-section {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  border-radius: 0.85rem;
+  color: var(--green-deep);
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+.profil-encart-description {
+  min-height: 6.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--surface-elevated) 78%, transparent), color-mix(in srgb, var(--ambient-green) 82%, transparent)),
+    url('/imageSite/pexels-bibliotheque-ambiance.webp') center / cover;
+}
+
+.profil-encart-surtitre {
+  color: var(--green-deep);
+  font-family: var(--accent);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.profil-encart-texte {
+  max-width: 30rem;
+  margin-top: 0.55rem;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
 .profil-avatar {
   background: color-mix(in srgb, var(--panel-bg-strong) 78%, var(--ambient-gold) 22%);
   color: var(--green);
@@ -327,6 +424,32 @@
 
 .profil-lien-image {
   word-break: break-word;
+}
+
+.administration-page {
+  padding-bottom: 2rem;
+}
+
+.administration-indicateur {
+  min-height: 9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.administration-indicateur-valeur {
+  color: var(--green);
+  font-family: var(--accent);
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  line-height: 1;
+}
+
+.administration-liste {
+  overflow: hidden;
+}
+
+.administration-titre-section {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
 }
 
 .profil-recadrage-modal-corps {
@@ -374,8 +497,15 @@
   flex: 0 0 auto;
 }
 
-.ajout-livre-actions-recherche {
-  align-items: center;
+.ajout-livre-bouton-scanner {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 3.5rem;
+  box-shadow: 0 10px 22px rgba(63, 101, 56, 0.22);
+}
+
+.ajout-livre-bouton-scanner:hover {
+  box-shadow: 0 14px 26px rgba(63, 101, 56, 0.3);
 }
 
 .scanner-isbn-apercu {
@@ -458,12 +588,21 @@
   min-height: 2rem;
 }
 
-.ajout-livre-sous-titre {
-  color: var(--green);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.ajout-livre-etapes {
+  margin-inline: auto;
+  width: min(100%, 34rem);
+}
+
+.ajout-livre-etapes .mantine-Stepper-stepLabel {
+  color: var(--muted);
+  font-family: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ajout-livre-etapes .mantine-Stepper-step[data-progress='true'] .mantine-Stepper-stepLabel,
+.ajout-livre-etapes .mantine-Stepper-step[data-completed='true'] .mantine-Stepper-stepLabel {
+  color: var(--green-deep);
 }
 
 .ajout-livre-entete-resultat {
@@ -1146,96 +1285,69 @@
 }
 
 .collection-detail-carte-livre {
-  height: 100%;
-}
-
-.collection-detail-carte-livre .couverture-livre {
-  margin-inline: auto;
-}
-
-.collection-detail-carte-livre-petite {
-  border-radius: var(--radius-card);
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  background: color-mix(in srgb, var(--panel-bg) 94%, var(--green) 6%);
-  box-shadow: 0 5px 14px rgba(31, 35, 28, 0.06);
-}
-
-.collection-detail-carte-livre-petite .couverture-livre {
-  width: 100%;
-  min-width: 0;
-  border-radius: 0.9rem;
-}
-
-@media (hover: hover) {
-  .collection-detail-carte-livre-petite .couverture-livre:hover {
-    transform: scale(1.04);
-  }
-}
-
-.collection-detail-carte-livre-petite .mantine-Checkbox-label {
-  font-size: 0.82rem;
-}
-
-.collection-detail-carte-livre-moyenne .couverture-livre {
-  width: 100%;
-  min-width: 0;
-  border-radius: 1.15rem;
-  box-shadow: 0 14px 28px rgba(31, 35, 28, 0.18);
-}
-
-.collection-detail-carte-livre-moyenne {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 15rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--green) 30%, var(--border));
-  background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--green) 16%, transparent), transparent 42%),
-    linear-gradient(145deg, color-mix(in srgb, var(--panel-bg-strong) 96%, var(--green) 4%), var(--panel-bg));
-  box-shadow: 0 12px 28px rgba(31, 35, 28, 0.11);
+  border: 1px solid color-mix(in srgb, var(--green) 34%, var(--border));
+  background-color: var(--panel-bg-strong);
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  isolation: isolate;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
-.collection-detail-carte-livre-moyenne::before {
+.collection-detail-carte-livre::after {
   position: absolute;
-  inset: 0 0 auto;
-  height: 0.24rem;
-  background: linear-gradient(90deg, var(--green), var(--accent), var(--green));
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11, 15, 11, 0.94) 0%, rgba(11, 15, 11, 0.68) 34%, rgba(11, 15, 11, 0.08) 72%);
   content: '';
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-titre {
-  font-size: 1.2rem;
-  line-height: 1.28;
+.collection-detail-carte-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-auteur {
-  color: var(--green-deep);
-  font-size: 1rem;
-  font-weight: 700;
+.collection-detail-carte-livre-petite {
+  min-height: 12rem;
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-meta {
-  padding-top: 0.45rem;
-  border-top: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
-  font-size: 0.9rem;
+.collection-detail-carte-livre-moyenne {
+  min-height: 22rem;
 }
 
-.collection-detail-carte-livre-moyenne .collection-detail-carte-actions {
-  padding-top: 0.35rem;
+.collection-detail-carte-contenu {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1.1rem;
 }
 
 @media (hover: hover) {
-  .collection-detail-carte-livre-moyenne:hover {
-    border-color: color-mix(in srgb, var(--green) 58%, var(--border));
-    box-shadow: 0 20px 38px rgba(31, 35, 28, 0.18);
+  .collection-detail-carte-livre:hover {
+    border-color: var(--gold);
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.3);
     transform: translateY(-4px);
   }
 }
 
 .collection-detail-carte-titre {
   margin: 0;
-  color: var(--green);
+  color: #fff;
   font-family: var(--accent);
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.2;
   display: -webkit-box;
@@ -1245,8 +1357,9 @@
 }
 
 .collection-detail-carte-auteur {
-  color: var(--ink);
-  font-size: 0.95rem;
+  margin-top: 0.25rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
   line-height: 1.45;
   display: -webkit-box;
   overflow: hidden;
@@ -1264,25 +1377,8 @@
   margin-top: auto;
 }
 
-.collection-detail-carte-livre-petite .collection-detail-carte-titre {
-  font-size: 0.98rem;
-}
-
 .collection-detail-carte-livre-petite .collection-detail-carte-auteur {
-  font-size: 0.88rem;
-}
-
-.collection-detail-carte-livre-petite .collection-detail-carte-meta {
-  font-size: 0.8rem;
-}
-
-.collection-detail-carte-livre-moyenne .collection-detail-carte-titre {
-  font-size: 1.2rem;
-}
-
-.collection-detail-grille-texte-grande .collection-detail-carte-titre {
-  font-size: 1.12rem;
-  line-height: 1.4;
+  font-size: 0.76rem;
 }
 
 .collection-detail-grille-texte-grande .collection-detail-carte-auteur {
@@ -1295,6 +1391,198 @@
 }
 
 @media (max-width: 48rem) {
+  .espace-utilisateur-shell,
+  .espace-utilisateur-shell-large,
+  .espace-utilisateur-carte-form { width: 100%; }
+
+  .collection-detail-action-principale,
+  .collection-detail-barre-actions-secondaire > span {
+    display: none;
+  }
+
+  .collection-detail-barre-actions-secondaire {
+    margin-top: 0.35rem;
+  }
+
+  .collection-detail-meta-mobile {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .collection-detail-meta-mobile .menu-collection-bouton {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    padding: 0;
+  }
+
+  .espace-utilisateur-carte { box-shadow: 0 12px 26px rgba(31, 35, 28, 0.08); }
+  .espace-utilisateur-titre { font-size: clamp(1.75rem, 8vw, 2.35rem); }
+  .collection-carte { min-height: 11.5rem; }
+  .collection-carte-contenu { padding: 0.9rem; }
+  .collection-detail-carte-livre-petite { min-height: 10rem; }
+  .collection-detail-carte-livre-moyenne { min-height: 14rem; }
+  .collection-detail-carte-contenu { padding: 0.8rem; }
+
+  .collection-detail-carte-titre {
+    font-size: 0.96rem;
+  }
+
+  .collection-detail-carte-livre-petite .collection-detail-carte-auteur {
+    font-size: 0.72rem;
+  }
+
+  .profil-page-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .profil-panneau-identite {
+    min-height: auto;
+  }
+
+  .profil-page-contenu .profil-entete {
+    align-items: flex-start;
+  }
+
+  .profil-page-contenu .profil-entete > .mantine-Group-root {
+    min-width: 0;
+  }
+
+  .profil-page-contenu .profil-entete .espace-utilisateur-titre {
+    font-size: 1.45rem;
+  }
+
+  .ajout-livre-etapes {
+    width: 100%;
+    padding-inline: 0.25rem;
+  }
+
+  .ajout-livre-etapes .mantine-Stepper-stepLabel {
+    font-size: 0.75rem;
+  }
+
+  .ajout-livre-resultats-liste {
+    gap: 0.55rem;
+  }
+
+  .ajout-livre-resultat {
+    padding: 0.7rem;
+    border-radius: 0.85rem;
+  }
+
+  .ajout-livre-resultat-ligne {
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .ajout-livre-resultat-auteur {
+    font-size: 0.9rem;
+  }
+
+  .ajout-livre-resultat-meta {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .collection-tableau-zone {
+    gap: 0.65rem;
+  }
+
+  .collection-tableau-outils {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    width: 100%;
+    gap: 0.45rem;
+  }
+
+  .collection-tableau-recherche {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .collection-tableau-outils > .mantine-Button-root,
+  .collection-tableau-outils > .mantine-Popover-root,
+  .collection-tableau-outils > .mantine-Menu-root {
+    min-width: 0;
+  }
+
+  .collection-tableau-outils > .mantine-Popover-root,
+  .collection-tableau-outils > .mantine-Menu-root {
+    width: 100%;
+  }
+
+  .collection-tableau-outils > .mantine-Popover-root .mantine-Button-root,
+  .collection-tableau-outils > .mantine-Menu-root .mantine-Button-root,
+  .collection-tableau-outils > .mantine-Menu-root .mantine-ActionIcon-root {
+    max-width: 100%;
+  }
+
+  .collection-tableau-outils > .mantine-Menu-root:last-of-type {
+    grid-column: 3;
+    width: auto;
+  }
+
+  .collection-tableau-compteur {
+    grid-column: 1 / -1;
+    margin-left: 0;
+    font-size: 0.8rem;
+  }
+
+  .collection-tableau-selection {
+    align-items: stretch;
+    padding: 0.55rem;
+  }
+
+  .collection-tableau-selection > .mantine-Group-root:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .collection-tableau-selection > .mantine-Group-root:last-child .mantine-Button-root {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .collection-tableau {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 5px 14px rgba(31, 35, 28, 0.06);
+  }
+
+  .collection-tableau :where(th) {
+    height: 2.35rem;
+    padding-inline: 0.35rem;
+    font-size: 0.66rem;
+  }
+
+  .collection-tableau :where(td) {
+    padding-inline: 0.35rem;
+    font-size: 0.82rem;
+  }
+
+  .collection-tableau-cellule-titre {
+    max-width: 190px;
+    white-space: nowrap;
+  }
+
+  .collection-tableau-miniature,
+  .collection-tableau-miniature-vide {
+    width: 1.25rem;
+    height: 1.85rem;
+  }
+
+  .collection-tableau-menu-cible {
+    z-index: 10;
+  }
+
   .profil-entete {
     align-items: stretch;
     flex-direction: column;
@@ -1322,13 +1610,36 @@
     margin-left: 0;
   }
 
-  .collection-detail-selecteur-affichage,
-  .collection-detail-selecteur-affichage [role='radiogroup'] {
+  .collection-detail-ligne-titre .collection-detail-identite {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .collection-tableau-outils {
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    align-items: center;
+  }
+
+  .collection-tableau-outils > .mantine-Popover-root {
+    grid-column: 1;
+    grid-row: 2;
     width: 100%;
   }
 
-  .collection-detail-actions-collection .collection-detail-compteur-principal {
-    align-self: flex-start;
+  .collection-tableau-colonnes {
+    display: none;
+  }
+
+  .collection-tableau-actions-supplementaires {
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+  }
+
+  .collection-tableau-actions-supplementaires .mantine-ActionIcon-root {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .ajout-livre-formulaire-recherche,
@@ -1336,14 +1647,15 @@
     grid-template-columns: 1fr;
   }
 
-  .ajout-livre-actions-recherche,
-  .ajout-livre-actions-recherche .mantine-Button-root {
-    width: 100%;
+  .ajout-livre-bouton-recherche { min-width: 0; }
+
+  .ajout-livre-formulaire-recherche {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.55rem;
   }
 
-  .ajout-livre-actions-recherche {
-    align-items: stretch;
-    flex-direction: column;
+  .ajout-livre-bouton-scanner {
+    min-height: 3.25rem;
   }
 
   .ajout-livre-actions-selection,
@@ -1376,8 +1688,125 @@
 }
 
 @media (max-width: 576px) {
+  .espace-utilisateur-carte { border-radius: 1rem; }
+  .collection-grille { gap: 0.75rem; }
+  .collection-detail-grille-petite { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Le scan reste entier dans le viewport : les actions de validation ne sortent plus de l'écran. */
+  .scanner-isbn-modal-contenu {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .scanner-isbn-modal-corps {
+    padding: 0 1rem 1rem;
+  }
+
+  .scanner-isbn-modal-corps > .mantine-Stack-root {
+    gap: 0.65rem;
+  }
+
+  .scanner-isbn-apercu,
+  .scanner-isbn-apercu-fixe {
+    min-height: 0;
+    height: clamp(8.5rem, 27dvh, 11.5rem);
+  }
+
+  .scanner-isbn-video,
+  .scanner-isbn-image-fixe {
+    height: 100%;
+    max-height: none;
+  }
+
+  .scanner-isbn-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .scanner-isbn-actions > .mantine-Group-root {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .scanner-isbn-actions .mantine-Button-root {
+    width: 100%;
+    padding-inline: 0.75rem;
+  }
+
   .ajout-livre-selecteur-mode,
   .ajout-livre-selecteur-mode [role='radiogroup'] {
     width: 100%;
   }
+
+  .ajout-livre-collection,
+  .ajout-livre-selection,
+  .ajout-livre-resultat-selectionne,
+  .espace-utilisateur-carte-selectionnee {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .ajout-livre-selection,
+  .ajout-livre-resultat-selectionne,
+  .espace-utilisateur-carte-selectionnee {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Surfaces fonctionnelles uniquement : les cartes ne portent plus la composition. */
+.espace-utilisateur-carte {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.espace-utilisateur-carte-secondaire {
+  background: color-mix(in srgb, var(--surface) 52%, transparent);
+}
+
+.espace-utilisateur-carte-selectionnee {
+  border-color: var(--green);
+  box-shadow: none;
+}
+
+.collection-carte {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  box-shadow: none;
+}
+
+.collection-carte:hover,
+.collection-detail-carte-livre:hover {
+  box-shadow: none;
+}
+
+.collection-carte:hover {
+  border-color: var(--green);
+}
+
+.collection-creation-bouton {
+  box-shadow: none;
+}
+
+.collection-detail-carte-livre {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:root[data-mantine-color-scheme='dark'] .espace-utilisateur-shell :where(
+  .espace-utilisateur-titre,
+  .collection-carte-titre,
+  .ajout-livre-titre-carte,
+  .collection-detail-tableau-titre,
+  .collection-detail-carte-titre
+) {
+  color: #c5e39a;
 }

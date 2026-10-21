@@ -3,15 +3,15 @@
   "short_name": "Bookydou",
   "description": "Bookydou, votre bibliothèque personnelle.",
   "lang": "fr-FR",
-  "start_url": "/",
+  "start_url": "/accueil-utilisateur",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f5f0df",
-  "theme_color": "#6b8d46",
+  "background_color": "#cfcf5a",
+  "theme_color": "#cfcf5a",
   "icons": [
     {
-      "src": "/imageSite/LogoBookydouIconNoText.svg",
+      "src": "/imageSite/LogoBookydouIconMobile.svg?v=1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

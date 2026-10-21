@@ -1,5 +1,6 @@
-import { Avatar, Button, Container, Flex, Group, Menu, Paper, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -8,17 +9,52 @@ import {
 } from '../../hooks/useSessionUtilisateur'
 import { deconnecterUtilisateur } from '../../services/authentification'
 import { invaliderCacheCollections } from '../../services/collections'
+import { prechargerProfilView } from '../../utils/chargementVues'
 import PanneauInvitations from '../profil/PanneauInvitations'
+import MenuInformationsMobile from '../navigation/MenuInformationsMobile'
+import LiensInformationsSite from '../navigation/LiensInformationsSite'
 
 function EnteteSite() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const utilisateurConnecte = useUtilisateurConnecte()
+  const themeActif = useComputedColorScheme('light')
   const { definirUtilisateurConnecte, sessionChargee } = useSessionUtilisateur()
   const afficherActionsConnecte = sessionChargee && utilisateurConnecte !== null
   const afficherAjoutLivreGlobal = !/^\/collections\/\d+(\/|$)/.test(location.pathname)
   const imageProfilUrl = utilisateurConnecte?.imageProfilUrl ?? null
+  const logoUrl = themeActif === 'dark'
+    ? '/imageSite/LogoBookydouBannerSombre.svg'
+    : '/imageSite/LogoBookydouBanner.svg'
+  const estEcranFormulaire = /^\/(connexion|inscription|livres\/ajout|livres\/\d+\/modifier|collections\/(nouvelle|\d+\/modifier))/.test(location.pathname)
+  const titreMobile = location.pathname.startsWith('/connexion')
+    ? t('header.signIn')
+    : location.pathname.startsWith('/inscription')
+      ? t('header.signUp')
+      : location.pathname.startsWith('/profil')
+    ? t('header.profile')
+    : location.pathname.startsWith('/collections')
+      ? t('header.collections')
+      : location.pathname.startsWith('/livres')
+        ? location.pathname === '/livres/ajout' ? t('header.addBook') : t('header.book')
+        : afficherActionsConnecte ? t('header.mobileLibrary') : null
+  const classeEntete = estEcranFormulaire ? ' site-header-formulaire' : ''
+  const [menuProfilOuvert, definirMenuProfilOuvert] = useState(false)
+  const avatar = (
+    <Avatar
+      src={imageProfilUrl}
+      alt={t('header.account')}
+      radius="xl"
+      size={46}
+      className="header-avatar"
+      imageProps={{ crossOrigin: 'use-credentials' }}
+    >
+      <span className="header-avatar-icone" aria-hidden="true">
+        <User size={18} strokeWidth={2.1} />
+      </span>
+    </Avatar>
+  )
 
   const gererDeconnexion = async () => {
     await deconnecterUtilisateur()
@@ -28,7 +64,7 @@ function EnteteSite() {
   }
 
   return (
-    <Paper component="header" radius={0} className="site-header">
+    <Box component="header" className={`site-header${classeEntete}`}>
       <Container fluid className="header-inner">
         <Flex justify="space-between" align="center" gap="md" wrap="wrap">
           <Link
@@ -36,12 +72,17 @@ function EnteteSite() {
             to={afficherActionsConnecte ? '/accueil-utilisateur' : '/'}
             aria-label={t('header.homeAriaLabel')}
           >
-            <img src="/imageSite/LogoBookydouBanner.svg" alt={t('header.logoAlt')} />
+            <img className="brand-logo-complet" src={logoUrl} alt={t('header.logoAlt')} />
+            <img className="brand-logo-compact" src="/imageSite/LogoBookydouIconNoText.svg?v=2" alt="" aria-hidden="true" />
           </Link>
 
+          {titreMobile ? <Text className="header-titre-mobile">{titreMobile}</Text> : null}
+
           <Group gap="sm" className="header-actions">
+            {!afficherActionsConnecte ? <MenuInformationsMobile /> : null}
             {afficherActionsConnecte ? (
               <>
+                <span className="header-actions-connecte">
                 {afficherAjoutLivreGlobal ? <Button
                   component={Link}
                   to="/accueil-utilisateur"
@@ -64,51 +105,68 @@ function EnteteSite() {
                 >
                   {t('header.addBook')}
                 </Button>
+                </span>
                 <Menu
+                  opened={menuProfilOuvert}
+                  onChange={(ouvert) => {
+                    definirMenuProfilOuvert(ouvert)
+                    if (ouvert) {
+                      prechargerProfilView()
+                    }
+                  }}
                   shadow="lg"
                   width={220}
                   position="bottom-end"
                   offset={8}
-                  withinPortal={false}
+                  withinPortal
                 >
                   <Menu.Target>
                     <UnstyledButton
                       className="header-avatar-bouton"
                       aria-label={t('header.account')}
                     >
-                      <Avatar
-                        src={imageProfilUrl}
-                        alt={t('header.account')}
-                        radius="xl"
-                        size={46}
-                        className="header-avatar"
-                      >
-                        <span className="header-avatar-icone" aria-hidden="true">
-                          <User size={18} strokeWidth={2.1} />
-                        </span>
-                      </Avatar>
+                      {avatar}
                     </UnstyledButton>
                   </Menu.Target>
 
-                  <Menu.Dropdown className="header-menu-dropdown">
-                    <Menu.Label>{utilisateurConnecte?.login}</Menu.Label>
-                    <Menu.Item
-                      component={Link}
-                      to="/profil"
-                      className="header-menu-item"
-                      leftSection={<UserRound size={17} aria-hidden="true" />}
-                    >
-                      {t('header.profile')}
-                    </Menu.Item>
-                    <Menu.Item
-                      component={Link}
-                      to="/collections/gestion"
-                      className="header-menu-item"
-                      leftSection={<BookOpen size={17} aria-hidden="true" />}
-                    >
-                      {t('header.collections')}
-                    </Menu.Item>
-                    <PanneauInvitations />
+                  <Menu.Dropdown className="header-menu-dropdown menu-profil-dropdown">
+                    <Group className="menu-profil-entete" justify="space-between" gap="sm">
+                      <Text className="menu-profil-titre">{t('header.account')}</Text>
+                      <ActionIcon
+                        variant="subtle"
+                        color="forest"
+                        radius="xl"
+                        aria-label={t('header.closeMenu')}
+                        onClick={() => definirMenuProfilOuvert(false)}
+                      >
+                        <span aria-hidden="true">×</span>
+                      </ActionIcon>
+                    </Group>
+                    <Menu.Label className="menu-profil-identifiant">{utilisateurConnecte?.login}</Menu.Label>
+                    <div className="menu-profil-actions-principales">
+                      <Menu.Item
+                        component={Link}
+                        to="/profil"
+                        className="header-menu-item"
+                        leftSection={<UserRound size={17} aria-hidden="true" />}
+                      >
+                        {t('header.profile')}
+                      </Menu.Item>
+                      <Menu.Item
+                        component={Link}
+                        to="/collections/gestion"
+                        className="header-menu-item"
+                        leftSection={<BookOpen size={17} aria-hidden="true" />}
+                      >
+                        {t('header.collections')}
+                      </Menu.Item>
+                      <PanneauInvitations />
+                    </div>
+                    <Menu.Divider />
+                    <div className="menu-profil-informations">
+                      <LiensInformationsSite />
+                    </div>
+                    <Menu.Divider />
                     <Menu.Item
                       className="header-menu-item"
                       color="red"
@@ -149,7 +207,7 @@ function EnteteSite() {
           </Group>
         </Flex>
       </Container>
-    </Paper>
+    </Box>
   )
 }
 

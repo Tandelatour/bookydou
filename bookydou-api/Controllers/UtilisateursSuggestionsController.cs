@@ -12,7 +12,7 @@ namespace Bookydou.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("utilisateurs")]
+[Route("api/utilisateurs")]
 public sealed class UtilisateursSuggestionsController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _options;

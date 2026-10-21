@@ -12,7 +12,7 @@ namespace Bookydou.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("collections")]
+[Route("api/collections")]
 public sealed class CollectionsController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
@@ -47,9 +47,12 @@ public sealed class CollectionsController : ControllerBase
             return ConnexionRequise();
         }
 
-        var collections = await _serviceAutorisationCollections.ListerAccessiblesAsync(utilisateur.UtilisateurId, cancellationToken);
+        var collections = await _serviceAutorisationCollections.ListerAccessiblesAsync(
+            utilisateur.UtilisateurId,
+            utilisateur.CollectionParDefautId,
+            cancellationToken);
 
-        return Ok(collections.Select(collection => CollectionDto.DepuisEntite(collection, utilisateur.UtilisateurId)).ToList());
+        return Ok(collections);
     }
 
     [HttpGet("defaut")]
@@ -212,7 +215,7 @@ public sealed class CollectionsController : ControllerBase
         }
 
         var role = await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken);
-        if (!role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
+        if (role != RoleMembreCollection.Gestion)
         {
             return Forbid();
         }
@@ -246,6 +249,12 @@ public sealed class CollectionsController : ControllerBase
         if (collection is null)
         {
             return NotFound(new { message = "Collection introuvable." });
+        }
+
+        var role = await _serviceAutorisationCollections.ObtenirRoleAsync(collectionId, User, cancellationToken);
+        if (!role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
+        {
+            return Forbid();
         }
 
         var livre = await _contexte.Livres

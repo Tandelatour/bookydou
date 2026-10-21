@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Bookydou.Api.Controllers;
 
 [ApiController]
-[Route("health")]
+[Route("api/health")]
 public sealed class HealthController : ControllerBase
 {
     private readonly BookydouDbContext _contexte;

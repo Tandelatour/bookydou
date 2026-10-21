@@ -1,26 +1,13 @@
 import { Button, Stack } from '@mantine/core'
-import {
-  construireUrlAuthentificationExterne,
-  type FournisseurAuthentificationExterne,
-} from '../../services/authentification'
-
 type BoutonsConnexionExterneProps = {
-  retour: '/connexion' | '/inscription'
-  seSouvenirDeMoi: boolean
   texteGoogle: string
+  onConnexionGoogle: () => Promise<void>
 }
 
 function BoutonsConnexionExterne({
-  retour,
-  seSouvenirDeMoi,
   texteGoogle,
+  onConnexionGoogle,
 }: BoutonsConnexionExterneProps) {
-  const ouvrirConnexionExterne = (fournisseur: FournisseurAuthentificationExterne) => {
-    window.location.assign(
-      construireUrlAuthentificationExterne(fournisseur, seSouvenirDeMoi, retour),
-    )
-  }
-
   return (
     <Stack gap="sm">
       <Button
@@ -29,7 +16,7 @@ function BoutonsConnexionExterne({
         size="md"
         variant="default"
         onClick={() => {
-          ouvrirConnexionExterne('google')
+          void onConnexionGoogle()
         }}
       >
         {texteGoogle}

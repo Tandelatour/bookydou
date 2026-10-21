@@ -19,5 +19,8 @@ FROM nginx:1.27-alpine AS execution
 
 COPY bookydou-client/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=construction /app/dist /usr/share/nginx/html
+COPY bookydou-client/configuration-runtime.template.js /usr/share/nginx/html/configuration-runtime.template.js
+COPY bookydou-client/configurer-configuration-runtime.sh /docker-entrypoint.d/40-configurer-configuration-runtime.sh
+RUN chmod +x /docker-entrypoint.d/40-configurer-configuration-runtime.sh
 
 EXPOSE 80

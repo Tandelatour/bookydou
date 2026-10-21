@@ -37,6 +37,7 @@ dotnet user-secrets set "Database:Name" "u288085659_bddbookydou"
 dotnet user-secrets set "Database:Username" "..."
 dotnet user-secrets set "Database:Password" "..."
 dotnet user-secrets set "Database:ServerVersion" "11.4.2-mariadb"
+dotnet user-secrets set "Administration:FirebaseUids:0" "UID_FIREBASE_DU_COMPTE_ADMINISTRATEUR"
 ```
 
 Ces valeurs sont stockees hors du depot, uniquement sur la machine locale.
@@ -121,4 +122,10 @@ yarn build
 
 - [Index de la documentation](./README.md)
 - [Specifications](./SPECS/README.md)
+
+## Déployer sur le VPS OVH
+
+Le client React et l'API ASP.NET Core sont construits en images Docker par GitLab CI/CD, puis démarrés sur le VPS derrière Caddy. L'API est exposée sous le préfixe `/api` sur le même domaine que le client.
+
+La procédure, les variables hors dépôt et la mise en service DNS sont décrites dans la [spécification de déploiement VPS](./SPECS/SpecDeploiement.md). Les migrations de production ne doivent jamais être appliquées sans validation explicite.
 

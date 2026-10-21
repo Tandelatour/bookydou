@@ -31,7 +31,7 @@ yarn dev
 URL par defaut :
 
 ```text
-http://localhost:5173
+http://localhost:5318
 ```
 
 ## Vérifier

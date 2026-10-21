@@ -2,10 +2,10 @@ import { Button, Menu } from '@mantine/core'
 import { MoreHorizontal, Pencil, Share2, Trash2, UserPlus, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import type { CollectionDto } from '../../dto/collections/CollectionDto'
+import type { CollectionDetailDto, CollectionDto } from '../../dto/collections/CollectionDto'
 
 type MenuCollectionProps = {
-  collection: Pick<CollectionDto, 'collectionId' | 'role'>
+  collection: Pick<CollectionDto | CollectionDetailDto, 'collectionId' | 'nom' | 'role'>
   collections: CollectionDto[]
   onPartager: () => void
   onSupprimer: () => void
@@ -19,7 +19,7 @@ function MenuCollection({ collection, collections, onPartager, onSupprimer, onQu
   return (
     <Menu shadow="lg" width={260} position="bottom-end" withinPortal>
       <Menu.Target>
-        <Button variant="subtle" color="forest" radius="xl" aria-label={t('collectionMenu.open')}>
+        <Button className="menu-collection-bouton" variant="subtle" color="forest" radius="xl" aria-label={t('collectionMenu.open')}>
           <MoreHorizontal size={20} aria-hidden="true" />
         </Button>
       </Menu.Target>

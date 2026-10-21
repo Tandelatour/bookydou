@@ -12,7 +12,7 @@ namespace Bookydou.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("livres")]
+[Route("api/livres")]
 public sealed class ImagesCouvertureLivresController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
@@ -100,7 +100,7 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
     private string ConstruireUrlImage(Livre livre)
     {
         var version = (livre.DateModification ?? livre.DateCreation).Ticks;
-        return $"{Request.Scheme}://{Request.Host}/livres/{livre.LivreId}/image?v={version}";
+        return $"{Request.Scheme}://{Request.Host}{Request.PathBase}/api/livres/{livre.LivreId}/image?v={version}";
     }
 }
 

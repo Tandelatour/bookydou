@@ -5,7 +5,37 @@ import '@mantine/core/styles.css'
 import 'mantine-datatable/styles.css'
 import './services/i18n'
 import './styles/index.css'
+import './styles/navigation.css'
+import './styles/ecran-chargement.css'
 import App from './App'
+import { initialiserInstallationPwa } from './services/installationPwa'
+
+type NavigateurPwa = Navigator & {
+  standalone?: boolean
+}
+
+function actualiserModeAffichage() {
+  const estMobile = window.matchMedia('(max-width: 48rem)').matches
+  const estPwa = window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || (navigator as NavigateurPwa).standalone === true
+
+  document.documentElement.dataset.modeAffichage = estPwa && estMobile
+    ? 'pwa-mobile'
+    : estMobile
+      ? 'navigateur-mobile'
+      : 'ordinateur'
+}
+
+function surveillerChangementMedia(requeteMedia: MediaQueryList) {
+  requeteMedia.addEventListener('change', actualiserModeAffichage)
+}
+
+actualiserModeAffichage()
+initialiserInstallationPwa()
+surveillerChangementMedia(window.matchMedia('(max-width: 48rem)'))
+surveillerChangementMedia(window.matchMedia('(display-mode: standalone)'))
+surveillerChangementMedia(window.matchMedia('(display-mode: fullscreen)'))
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
@@ -15,8 +45,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 const theme = createTheme({
   primaryColor: 'forest',
+  autoContrast: true,
   defaultRadius: 'md',
-  fontFamily: '"Marcellus", serif',
+  fontFamily: '"Afacad", sans-serif',
   headings: {
     fontFamily: '"EB Garamond", serif',
     fontWeight: '400',

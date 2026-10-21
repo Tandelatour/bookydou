@@ -22,15 +22,19 @@ Le reste a faire se concentre surtout sur :
 
 ### Compte utilisateur
 
-- [x] Inscription utilisateur.
-- [x] Connexion utilisateur.
-- [x] Deconnexion cote client et cote API.
+- [ ] Inscription utilisateur par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
+- [ ] Connexion utilisateur par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
+- [ ] Déconnexion côté client Firebase (validation fonctionnelle à effectuer).
 - [x] Consultation du profil.
 - [x] Modification du profil.
-- [x] Changement de mot de passe.
+- [ ] Modification du mot de passe depuis Firebase Authentication (parcours à finaliser après configuration Firebase).
 - [x] Suppression logique du compte.
 - [x] Image de profil.
-- [x] Connexion externe Google et Microsoft, avec liaison possible à un compte existant par e-mail.
+- [ ] Connexion Google par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
+
+### Administration privée
+
+- [ ] Consultation des utilisateurs et livres récents réservée aux UID Firebase configurés (implémentée, validation fonctionnelle à effectuer).
 
 ### Livres
 
@@ -70,6 +74,7 @@ Le reste a faire se concentre surtout sur :
 
 ### Navigation et partage contextuels
 
+- [ ] Refonte responsive mobile Pixel 7 avec navigation basse PWA à trois entrées et prise en compte des zones sûres Android.
 - [ ] Navigation centrée sur les livres avec ouverture directe de la collection principale.
 - [ ] Accès direct à la bibliothèque depuis le logo et le bouton « Ma bibliothèque ».
 - [ ] Sélecteur de collection et gestion contextuelle depuis une collection ouverte.
@@ -80,6 +85,8 @@ Le reste a faire se concentre surtout sur :
 
 ### Fondations techniques
 
+- [ ] Réduction des rechargements PWA : cache mémoire des lectures livres/collections pendant deux minutes, requêtes simultanées dédupliquées, invalidation après écriture et changement de compte ; cache des couvertures publiques Google Books/Open Library (implémenté, validation fonctionnelle sur appareil à effectuer).
+
 - [x] Backend ASP.NET Core Web API.
 - [x] Front React + Vite + TypeScript.
 - [x] Composants React en `.tsx`.
@@ -88,8 +95,22 @@ Le reste a faire se concentre surtout sur :
 - [x] Swagger / OpenAPI en developpement.
 - [x] README de lancement local.
 - [x] Socle PWA : manifeste, installation en mode autonome et service worker pour le cache de l'application.
+- [ ] Stratégie PWA versionnée et démarrage direct sur la dernière collection (implémentée, validation fonctionnelle sur appareils et après déploiement à effectuer).
+- [x] Périmètre fonctionnel V1 de la PWA documenté dans `Documentation/ScopePwa.md`.
+- [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil, y compris sur ordinateur pour signaler la version téléphone (implémenté, validation fonctionnelle à effectuer).
 - [x] `yarn build` OK au 23 aout 2026.
 - [x] `yarn lint` OK au 23 aout 2026.
+
+### Automatisation et mise en production
+
+- [x] Pipeline GitLab ajouté pour les validations client/API, la construction des images et les contrôles de sécurité.
+- [x] Déploiement staging automatique depuis `dev` avec vérification de `/api/health`.
+- [x] Déploiement production manuel depuis `main`.
+- [ ] Procédure de retour arrière VPS à valider après le premier déploiement.
+- [x] Variables et secrets de déploiement documentés sans secret commité.
+- [x] Rôles et limites des agents documentés : branches et Merge Requests uniquement.
+- [ ] Configurer les variables GitLab et protéger effectivement les branches dans le projet distant.
+- [ ] Valider fonctionnellement le déploiement staging puis production.
 
 ## Reste a faire avant de considerer le MVP comme pret
 
@@ -103,7 +124,7 @@ Le reste a faire se concentre surtout sur :
 
 ### Ecarts par rapport aux specs techniques
 
-- [ ] Aligner l'authentification avec la spec MVP technique : passer a un jeton, ou valider officiellement le choix cookie/session et mettre la spec a jour.
+- [ ] Authentification par jeton Firebase vérifié par l’API ; la validation fonctionnelle dépend de la configuration du projet Firebase.
 - [ ] Finaliser la strategie de base de donnees de production : vrai nom de base, vrai hote applicatif, configuration cible et strategie de migration/reprise.
 
 ### i18n et messages utilisateur
@@ -114,12 +135,10 @@ Le reste a faire se concentre surtout sur :
 
 ### Stabilisation technique
 
-- [x] `dotnet build` Release de l'API verifie le 20 octobre 2026 (aucune erreur).
+- [ ] Refaire un `dotnet build` propre sans executable verrouille.
 - [ ] Corriger l'alerte de vulnerabilite sur `Microsoft.OpenApi` 2.0.0 relevee au build.
 - [ ] Verifier la configuration CORS et variables d'environnement de production.
-- [ ] Préparer, valider puis déployer l'architecture OVH avec Docker Compose et Caddy, en conservant Vercel jusqu'à validation explicite.
-- [ ] Réparer le verrouillage Yarn de `react-easy-crop`, puis rendre les tests Vitest existants exécutables dans GitLab CI/CD.
-- [ ] Valider fonctionnellement l'installation PWA et l'ouverture hors connexion sur les navigateurs cibles.
+- [ ] Valider fonctionnellement l'installation PWA et l'ouverture en mode autonome sur les navigateurs cibles.
 
 ## Validation fonctionnelle a cocher au fil de l'eau
 
@@ -128,7 +147,7 @@ Le reste a faire se concentre surtout sur :
 - [ ] Inscription puis connexion avec un nouveau compte.
 - [ ] Deconnexion puis reconnexion avec le meme compte.
 - [ ] Consultation puis modification du profil.
-- [ ] Changement de mot de passe puis reconnexion avec le nouveau mot de passe.
+- [ ] Changement de mot de passe Firebase puis reconnexion avec le nouveau mot de passe.
 - [ ] Suppression logique du compte.
 
 ### Parcours collections
@@ -164,17 +183,118 @@ Le reste a faire se concentre surtout sur :
 
 ## Notes d'audit
 
+- Optimisation du 9 septembre 2026 : les anciens caches de services sont remplacés par un cache mémoire commun, limité à 60 réponses pour les listes et détails de collections et les détails de livres. Les erreurs HTTP, recherches et requêtes annulables ne sont pas mémorisées. Toute écriture invalide le cache avant et après son exécution ; une réponse antérieure ne peut pas le repeupler après invalidation. Le cache est vidé au changement de compte. Une réponse reste réutilisable pendant deux minutes après sa réception ; les changements réalisés ailleurs sont récupérés lors d'une nouvelle lecture après expiration. Aucun rafraîchissement périodique n'est ajouté. Les données privées ne sont pas persistées et leur consultation hors connexion reste hors périmètre.
+- Les couvertures publiques Google Books et Open Library disposent d'un cache PWA distinct, limité à 24 images et sept jours, avec affichage depuis le cache et vérification réseau en arrière-plan. Cette limite tient compte du coût de stockage des réponses opaques. Les images privées de l'API sont exclues ; le décodage des couvertures est asynchrone. La validation fonctionnelle et la mesure des gains sur téléphone restent à effectuer.
+- Vérifications du 9 septembre 2026 pour cette optimisation : `yarn build`, `yarn lint` et le contrôle TypeScript du code de production (`tsc --noEmit`, fichiers de test exclus) réussissent. Aucun test n’a été lancé ou modifié. Le build précache 85 ressources, soit environ 3,06 Mio : une installation ou mise à jour télécharge encore les ressources nouvelles, mais leur réutilisation est déjà prévue par le worker existant.
+- Correctif PWA du 9 septembre 2026 : l’URL enregistrée par le client (`/sw.js`), le worker généré et la règle Nginx utilisent désormais le même nom. Cela évite qu’un worker ancien continue de servir un HTML qui référence des assets supprimés après un déploiement. Les images PNG statiques sont également incluses dans le précache. La validation après déploiement et actualisation reste à effectuer.
+- Référence technique : [Workbox — cache des ressources et réponses opaques](https://developer.chrome.com/docs/workbox/caching-resources-during-runtime). La stratégie des couvertures maintient une vérification réseau en arrière-plan ; elle accélère leur affichage sans supprimer toutes les requêtes d'images. Conserver les collections après fermeture complète de l'application nécessiterait une persistance privée et une stratégie de synchronisation supplémentaires, hors du périmètre hors connexion V1 actuel.
+
+## Suites prévues après le MVP
+
+- [ ] Étudier la consultation hors connexion, la synchronisation différée et les notifications push après validation du périmètre V1 PWA.
+- [ ] Remplacer la configuration PWA reposant sur `inlineDynamicImports`, option désormais dépréciée par Vite, par son équivalent recommandé lors de la prochaine mise à niveau de l’outillage.
+
+- L’authentification locale par cookie et les mots de passe MariaDB ont été remplacés par Firebase Authentication. L’API vérifie les jetons Firebase et associe leur `uid` aux profils Bookydou. Aucune migration de comptes n’est prévue, conformément au choix de repartir sans utilisateurs déployés.
+- Les droits de collection sont appliqués par l’API : un membre en lecture consulte seulement, un membre en enrichissement peut ajouter ou retirer un livre de la collection, et seul un gestionnaire peut supprimer la collection ou gérer son partage. La validation fonctionnelle entre deux comptes reste à effectuer.
+- La suppression d’un compte masque ses collections, retire ses accès partagés et ses états de lecture, annule ses invitations en attente et efface son profil. Une reconnexion avec la même identité Firebase crée un nouveau compte Bookydou vide avec une bibliothèque par défaut ; les anciennes données ne sont pas restaurées.
+- L’historique EF Core conserve les migrations incrémentales déjà appliquées, jusqu’à `20260909101655_RemplacerAuthentificationParFirebase`, qui reflète le modèle courant. Leur application à une base locale reste conditionnée à la configuration locale de MariaDB ; aucune base distante n’est visée.
+- La migration `20260909101655_RemplacerAuthentificationParFirebase` a été appliquée à la base configurée le 9 septembre 2026.
+- La base configurée a été recréée vierge le 9 septembre 2026, puis reconstruite intégralement par la chaîne de migrations EF Core. Les données Bookydou antérieures ne sont pas conservées.
+
+- La refonte mobile PWA est intégrée au shell client ; sa validation fonctionnelle sur Pixel 7 reste à effectuer.
+- La proposition d’installation de l’application est aussi visible sur ordinateur afin de signaler l’existence de la version téléphone ; sa validation fonctionnelle reste à effectuer.
+- Le lancement de la PWA pointe désormais vers l’espace utilisateur ; une session valide évite l’écran de connexion et une session absente y est redirigée ; la validation fonctionnelle sur appareil reste à effectuer.
+- Le cache PWA est désormais généré à partir des ressources versionnées du build. Une mise à jour attend la fermeture de la session avant son activation, afin de ne pas mélanger les fichiers de deux déploiements ni provoquer de flash. Les appels API privés ne sont pas mis en cache ; hors connexion, seul le shell applicatif déjà installé reste disponible. Le démarrage donne priorité à la dernière collection mémorisée, puis à la collection par défaut. La validation fonctionnelle sur appareil, en mode avion et après un déploiement reste à effectuer.
+- L’écran de lancement natif de la PWA utilise désormais le même fond jaune Bookydou que l’écran de chargement applicatif ; la validation visuelle après installation ou mise à jour reste à effectuer.
+- Un écran de démarrage HTML reprend immédiatement le visuel de chargement Bookydou avant le chargement de React et de ses styles ; la validation visuelle après déploiement reste à effectuer.
+- Le serveur frontend compresse les ressources textuelles et applique des en-têtes de cache distincts aux assets Vite hashés, au service worker, au manifeste et aux visuels statiques ; la validation en production reste à effectuer.
+- Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
+- La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
+- L’écran de connexion mobile utilise désormais une largeur centrée et adaptée au téléphone, sans visuel desktop inutile.
+- Les chargements de vues utilisent désormais l’écran Bookydou unifié avec logo et animation, y compris sur mobile.
+- Les transitions entre les vues ne déclenchent plus l’écran de chargement plein écran ; celui-ci reste réservé aux chargements réellement bloquants.
+- Les écrans de chargement des vues attendent désormais brièvement avant de s’afficher afin d’éviter les flashs lors des réponses rapides ou déjà en cache ; les chargements bloquants restent immédiats.
+- Le délai des chargements non bloquants est fixé à 400 ms afin que les chargements de vues et les actions rapides ne provoquent plus de flash plein écran ; les restaurations de session et redirections restent signalées immédiatement.
+- Les détails des livres et des collections sont conservés brièvement en mémoire et invalidés après modification afin de réduire les requêtes répétées lors de la navigation.
+- La connexion mobile présente désormais le logo Bookydou au-dessus d’un titre remonté et mieux hiérarchisé.
+- L’interface mobile utilise un fond unifié, une connexion sans entête et un menu de profil plein écran.
+- L’ajout de livre n’affiche plus de sur-titre ni de surface de sélection encadrée sur mobile ; la modal de suppression utilise un overlay allégé.
+- Les sur-titres ont été retirés de l’ensemble des vues et composants concernés.
+- Les titres des vues, cartes, tableaux et menus sont harmonisés en vert clair dans le thème sombre.
+- Une icône PWA dédiée au téléphone, avec les livres réduits et centrés, est utilisée pour Android et iPhone.
+- L'écran de chargement affiche désormais le symbole Bookydou, son nom dessous puis l'animation SVG du livre, sur un fond jaune Bookydou ; il est rendu au-dessus de toute l'application et conserve un repli accessible lorsque les animations réduites sont demandées.
+- Les bannières sans cadre des pages publiques n’affichent plus de panneau blanc derrière leurs titres, notamment sur les pages « À propos » et « Histoire de Bookydou ».
+- Les surfaces visuelles des pages ont été harmonisées : les panneaux blancs superflus sont supprimés, les cartes de collection conservent une surface légère et les éléments fonctionnels gardent leur contraste.
+- L'écran de chargement n'anime désormais que le mouvement des pages ; le logo, les points et les effets d'ombre ont été retirés.
+- Sur mobile, le bouton profil ouvre un menu détaillé plein écran, adapté à la navigation tactile.
+- Le menu mobile du profil distingue désormais clairement les actions principales, les liens d’information et les réglages.
+- La navigation basse mobile est rendue hors du conteneur animé afin de rester fixe pendant le défilement des vues.
+- Dans la bibliothèque mobile, l’action d’ajout du haut est retirée au profit de l’action centrale de la navigation basse.
+- L’en-tête de la bibliothèque mobile affiche le titre et son nombre de livres, puis le menu contextuel ; les choix d’affichage sont regroupés dans le menu des options de la liste.
+- Les photos de profil stockées par l'API génèrent désormais une URL complète sous `/api` et sont chargées avec les identifiants nécessaires.
+- Le mode tableur de la bibliothèque est désormais adapté au mobile : recherche pleine largeur, actions compactes, colonnes essentielles et hauteur ajustée au contenu.
+- Le tableau mobile ne fige plus ses colonnes, afin d’éviter une boucle de rendu sur les écrans compacts.
+- Le parcours mobile d'ajout de livre est structuré en trois étapes visuelles : rechercher, vérifier puis ajouter ; les résultats affichent clairement la couverture, le titre et l'auteur.
+- La restauration de session distingue désormais une session réellement expirée d'une erreur réseau temporaire, et les tailles typographiques mobiles s'appuient davantage sur la taille système.
+- Les vues privées mobiles utilisent désormais une transition directionnelle courte selon la position de la navigation (bibliothèque à gauche, ajout au centre, collections à droite), tandis que les écrans publics, de chargement et les modales restent instantanés.
+- La navigation basse de la PWA est désormais portée par le conteneur de routes persistant : elle reste fixe en bas du viewport pendant le défilement et les transitions entre vues privées. La validation fonctionnelle sur appareil reste à effectuer.
+- La navigation basse n’ouvre plus à nouveau une vue déjà active ; l’ajout de livre actif est signalé par la couleur de son bouton, sans encadré de sélection. La validation fonctionnelle sur appareil reste à effectuer.
+- L’interface distingue désormais trois contextes d’affichage : PWA mobile avec navigation basse persistante, navigateur mobile avec en-tête compact, et ordinateur avec navigation et pied de page complets. La validation fonctionnelle sur les appareils cibles reste à effectuer.
+- La modal de scan ISBN est désormais compactée sur mobile : l’aperçu caméra est moins haut et les actions, dont la validation du scan, restent visibles sans défilement. La validation fonctionnelle sur appareil reste à effectuer.
+
 - Le build client passe.
+- Un audit de performance a réduit le chargement initial des vues : les écrans sont désormais chargés à la demande, les visuels secondaires de l’accueil n’apparaissent qu’à l’approche de leur zone et le cache PWA répond immédiatement pour les ressources déjà disponibles. La liste des collections API ne charge plus les fiches livres complètes ; elle récupère uniquement les compteurs nécessaires. La validation fonctionnelle complète reste à effectuer.
+- Les photographies et aperçus du site sont publiés en WebP redimensionné ; les sources JPG et PNG restent conservées hors du dossier public afin de ne pas alourdir le déploiement. La validation visuelle reste à effectuer.
 - Les recherches de livres sont journalisées au format JSONL dans `bookydou-api/logs/recherches-livres.jsonl` pour faciliter l'analyse fonctionnelle ; le dossier `logs/` reste exclu du dépôt.
 - Le journal des recherches contient désormais le diagnostic de chaque fournisseur interrogé, sans enregistrer la clé Google Books.
 - La BnF est utilisée comme fournisseur de secours pour les recherches par ISBN exact lorsque Google Books et Open Library ne renvoient aucune suggestion.
 - Le classement textuel prend désormais en compte l'éditeur, la langue, la couverture des mots, les variantes singulier/pluriel et les fautes mineures ; la sélection automatique est désactivée lorsque le résultat est ambigu.
 - Le lint client passe.
+- La suite de tests client Vitest est configurée et couvre la session, les routes protégées, l’écran de chargement et les caches livres/collections ; les 11 tests passent.
+- La page d’accueil contient désormais les métadonnées de partage Open Graph et Twitter Card, avec une image d’aperçu Bookydou, un titre et une description dédiés.
+- L’invitation d’installation mobile est désormais accessible depuis la page d’accueil sur tout navigateur non installé ; le bouton d’installation apparaît lorsque le navigateur le permet, sinon les instructions restent visibles.
+- L’événement d’installation PWA est désormais capté dès le chargement du client afin que le bouton mobile reste disponible. Les installations confirmées sont comptées une seule fois par installation locale, avec une distinction de plateforme ; la validation fonctionnelle sur appareils reste à effectuer.
+- L’encadré d’installation PWA présente désormais deux onglets : Android avec le bouton d’installation du navigateur, et Apple avec les étapes Safari pour l’ajout à l’écran d’accueil.
+- Les onglets d’installation PWA utilisent désormais les icônes de marque Android et Apple fournies par `@icons-pack/react-simple-icons`.
+- Sur mobile, l’encadré d’installation PWA est affiché avant les contenus de l’accueil ; sur ordinateur, il reste en bas de la page.
+- La migration `20260904155341_AjouterComptageInstallationsPwa` a été appliquée à la base configurée en Release le 4 septembre 2026.
+- La page de connexion attend désormais la vérification initiale de session avant de s’afficher : une session encore valide ouvre directement la bibliothèque, sans montrer brièvement le formulaire de connexion.
+- Au lancement de la PWA, la vue et les données de la collection cible sont préchargées en parallèle après la restauration de session. Un unique écran de démarrage reste affiché pendant cet aiguillage afin d’éviter une succession de flashs visuels.
+- Dans le parcours d’ajout mobile, le scan par caméra est désormais l’action principale. Le choix de collection est déplacé au niveau du livre trouvé, juste avant son ajout, afin de ne pas alourdir la première étape.
+- Dans la navigation PWA, l’état actif du bouton central d’ajout est désormais indiqué par une teinte légère sur le bouton lui-même, sans encadré rectangulaire autour.
+- L’animation de chargement plein écran est désormais réservée à la restauration initiale de session. Les chargements de contenus, formulaires et connexion conservent l’écran courant avec un indicateur discret.
+- L’encadré d’installation PWA ne peut plus être fermé et reste affiché tant que l’application n’est pas installée.
+- Sur ordinateur, l’encadré d’installation PWA intègre désormais en grand un téléphone présentant la bibliothèque Bookydou ; il est masqué sur mobile pour conserver un accès direct à l’installation.
+- Le téléphone de l’encadré d’installation PWA est désormais affiché sans fond décoratif.
+- Le téléphone affiché dans l’encadré d’installation PWA utilise le visuel PNG source fourni, conservé sans modification et avec sa transparence.
+- L’encadré d’installation sur ordinateur met désormais le téléphone en scène dans un format équilibré, avec une légère inclinaison, une ombre et un décor vert discret, sans modifier le visuel source.
+- Le contenu d’installation sur ordinateur est désormais intégré directement au fond de l’encadré, sans panneau blanc secondaire.
+- Le fond global de l’encadré d’installation sur ordinateur est transparent ; le panneau de texte et d’actions reprend un fond blanc. Le téléphone et son ombre sont affichés en entier.
+- La typographie du panneau d’installation sur ordinateur est agrandie afin de rester cohérente avec le reste de l’interface.
+- Le rectangle décoratif derrière le téléphone a été retiré de l’encadré d’installation sur ordinateur.
+- L’image transparente `livreFond` est remise en grand derrière le téléphone dans l’encadré d’installation.
+- Le téléphone et le livre décoratif ont été réduits pour retrouver un équilibre visuel dans l’encadré.
+- Les dimensions précédentes du téléphone et du livre décoratif sont rétablies.
+- Le cercle vert décoratif est agrandi et décalé derrière le téléphone et le livre.
+- L’opacité du cercle vert décoratif est renforcée pour améliorer sa visibilité.
+- La partie droite de l’encadré d’installation est désormais plus large et plus lisible, avec un titre agrandi.
+- L’accueil utilise désormais deux familles typographiques cohérentes : Afacad pour les textes et EB Garamond pour les titres.
+- Le titre de l’encadré PWA de l’accueil utilise désormais la même police de titre que les autres titres de la page.
+- Le bouton d’installation est légèrement décalé pour respirer davantage sous le texte.
+- Dans le navigateur mobile, l’encadré d’installation est désormais placé juste sous le premier bloc d’accueil.
+- L’illustration du téléphone et du livre reste désormais visible dans l’encadré mobile, avec un format adapté à la largeur du téléphone.
+- Le téléphone de l’encadré mobile est légèrement incliné pour reprendre le traitement visuel de la version ordinateur.
+- Les onglets Android et Apple ainsi que leurs libellés sont agrandis pour une meilleure lisibilité.
+- Les textes des onglets d’installation sont étoffés avec les étapes Apple et une solution manuelle Android lorsque le navigateur ne propose pas directement le bouton.
+- Le livre ouvert décoratif est agrandi davantage derrière le téléphone.
 - La recherche par ISBN filtre désormais strictement les éditions ne contenant pas l'ISBN demandé chez les fournisseurs externes ; la validation fonctionnelle reste à effectuer.
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
-- Le 20 octobre 2026, le build Release de l'API a reussi. Il reste l'alerte de vulnerabilite connue sur `Microsoft.OpenApi` 2.0.0.
-- Le 20 octobre 2026, le VPS OVH a ete audite en lecture seule : Docker est utilisable par `ubuntu`, le reseau Docker externe `web` existe et Caddy est demarre. Il sert encore une page de test HTTP ; aucune configuration Bookydou, aucun secret ni aucune image Bookydou n'est present sur le VPS.
-- Le 21 octobre 2026, le pipeline GitLab a ete aligne sur la branche principale reelle `main` afin de permettre la construction des images et le deploiement manuel apres fusion de `dev`.
-- La specification de deploiement `Documentation/SPECS/SpecDeploiement.md` est la source de reference pour reprendre la migration Vercel vers OVH.
+- La configuration Firebase publique du client est générée au démarrage du conteneur client afin que les variables `VITE_FIREBASE_*` soient disponibles malgré la compilation Vite ; la validation fonctionnelle en production reste à effectuer.
+- L’observation initiale de Firebase Authentication reste active en développement avec React Strict Mode, afin que l’écran de connexion soit affiché après la restauration de session ; la validation fonctionnelle reste à effectuer.
+- La restauration initiale de session avant l’affichage de la connexion utilise l’écran de chargement plein écran au fond uni Bookydou ; la validation visuelle reste à effectuer.
+- Le pipeline GitLab de production cible le VPS OVH ; sa mise en service dépend de la configuration du projet GitLab, du registre, de la clé SSH et des variables protégées.
+- Les clés de protection des données sont persistées dans MariaDB ; la migration a été appliquée à la base de production.
+- Le 21 octobre 2026, les évolutions de `main` ont été intégrées à `dev`. Le VPS OVH est l'unique cible de déploiement ; les anciens artefacts de déploiement ont été retirés du dépôt.
+- La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.
