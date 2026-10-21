@@ -88,33 +88,45 @@ image_client:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
-deploiement_production:
-  stage: deploiement
+# Accepte SSH_PRIVATE_KEY et SSH_KNOWN_HOSTS en variables de type fichier ou texte.
+# Les retours chariot sont retirés au cas où la valeur aurait été collée depuis Windows.
+.connexion_vps:
   image: alpine:3.21
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - eval "$(ssh-agent -s)"
+    - if [ -f "$SSH_PRIVATE_KEY" ]; then tr -d '\r' < "$SSH_PRIVATE_KEY"; else printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r'; fi | ssh-add -
+    - if [ -f "$SSH_KNOWN_HOSTS" ]; then tr -d '\r' < "$SSH_KNOWN_HOSTS"; else printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r'; fi > ~/.ssh/known_hosts
+    - chmod 600 ~/.ssh/known_hosts
+    - printf 'Host vps-bookydou\n  HostName %s\n  User %s\n  BatchMode yes\n  StrictHostKeyChecking yes\n  ConnectTimeout 15\n' "$DEPLOY_HOST" "$DEPLOY_USER" > ~/.ssh/config
+
+# Contrôle sans effet : connexion, dossier de déploiement et droit sudo limité.
+test_connexion_vps:
+  extends: .connexion_vps
+  stage: deploiement
+  needs: []
+  script:
+    - ssh vps-bookydou 'echo "Connecté en $(id -un) sur $(hostname)"'
+    - ssh vps-bookydou "test -d '$DEPLOY_PATH' && echo 'Dossier $DEPLOY_PATH présent'"
+    - ssh vps-bookydou "test -r '$DEPLOY_PATH/compose.yaml' && echo 'compose.yaml présent' || echo 'ATTENTION compose.yaml absent'"
+    - ssh vps-bookydou 'sudo -n -l /usr/local/sbin/deployer-bookydou >/dev/null 2>&1 && echo "Droit de déploiement accordé" || { echo "ATTENTION droit sudo deployer-bookydou absent"; exit 1; }'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Le VPS ne reçoit que le SHA du commit et le jeton temporaire du registre (sur stdin).
+deploiement_production:
+  extends: .connexion_vps
+  stage: deploiement
   needs:
     - image_api
     - image_client
+    - test_connexion_vps
   environment:
     name: production
-  before_script:
-    - apk add --no-cache openssh-client
-    - eval "$(ssh-agent -s)"
-    - ssh-add "$SSH_PRIVATE_KEY_PRODUCTION"
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - cp "$SSH_KNOWN_HOSTS_PRODUCTION" ~/.ssh/known_hosts
-    - chmod 600 ~/.ssh/known_hosts
+    url: https://bookydou.com
   script:
-    - >-
-      ssh "$SSH_USER_PRODUCTION@$SSH_HOST_PRODUCTION"
-      "printf '%s' '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY'
-      && cd /opt/webapp/bookydou
-      && BOOKYDOU_API_IMAGE='$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA'
-      BOOKYDOU_CLIENT_IMAGE='$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA'
-      docker compose pull
-      && BOOKYDOU_API_IMAGE='$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA'
-      BOOKYDOU_CLIENT_IMAGE='$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA'
-      docker compose up -d --remove-orphans"
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | ssh vps-bookydou "sudo -n /usr/local/sbin/deployer-bookydou $CI_COMMIT_SHA"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual

@@ -1,10 +1,10 @@
 # Le domaine racine est volontairement le seul configuré pour le premier déploiement.
-# Ajouter www.bookydou.com uniquement après la création de son enregistrement DNS.
+# Ajouter www.bookydou.com uniquement après la bascule de son enregistrement DNS.
 bookydou.com {
 	encode zstd gzip
 
-	# Le préfixe /api est retiré : l'API conserve ses routes actuelles à la racine.
-	handle_path /api/* {
+	# Le préfixe /api est conservé : les controllers de l'API sont routés sur api/...
+	handle /api/* {
 		reverse_proxy bookydou-api:8080
 	}
 

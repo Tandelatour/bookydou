@@ -78,7 +78,7 @@ Le premier domaine retenu est `bookydou.com`. Avant le démarrage de Caddy en pr
 
 Avant la mise en service, `bookydou.com` doit être vérifié puis dirigé vers le VPS uniquement après la validation fonctionnelle des conteneurs.
 
-Le routage `/api/*` devra retirer le préfixe `/api` avant de transmettre la requête à l'API, car les routes actuelles de l'application commencent à la racine, par exemple `/auth`, `/livres` et `/health`.
+Le routage `/api/*` conserve le préfixe `/api`, car tous les controllers de l'API sont routés sur `api/...` (par exemple `api/auth`, `api/collections` et `api/health`). Les routes `/signin-google` et `/signin-microsoft` ne sont pas utilisées : l'authentification passe par Firebase.
 
 L'API utilise Firebase pour l'authentification. Les en-têtes transmis par Caddy sont traités afin de reconnaître correctement HTTPS derrière le reverse proxy.
 
@@ -105,9 +105,13 @@ Audit réalisé le 20 octobre 2026, sans modification du VPS :
 | `.gitlab-ci.yml` | Contrôles, construction des images, publication au registre GitLab et déploiement manuel. |
 | `infrastructure/caddy/Caddyfile` | Routage HTTPS de `bookydou.com` vers le client, l'API et les retours OAuth. |
 | `infrastructure/caddy/compose.yaml` | Modèle de service Caddy partagé, relié au réseau Docker externe `web`. |
+| `infrastructure/deploiement/deployer-bookydou.sh` | Seule commande root autorisée au compte de déploiement : téléchargement des images, démarrage et contrôle de santé. |
+| `infrastructure/deploiement/*.exemple*` | Modèles sans secret de `appsettings.Production.json` et `client.env`. |
 | `Documentation/SPECS/SpecDeploiement.md` | Présente spécification, état de migration et procédure de bascule. |
 
-Les fichiers Caddy présents sur le VPS ont été vérifiés. Ils diffèrent volontairement du modèle local sur le nom du projet, l'image et les volumes existants. Ils ne doivent donc pas être remplacés par copie : le prochain intervenant doit fusionner le routage Bookydou dans la configuration réellement présente, en conservant les volumes, le montage `site` et `no-new-privileges`.
+Depuis le 21 octobre 2026, `infrastructure/caddy/compose.yaml` reflète exactement le service présent sur le VPS (projet `infrastructure`, volumes `caddy_data` et `caddy_config`, montage `site`, `no-new-privileges`). Seul le Caddyfile est à remplacer lors de la bascule DNS.
+
+Audit du 21 octobre 2026, en lecture seule avec la clé du pipeline : la connexion non interactive de `deploy-bookydou` fonctionne ; ce compte n'a ni accès au socket Docker ni droit sudo ; `/opt/webapp/bookydou/config/` est vide ; `bookydou.com` vise encore `216.198.79.1`.
 
 ## Configuration hors dépôt sur le VPS
 
@@ -153,7 +157,29 @@ Sur la branche `main`, le pipeline comportera les étapes suivantes :
 3. `images` : construction et publication des images API et client dans le GitLab Container Registry.
 4. `deploiement_production` : étape manuelle, disponible seulement après la réussite des étapes précédentes.
 
-Le déploiement manuel se connectera au VPS avec une clé SSH dédiée, téléchargera les images validées et exécutera Docker Compose. Il ne construira pas le code sur le VPS. Les variables GitLab `SSH_PRIVATE_KEY_PRODUCTION` et `SSH_KNOWN_HOSTS_PRODUCTION` sont des variables de type fichier, masquées et protégées. `SSH_HOST_PRODUCTION` et `SSH_USER_PRODUCTION` sont des variables protégées. Le jeton temporaire du pipeline ouvre une session Docker sur le VPS afin de tirer les images privées du Container Registry ; aucun mot de passe du registre n'est enregistré dans le dépôt.
+Le déploiement manuel se connecte au VPS avec une clé SSH dédiée, télécharge les images validées et exécute Docker Compose. Il ne construit pas le code sur le VPS.
+
+Variables GitLab protégées utilisées par le pipeline :
+
+| Variable | Contenu |
+| --- | --- |
+| `SSH_PRIVATE_KEY` | Clé privée `bookydou_gitlab_ci_ed25519`, sans phrase secrète (type fichier ou texte). |
+| `SSH_KNOWN_HOSTS` | Empreintes du VPS, issues de `ssh-keyscan 51.68.220.168` (type fichier ou texte). |
+| `DEPLOY_USER` | `deploy-bookydou`. |
+| `DEPLOY_HOST` | `51.68.220.168`. |
+| `DEPLOY_PATH` | `/opt/webapp/bookydou` (utilisé par le test de connexion ; le script de déploiement fixe ce chemin lui-même). |
+
+Le job `test_connexion_vps` s'exécute automatiquement sur `main`, sans aucun effet sur le VPS : il vérifie la connexion, la présence du dossier et de `compose.yaml`, puis le droit sudo limité. Le job manuel `deploiement_production` en dépend.
+
+### Accès Docker du compte de déploiement
+
+`deploy-bookydou` n'appartient pas au groupe `docker` et ne doit pas y être ajouté : l'accès au socket Docker équivaut à un accès root au VPS. À la place, il peut exécuter une seule commande en root via sudo : `/usr/local/sbin/deployer-bookydou <sha>`, installée depuis `infrastructure/deploiement/deployer-bookydou.sh`.
+
+- Le script n'accepte qu'un SHA de commit de 40 caractères et en déduit lui-même les images `registry.gitlab.com/tandelatour/alphabookydou/...` : aucune autre image ne peut être demandée.
+- Le jeton temporaire du registre arrive sur l'entrée standard, est stocké dans une configuration Docker temporaire, puis supprimé.
+- `compose.yaml`, `.env` et `config/` appartiennent à root : le compte de déploiement ne peut pas modifier les volumes ou les options des conteneurs.
+- Après le démarrage, le script vérifie `/api/health` pendant 60 secondes et affiche les journaux de l'API en cas d'échec.
+- Contrepartie : une évolution de `compose.yaml` se recopie manuellement sur le VPS avec le compte `ubuntu`.
 
 La construction de l'image API utilise le réseau du service Docker pour la restauration NuGet. Ce réglage évite l'expiration observée depuis le réseau isolé de BuildKit sur les runners GitLab partagés.
 
@@ -174,10 +200,50 @@ En cas de problème après le changement DNS, le retour arrière consiste à ré
 - L'hôte MariaDB accessible depuis le VPS, le nom de base à conserver et la disponibilité de TLS côté Hostinger.
 - Les identifiants publics Firebase et l'UID Firebase du compte administrateur.
 
+## Installation unique sur le VPS (compte `ubuntu`)
+
+Depuis Windows, à la racine du dépôt :
+
+```sh
+scp compose.yaml infrastructure/deploiement/deployer-bookydou.sh infrastructure/caddy/Caddyfile ubuntu@51.68.220.168:/tmp/
+```
+
+Puis sur le VPS, connecté en `ubuntu` :
+
+```sh
+# Script de déploiement et droit sudo limité à ce seul script.
+sudo sh -c "tr -d '\r' < /tmp/deployer-bookydou.sh > /usr/local/sbin/deployer-bookydou"
+sudo chown root:root /usr/local/sbin/deployer-bookydou && sudo chmod 0755 /usr/local/sbin/deployer-bookydou
+echo 'deploy-bookydou ALL=(root) NOPASSWD: /usr/local/sbin/deployer-bookydou' | sudo tee /etc/sudoers.d/deployer-bookydou
+sudo chmod 0440 /etc/sudoers.d/deployer-bookydou && sudo visudo -cf /etc/sudoers.d/deployer-bookydou
+
+# Dossier Bookydou repris par root ; config/ illisible par les autres comptes.
+sudo chown -R root:root /opt/webapp/bookydou && sudo chmod 0755 /opt/webapp/bookydou
+sudo install -o root -g root -m 0644 /tmp/compose.yaml /opt/webapp/bookydou/compose.yaml
+sudo chmod 0700 /opt/webapp/bookydou/config
+
+# Configuration de production (modèles dans infrastructure/deploiement/).
+sudo nano /opt/webapp/bookydou/config/appsettings.Production.json   # puis chmod 0644
+sudo nano /opt/webapp/bookydou/config/client.env                    # puis chmod 0600
+```
+
+`appsettings.Production.json` doit rester lisible par l'utilisateur non privilégié du conteneur API (droits `0644`) ; c'est le dossier `config/` en `0700` qui le protège sur le VPS.
+
+Côté Hostinger, l'accès MySQL distant doit autoriser l'adresse `51.68.220.168`. Les migrations EF Core ne sont jamais appliquées au démarrage de l'API ; la base doit déjà contenir les tables attendues, dont `DataProtectionKeys`.
+
+## Bascule Caddy et DNS
+
+1. Lancer le pipeline sur `main`, vérifier `test_connexion_vps`, puis déclencher `deploiement_production`. Le script confirme `/api/health` depuis le réseau Docker.
+2. Vérifier le client sans DNS : `docker exec infrastructure-caddy-1 wget -qO- http://bookydou-client/ | head`.
+3. Abaisser le TTL DNS de `bookydou.com`, qui vise encore `216.198.79.1`, puis le faire pointer vers `51.68.220.168`.
+4. Dès la propagation, remplacer le Caddyfile : `sudo cp /opt/webapp/infrastructure/caddy/Caddyfile /opt/webapp/infrastructure/caddy/Caddyfile.precedent`, copier `/tmp/Caddyfile` à sa place, puis `docker exec infrastructure-caddy-1 caddy reload --config /etc/caddy/Caddyfile`. Caddy obtient alors le certificat HTTPS.
+5. Vérifier que `bookydou.com` figure dans les domaines autorisés de Firebase Authentication, puis tester l'accueil, la connexion, les collections et la PWA.
+
+Retour arrière : restaurer `Caddyfile.precedent` puis recharger Caddy, et rétablir l'ancien DNS. Pour revenir à des images précédentes : `sudo cp /opt/webapp/bookydou/.env.precedent /opt/webapp/bookydou/.env` puis `sudo docker compose -f /opt/webapp/bookydou/compose.yaml up -d`.
+
 ## Prochaine reprise
 
 1. Corriger l'alerte de sécurité `Microsoft.OpenApi` avant d'activer le pipeline de production.
-2. Créer les variables protégées GitLab : `SSH_PRIVATE_KEY_PRODUCTION` et `SSH_KNOWN_HOSTS_PRODUCTION` de type fichier, puis `SSH_HOST_PRODUCTION` et `SSH_USER_PRODUCTION`.
+2. Réaliser l'installation unique sur le VPS décrite ci-dessus.
 3. Créer `appsettings.Production.json` et `client.env`, exclusivement sur le VPS.
-4. Construire les images dans GitLab, copier le Compose Bookydou sur le VPS, démarrer les conteneurs, puis fusionner le Caddyfile Bookydou dans la configuration existante.
-5. Vérifier l'application, Firebase, les cookies et la PWA, puis seulement faire pointer le DNS de `bookydou.com` vers `51.68.220.168`.
+4. Lancer le premier déploiement, puis la bascule Caddy et DNS.

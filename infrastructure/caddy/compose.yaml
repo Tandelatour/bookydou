@@ -1,8 +1,10 @@
-name: infrastructure-caddy
+# Reflet du service installé dans /opt/webapp/infrastructure/caddy sur le VPS.
+# Le nom du projet et des volumes doit rester identique pour conserver les certificats.
+name: infrastructure
 
 services:
   caddy:
-    image: caddy:2.10-alpine
+    image: caddy:2
     restart: unless-stopped
     ports:
       - "80:80"
@@ -10,15 +12,18 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - donnees_caddy:/data
-      - configuration_caddy:/config
+      - ./site:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
     networks:
       - web
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy_data:
+  caddy_config:
 
 networks:
   web:
     external: true
-
-volumes:
-  donnees_caddy:
-  configuration_caddy:

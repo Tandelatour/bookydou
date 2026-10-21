@@ -1,5 +1,7 @@
 name: bookydou
 
+# Installé par root dans /opt/webapp/bookydou ; les chemins relatifs partent de ce dossier.
+# Les images sont fournies par /opt/webapp/bookydou/.env, écrit par deployer-bookydou.
 services:
   api:
     image: ${BOOKYDOU_API_IMAGE:?Définir BOOKYDOU_API_IMAGE dans la configuration de déploiement}
@@ -8,8 +10,10 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
     volumes:
-      - /opt/webapp/bookydou/config/appsettings.Production.json:/app/appsettings.Production.json:ro
+      - ./config/appsettings.Production.json:/app/appsettings.Production.json:ro
       - journaux_recherche_bookydou:/app/logs
+    security_opt:
+      - no-new-privileges:true
     networks:
       web:
         aliases:
@@ -19,7 +23,7 @@ services:
     image: ${BOOKYDOU_CLIENT_IMAGE:?Définir BOOKYDOU_CLIENT_IMAGE dans la configuration de déploiement}
     restart: unless-stopped
     env_file:
-      - /opt/webapp/bookydou/config/client.env
+      - ./config/client.env
     networks:
       web:
         aliases:
