@@ -155,6 +155,8 @@ Sur la branche `main`, le pipeline comportera les étapes suivantes :
 
 Le déploiement manuel se connectera au VPS avec une clé SSH dédiée, téléchargera les images validées et exécutera Docker Compose. Il ne construira pas le code sur le VPS. Les variables GitLab nécessaires seront masquées et protégées, notamment la clé SSH, l'hôte, l'utilisateur et les identifiants de lecture du registre si celui-ci est privé.
 
+La construction de l'image API utilise le réseau du service Docker pour la restauration NuGet. Ce réglage évite l'expiration observée depuis le réseau isolé de BuildKit sur les runners GitLab partagés.
+
 Vitest et sa commande Yarn sont configurés dans le client. Les tests seront rendus bloquants à la sortie de la phase MVP.
 
 ## Mise en service DNS et retour arrière
