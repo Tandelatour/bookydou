@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { LivreDto } from '../dto/livres/LivreDto'
 import { invaliderCacheLivre, recupererLivre } from './livres'
 
+vi.mock('./firebase', () => ({
+  authentificationFirebase: { currentUser: null },
+}))
+
 function creerLivre(livreId: number): LivreDto {
   return {
     auteurTexte: 'Auteur test',

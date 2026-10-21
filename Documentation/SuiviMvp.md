@@ -297,4 +297,5 @@ Le reste a faire se concentre surtout sur :
 - Le pipeline GitLab de production cible le VPS OVH ; sa mise en service dépend de la configuration du projet GitLab, du registre, de la clé SSH et des variables protégées.
 - Les clés de protection des données sont persistées dans MariaDB ; la migration a été appliquée à la base de production.
 - Le 21 octobre 2026, les évolutions de `main` ont été intégrées à `dev`. Le VPS OVH est l'unique cible de déploiement ; les anciens artefacts de déploiement ont été retirés du dépôt.
+- Le 21 octobre 2026, les mocks des tests client ont été adaptés à Firebase après l'échec du pipeline GitLab ; la validation du correctif est en attente du nouveau pipeline.
 - La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.

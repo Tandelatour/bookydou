@@ -12,6 +12,7 @@ vi.mock('../services/authentification', () => ({
       this.codeStatut = codeStatut
     }
   },
+  observerAuthentificationFirebase: vi.fn(() => () => {}),
   recupererUtilisateurCourant: vi.fn(),
 }))
 

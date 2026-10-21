@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
 import { invaliderCacheCollection, recupererCollection } from './collections'
 
+vi.mock('./firebase', () => ({
+  authentificationFirebase: { currentUser: null },
+}))
+
 function creerCollectionDetail(collectionId: number): CollectionDetailDto {
   return {
     collectionId,
