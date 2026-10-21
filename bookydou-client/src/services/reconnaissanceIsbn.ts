@@ -6,7 +6,7 @@ export async function reconnaitreIsbnDepuisImage(
   image: HTMLCanvasElement,
   onProgression?: ProgressionOcr,
 ): Promise<string | null> {
-  const { createWorker } = await import('tesseract.js')
+  const { createWorker, PSM } = await import('tesseract.js')
   const worker = await createWorker('eng', undefined, {
     logger: ({ progress }) => {
       onProgression?.(progress)
@@ -16,7 +16,7 @@ export async function reconnaitreIsbnDepuisImage(
   try {
     await worker.setParameters({
       tessedit_char_whitelist: '0123456789Xx- ',
-      tessedit_pageseg_mode: '6',
+      tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
     })
 
     const images = creerVariantesImage(image)

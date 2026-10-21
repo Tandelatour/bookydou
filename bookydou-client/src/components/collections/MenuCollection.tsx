@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import type { CollectionDto } from '../../dto/collections/CollectionDto'
 
 type MenuCollectionProps = {
-  collection: CollectionDto
+  collection: Pick<CollectionDto, 'collectionId' | 'role'>
   collections: CollectionDto[]
   onPartager: () => void
   onSupprimer: () => void

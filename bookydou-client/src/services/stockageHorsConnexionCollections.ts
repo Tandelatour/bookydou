@@ -1,4 +1,3 @@
-import { authentificationFirebase } from './firebase'
 import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
 import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
 
@@ -69,9 +68,12 @@ function appliquerCouverturesLocales(collection: CollectionDetailDto, couverture
   }
 }
 
-export async function enregistrerDerniereCollectionHorsConnexion(collection: CollectionDetailDto): Promise<void> {
-  const identifiantCompte = authentificationFirebase.currentUser?.uid
-  if (!identifiantCompte || !('indexedDB' in window)) return
+export async function enregistrerDerniereCollectionHorsConnexion(
+  collection: CollectionDetailDto,
+  utilisateurId: number,
+): Promise<void> {
+  if (!('indexedDB' in window)) return
+  const identifiantCompte = String(utilisateurId)
 
   try {
     const couvertures = await lireCouvertures(collection)
@@ -95,9 +97,9 @@ export async function enregistrerDerniereCollectionHorsConnexion(collection: Col
   }
 }
 
-export async function recupererDerniereCollectionHorsConnexion(): Promise<CollectionHorsConnexion | null> {
-  const identifiantCompte = authentificationFirebase.currentUser?.uid
-  if (!identifiantCompte || !('indexedDB' in window)) return null
+export async function recupererDerniereCollectionHorsConnexion(utilisateurId: number): Promise<CollectionHorsConnexion | null> {
+  if (!('indexedDB' in window)) return null
+  const identifiantCompte = String(utilisateurId)
 
   try {
     const base = await ouvrirBase()
@@ -121,8 +123,8 @@ export async function recupererDerniereCollectionHorsConnexion(): Promise<Collec
 }
 
 export async function enregistrerUtilisateurHorsConnexion(utilisateur: UtilisateurConnecteDto): Promise<void> {
-  const identifiantCompte = authentificationFirebase.currentUser?.uid
-  if (!identifiantCompte || !('indexedDB' in window)) return
+  if (!('indexedDB' in window)) return
+  const identifiantCompte = String(utilisateur.utilisateurId)
 
   try {
     const base = await ouvrirBase()
@@ -140,9 +142,9 @@ export async function enregistrerUtilisateurHorsConnexion(utilisateur: Utilisate
   }
 }
 
-export async function recupererUtilisateurHorsConnexion(): Promise<UtilisateurConnecteDto | null> {
-  const identifiantCompte = authentificationFirebase.currentUser?.uid
-  if (!identifiantCompte || !('indexedDB' in window)) return null
+export async function recupererUtilisateurHorsConnexion(utilisateurId: number): Promise<UtilisateurConnecteDto | null> {
+  if (!('indexedDB' in window)) return null
+  const identifiantCompte = String(utilisateurId)
 
   try {
     const base = await ouvrirBase()
