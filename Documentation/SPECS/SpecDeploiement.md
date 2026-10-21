@@ -153,7 +153,7 @@ Sur la branche `main`, le pipeline comportera les étapes suivantes :
 3. `images` : construction et publication des images API et client dans le GitLab Container Registry.
 4. `deploiement_production` : étape manuelle, disponible seulement après la réussite des étapes précédentes.
 
-Le déploiement manuel se connectera au VPS avec une clé SSH dédiée, téléchargera les images validées et exécutera Docker Compose. Il ne construira pas le code sur le VPS. Les variables GitLab nécessaires seront masquées et protégées, notamment la clé SSH, l'hôte, l'utilisateur et les identifiants de lecture du registre si celui-ci est privé.
+Le déploiement manuel se connectera au VPS avec une clé SSH dédiée, téléchargera les images validées et exécutera Docker Compose. Il ne construira pas le code sur le VPS. Les variables GitLab `SSH_PRIVATE_KEY_PRODUCTION` et `SSH_KNOWN_HOSTS_PRODUCTION` sont des variables de type fichier, masquées et protégées. `SSH_HOST_PRODUCTION` et `SSH_USER_PRODUCTION` sont des variables protégées. Le jeton temporaire du pipeline ouvre une session Docker sur le VPS afin de tirer les images privées du Container Registry ; aucun mot de passe du registre n'est enregistré dans le dépôt.
 
 La construction de l'image API utilise le réseau du service Docker pour la restauration NuGet. Ce réglage évite l'expiration observée depuis le réseau isolé de BuildKit sur les runners GitLab partagés.
 
@@ -177,7 +177,7 @@ En cas de problème après le changement DNS, le retour arrière consiste à ré
 ## Prochaine reprise
 
 1. Corriger l'alerte de sécurité `Microsoft.OpenApi` avant d'activer le pipeline de production.
-2. Créer les variables protégées GitLab : accès SSH de déploiement, hôte, utilisateur et accès au Container Registry.
+2. Créer les variables protégées GitLab : `SSH_PRIVATE_KEY_PRODUCTION` et `SSH_KNOWN_HOSTS_PRODUCTION` de type fichier, puis `SSH_HOST_PRODUCTION` et `SSH_USER_PRODUCTION`.
 3. Créer `appsettings.Production.json` et `client.env`, exclusivement sur le VPS.
 4. Construire les images dans GitLab, copier le Compose Bookydou sur le VPS, démarrer les conteneurs, puis fusionner le Caddyfile Bookydou dans la configuration existante.
 5. Vérifier l'application, Firebase, les cookies et la PWA, puis seulement faire pointer le DNS de `bookydou.com` vers `51.68.220.168`.
