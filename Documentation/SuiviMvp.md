@@ -176,4 +176,5 @@ Le reste a faire se concentre surtout sur :
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
 - Le 20 octobre 2026, le build Release de l'API a reussi. Il reste l'alerte de vulnerabilite connue sur `Microsoft.OpenApi` 2.0.0.
 - Le 20 octobre 2026, le VPS OVH a ete audite en lecture seule : Docker est utilisable par `ubuntu`, le reseau Docker externe `web` existe et Caddy est demarre. Il sert encore une page de test HTTP ; aucune configuration Bookydou, aucun secret ni aucune image Bookydou n'est present sur le VPS.
+- Le 21 octobre 2026, le pipeline GitLab a ete aligne sur la branche principale reelle `main` afin de permettre la construction des images et le deploiement manuel apres fusion de `dev`.
 - La specification de deploiement `Documentation/SPECS/SpecDeploiement.md` est la source de reference pour reprendre la migration Vercel vers OVH.

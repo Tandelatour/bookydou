@@ -140,7 +140,7 @@ Le vrai hôte applicatif, le vrai nom de base et les identifiants Hostinger doiv
 
 ## Pipeline GitLab CI/CD
 
-Sur la branche `master`, le pipeline comportera les étapes suivantes :
+Sur la branche `main`, le pipeline comportera les étapes suivantes :
 
 1. `qualite` : lint du client et analyse/build de l'API.
 2. `tests` : exécution des tests automatisés disponibles.

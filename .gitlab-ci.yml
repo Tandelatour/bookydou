@@ -11,7 +11,7 @@ workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "dev"'
-    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 qualite_client:
   stage: qualite
@@ -75,7 +75,7 @@ image_api:
     - docker build --pull --tag "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA" --file bookydou-api/Dockerfile .
     - docker push "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 image_client:
   extends: .construction_image
@@ -83,7 +83,7 @@ image_client:
     - docker build --pull --build-arg VITE_API_BASE_URL=/api --tag "$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA" --file bookydou-client/Dockerfile .
     - docker push "$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 deploiement_production:
   stage: deploiement
@@ -112,6 +112,6 @@ deploiement_production:
       BOOKYDOU_CLIENT_IMAGE='$CI_REGISTRY_IMAGE/bookydou-client:$CI_COMMIT_SHA'
       docker compose up -d --remove-orphans"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
   allow_failure: false
