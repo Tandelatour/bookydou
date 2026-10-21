@@ -5,6 +5,7 @@ Ce fichier definit les règles a appliquer par defaut pour toute intervention de
 ## Regles de travail
 
 - L'utilisateur ne realise pas de manipulation Git dans le terminal. Codex peut effectuer les commits et les pushes necessaires ; pour toute action qui doit rester manuelle cote utilisateur, privilegier l'interface Fork et donner des indications adaptees a celle-ci.
+- L'utilisateur est debutant (serveur, Docker, GitLab, terminal). Quand une action lui revient, l'expliquer pas a pas : ou cliquer ou quoi taper exactement, dans quel logiciel ou quelle fenetre, ce que fait chaque etape et en quoi elle est utile, ce qu'il doit voir si tout va bien, et quoi faire sinon. Expliquer les termes techniques au moment ou ils apparaissent et numeroter les etapes.
 - Ne pas lancer, ecrire, ajouter ou modifier des tests sans demande explicite de l'utilisateur.
 - Pendant la phase MVP, privilegier la livraison fonctionnelle ; la phase de tests viendra plus tard sur demande explicite de l'utilisateur.
 - A chaque evolution qui modifie le perimetre, l'etat ou la disponibilite d'une fonctionnalite MVP, mettre a jour `Documentation/SuiviMvp.md` dans la meme intervention.
