@@ -115,6 +115,7 @@ test_connexion_vps:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
 # Le VPS ne reçoit que le SHA du commit et le jeton temporaire du registre (sur stdin).
+# Pendant le MVP, chaque push sur main est mis en ligne automatiquement après les contrôles.
 deploiement_production:
   extends: .connexion_vps
   stage: deploiement
@@ -129,5 +130,4 @@ deploiement_production:
     - printf '%s' "$CI_REGISTRY_PASSWORD" | ssh vps-bookydou "sudo -n /usr/local/sbin/deployer-bookydou $CI_COMMIT_SHA"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
   allow_failure: false

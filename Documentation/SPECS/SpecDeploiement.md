@@ -102,7 +102,7 @@ Audit réalisé le 20 octobre 2026, sans modification du VPS :
 | `bookydou-client/nginx.conf` | Sert le client compilé et délègue les routes applicatives à React Router. |
 | `.dockerignore` | Exclut notamment `.env`, Git, dépendances locales, sorties de build et journaux des contextes Docker. |
 | `compose.yaml` | Décrit les services Bookydou et leur connexion au réseau externe `web`, sans secret. |
-| `.gitlab-ci.yml` | Contrôles, construction des images, publication au registre GitLab et déploiement manuel. |
+| `.gitlab-ci.yml` | Contrôles, construction des images, publication au registre GitLab et déploiement automatique. |
 | `infrastructure/caddy/Caddyfile` | Routage HTTPS de `bookydou.com` vers le client, l'API et les retours OAuth. |
 | `infrastructure/caddy/compose.yaml` | Modèle de service Caddy partagé, relié au réseau Docker externe `web`. |
 | `infrastructure/deploiement/deployer-bookydou.sh` | Seule commande root autorisée au compte de déploiement : téléchargement des images, démarrage et contrôle de santé. |
@@ -155,9 +155,11 @@ Sur la branche `main`, le pipeline comportera les étapes suivantes :
 1. `qualite` : lint du client et analyse/build de l'API.
 2. `tests` : exécution manuelle et facultative des tests automatisés disponibles pendant le MVP.
 3. `images` : construction et publication des images API et client dans le GitLab Container Registry.
-4. `deploiement_production` : étape manuelle, disponible seulement après la réussite des étapes précédentes.
+4. `deploiement_production` : étape automatique, lancée seulement après la réussite des étapes précédentes.
 
-Le déploiement manuel se connecte au VPS avec une clé SSH dédiée, télécharge les images validées et exécute Docker Compose. Il ne construit pas le code sur le VPS.
+Depuis le 21 octobre 2026, le déploiement n'attend plus de validation manuelle : tant que l'application n'a pas atteint le MVP et qu'une seule personne travaille dessus, chaque push sur `main` qui passe les contrôles est mis en ligne. Une validation manuelle pourra être rétablie (`when: manual`) à l'arrivée des premiers utilisateurs.
+
+Le déploiement se connecte au VPS avec une clé SSH dédiée, télécharge les images validées et exécute Docker Compose. Il ne construit pas le code sur le VPS.
 
 Variables GitLab protégées utilisées par le pipeline :
 
@@ -169,7 +171,7 @@ Variables GitLab protégées utilisées par le pipeline :
 | `DEPLOY_HOST` | `51.68.220.168`. |
 | `DEPLOY_PATH` | `/opt/webapp/bookydou` (utilisé par le test de connexion ; le script de déploiement fixe ce chemin lui-même). |
 
-Le job `test_connexion_vps` s'exécute automatiquement sur `main`, sans aucun effet sur le VPS : il vérifie la connexion, la présence du dossier et de `compose.yaml`, puis le droit sudo limité. Le job manuel `deploiement_production` en dépend.
+Le job `test_connexion_vps` s'exécute automatiquement sur `main`, sans aucun effet sur le VPS : il vérifie la connexion, la présence du dossier et de `compose.yaml`, puis le droit sudo limité. Le job `deploiement_production` en dépend.
 
 ### Accès Docker du compte de déploiement
 
@@ -233,7 +235,7 @@ Côté Hostinger, l'accès MySQL distant doit autoriser l'adresse `51.68.220.168
 
 ## Bascule Caddy et DNS
 
-1. Lancer le pipeline sur `main`, vérifier `test_connexion_vps`, puis déclencher `deploiement_production`. Le script confirme `/api/health` depuis le réseau Docker.
+1. Pousser sur `main`, puis vérifier que `test_connexion_vps` et `deploiement_production` réussissent. Le script confirme `/api/health` depuis le réseau Docker.
 2. Vérifier le client sans DNS : `docker exec infrastructure-caddy-1 wget -qO- http://bookydou-client/ | head`.
 3. Abaisser le TTL DNS de `bookydou.com`, qui vise encore `216.198.79.1`, puis le faire pointer vers `51.68.220.168`.
 4. Dès la propagation, remplacer le Caddyfile : `sudo cp /opt/webapp/infrastructure/caddy/Caddyfile /opt/webapp/infrastructure/caddy/Caddyfile.precedent`, copier `/tmp/Caddyfile` à sa place, puis `docker exec infrastructure-caddy-1 caddy reload --config /etc/caddy/Caddyfile`. Caddy obtient alors le certificat HTTPS.
