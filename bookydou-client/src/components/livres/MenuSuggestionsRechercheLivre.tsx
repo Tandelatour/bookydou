@@ -71,6 +71,7 @@ function MenuSuggestionsRechercheLivre({
             type="button"
             className="ajout-livre-menu-suggestion"
             role="option"
+            aria-selected="false"
             aria-label={`${titreSuggestion}, ${suggestion.auteurTexte}`}
             onMouseDown={(event) => {
               event.preventDefault()

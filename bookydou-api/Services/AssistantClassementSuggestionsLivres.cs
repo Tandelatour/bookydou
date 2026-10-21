@@ -75,7 +75,7 @@ internal static class AssistantClassementSuggestionsLivres
             yield return string.Join(' ', jetons[..^1]);
         }
 
-        var correspondance = Regex.Match(terme, @"^(?<base>.+?)\s+(?:(?:tome|volume|book)\s*)?(?<numero>\d{1,3})$", RegexOptions.IgnoreCase);
+        var correspondance = Regex.Match(terme, @"^(?<base>.+?)\s+(?:(?:tome|volume|book)\s*)?(?<numero>\d{1,3})$", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
         if (!correspondance.Success)
         {
             yield break;
@@ -289,7 +289,7 @@ internal static class AssistantClassementSuggestionsLivres
 
     private static string? ExtraireNumeroTome(string valeur)
     {
-        var correspondance = Regex.Match(valeur, @"(?:tome|volume|book)?\s*(?<numero>\d{1,3})$", RegexOptions.IgnoreCase);
+        var correspondance = Regex.Match(valeur, @"(?:tome|volume|book)?\s*(?<numero>\d{1,3})$", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
         return correspondance.Success ? correspondance.Groups["numero"].Value : null;
     }
 

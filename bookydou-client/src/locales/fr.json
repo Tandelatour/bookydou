@@ -483,6 +483,7 @@
   "collectionForm": {
     "loading": "Chargement de la collection...",
     "loadError": "Impossible de charger la collection.",
+    "offlineReadOnly": "Hors connexion : consultation en lecture seule. Données enregistrées le {{date}}.",
     "saveError": "Impossible d'enregistrer la collection.",
     "sectionTitle": "Informations de la collection",
     "createTitle": "Nouvelle collection",

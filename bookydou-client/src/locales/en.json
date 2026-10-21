@@ -542,6 +542,7 @@
                              "descriptionFallback":  "Find the books linked to this collection.",
                              "loading":  "Loading collection...",
                              "loadError":  "Unable to load the collection.",
+                             "offlineReadOnly":  "Offline: read-only viewing. Data saved on {{date}}.",
                              "readError":  "Unable to update reading status.",
                              "readAllError":  "Unable to mark the collection as read.",
                              "deleteError":  "Unable to delete the collection.",

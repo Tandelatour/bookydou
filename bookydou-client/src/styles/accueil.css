@@ -7,6 +7,8 @@
   --accueil-titre: #2f4b28;
   --accueil-accent: #587a33;
   --accueil-accent-fort: #3f5d27;
+  --accueil-bouton-fond: #587a33;
+  --accueil-bouton-survol: #3f5d27;
   --accueil-chartreuse: #7b8427;
   --accueil-surface: rgba(239, 245, 225, 0.86);
   --accueil-surface-legere: rgba(88, 122, 51, 0.13);
@@ -32,10 +34,12 @@
   --accueil-titre: #f3f4e8;
   --accueil-accent: #9abc7d;
   --accueil-accent-fort: #6f8e4f;
+  --accueil-bouton-fond: #557039;
+  --accueil-bouton-survol: #3f5d27;
   --accueil-chartreuse: #cfcf5a;
   --accueil-surface: rgba(18, 42, 32, 0.86);
   --accueil-surface-legere: rgba(154, 188, 125, 0.12);
-  --accueil-bouton-texte: #071314;
+  --accueil-bouton-texte: #fff;
   --accueil-ombre-produit: 0 18px 34px rgba(0, 0, 0, 0.24);
 }
 
@@ -166,7 +170,7 @@
 }
 
 .hero-action-button-primaire {
-  background: linear-gradient(135deg, var(--accueil-accent), var(--accueil-accent-fort));
+  background: linear-gradient(135deg, var(--accueil-bouton-fond), var(--accueil-bouton-survol));
   color: var(--accueil-bouton-texte);
   box-shadow: 0 12px 24px color-mix(in srgb, var(--accueil-accent) 28%, transparent);
 }
@@ -228,19 +232,29 @@
 }
 
 .apercu-produit-point {
-  width: 0.48rem;
-  height: 0.48rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--accueil-accent) 30%, transparent);
+  background: transparent;
   cursor: pointer;
+}
+
+.apercu-produit-point::after {
+  width: 0.48rem;
+  height: 0.48rem;
+  margin: auto;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accueil-accent) 30%, transparent);
+  content: '';
   transition:
     width 180ms ease,
     background-color 180ms ease;
 }
 
-.apercu-produit-point-actif {
+.apercu-produit-point-actif::after {
   width: 1.35rem;
   background: var(--accueil-accent);
 }

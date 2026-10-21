@@ -2,6 +2,7 @@
 bin/
 obj/
 .build-check/
+.sonarqube/
 *.user
 *.suo
 .vs/

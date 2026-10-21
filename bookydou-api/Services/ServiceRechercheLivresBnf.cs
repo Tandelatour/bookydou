@@ -155,8 +155,8 @@ public sealed class ServiceRechercheLivresBnf
 
     private static string NettoyerAuteur(string auteur)
     {
-        var texte = Regex.Replace(auteur, @"\s*\([^)]*\)", string.Empty).Trim();
-        texte = Regex.Replace(texte, @"\s*\.\s*(Auteur|Autrice|Auteur du texte|Autrice du texte).*$", string.Empty, RegexOptions.IgnoreCase).Trim();
+        var texte = Regex.Replace(auteur, @"\s*\([^)]*\)", string.Empty, RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100)).Trim();
+        texte = Regex.Replace(texte, @"\s*\.\s*(Auteur|Autrice|Auteur du texte|Autrice du texte).*$", string.Empty, RegexOptions.IgnoreCase | RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100)).Trim();
         var virgule = texte.IndexOf(',');
         return virgule > 0
             ? $"{texte[(virgule + 1)..].Trim()} {texte[..virgule].Trim()}"
@@ -167,7 +167,7 @@ public sealed class ServiceRechercheLivresBnf
     {
         return string.IsNullOrWhiteSpace(editeur)
             ? null
-            : Regex.Replace(editeur, @"\s*\([^)]*\)", string.Empty).Trim();
+            : Regex.Replace(editeur, @"\s*\([^)]*\)", string.Empty, RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100)).Trim();
     }
 
     private static DateTime? ParserDate(string? date)

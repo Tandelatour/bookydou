@@ -1,6 +1,6 @@
 import { Alert, Button, Group, Loader, Modal, Select, Stack, Text } from '@mantine/core'
 import { Camera, Check, FileScan, ImagePlus, ScanLine } from 'lucide-react'
-import { type ChangeEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScannerIsbn } from '../../hooks/useScannerIsbn'
 import { reconnaitreIsbnDepuisImage } from '../../services/reconnaissanceIsbn'
@@ -67,15 +67,6 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
     console.info('[Scanner ISBN] Recherche validÃ©e manuellement.', isbnDetecte)
     onIsbnDetecte(isbnDetecte)
   }, [isbnDetecte, onIsbnDetecte])
-
-  const validerScanAuClavier = useCallback((evenement: KeyboardEvent<HTMLDivElement>) => {
-    if (evenement.key !== 'Enter' && evenement.key !== ' ') {
-      return
-    }
-
-    evenement.preventDefault()
-    validerScan()
-  }, [validerScan])
 
   const lancerOcrSurImage = useCallback(async (image: HTMLCanvasElement) => {
     setMessageOcr(null)
@@ -240,19 +231,27 @@ function ScannerIsbn({ ouvert, onFermer, onIsbnDetecte }: ScannerIsbnProps) {
         ) : null}
 
         {imageFixe ? (
-          <div
-            className={`scanner-isbn-apercu scanner-isbn-apercu-fixe${isbnDetecte ? ' scanner-isbn-apercu-validable' : ''}`}
-            onClick={isbnDetecte ? validerScan : undefined}
-            onKeyDown={isbnDetecte ? validerScanAuClavier : undefined}
-            role={isbnDetecte ? 'button' : undefined}
-            tabIndex={isbnDetecte ? 0 : undefined}
-          >
-            <img
-              src={imageFixe}
-              className="scanner-isbn-image-fixe"
-              alt={t('books.scanner.fixedImageAlt')}
-            />
-          </div>
+          isbnDetecte ? (
+            <button
+              type="button"
+              className="scanner-isbn-apercu scanner-isbn-apercu-fixe scanner-isbn-apercu-validable scanner-isbn-apercu-bouton"
+              onClick={validerScan}
+            >
+              <img
+                src={imageFixe}
+                className="scanner-isbn-image-fixe"
+                alt={t('books.scanner.fixedImageAlt')}
+              />
+            </button>
+          ) : (
+            <div className="scanner-isbn-apercu scanner-isbn-apercu-fixe">
+              <img
+                src={imageFixe}
+                className="scanner-isbn-image-fixe"
+                alt={t('books.scanner.fixedImageAlt')}
+              />
+            </div>
+          )
         ) : (
           <div className="scanner-isbn-apercu">
             <video

@@ -8,11 +8,13 @@ internal static class AssistantDocumentOpenLibrary
 {
     private static readonly Regex ExpressionTome = new(
         @"(?ix)\b(?<tome>(?:tome|vol(?:\.|ume)?|volume|book|part(?:ie)?)\s*(?:n[o°]\s*)?(?:\d{1,4}|[ivxlcdm]{1,8}))\b",
-        RegexOptions.Compiled);
+        RegexOptions.Compiled | RegexOptions.NonBacktracking,
+        TimeSpan.FromMilliseconds(100));
 
     private static readonly Regex ExpressionNumeroSerie = new(
         @"(?ix)^.+?(?:\s*[;,#]\s*)(?<numero>\d{1,4}|[ivxlcdm]{1,8})$",
-        RegexOptions.Compiled);
+        RegexOptions.Compiled | RegexOptions.NonBacktracking,
+        TimeSpan.FromMilliseconds(100));
 
     public static int CalculerScore(OpenLibraryDocument document, string termeRecherche, bool estRechercheParIsbn)
     {
@@ -260,7 +262,7 @@ internal static class AssistantDocumentOpenLibrary
             return null;
         }
 
-        return Regex.Replace(valeur.Trim(), @"\s+", " ");
+        return Regex.Replace(valeur.Trim(), @"\s+", " ", RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
     }
 
     private static string? ExtraireNumeroTome(string? valeur)
@@ -272,7 +274,7 @@ internal static class AssistantDocumentOpenLibrary
             return null;
         }
 
-        var correspondance = Regex.Match(tome, @"(?ix)(\d{1,4}|[ivxlcdm]{1,8})$");
+        var correspondance = Regex.Match(tome, @"(?ix)(\d{1,4}|[ivxlcdm]{1,8})$", RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
 
         return correspondance.Success
             ? correspondance.Groups[1].Value.Trim().ToUpperInvariant()

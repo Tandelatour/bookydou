@@ -1,7 +1,7 @@
 const PREFIXES_ISBN_CODE_BARRES = ['978', '979']
 
 export function normaliserIsbn(valeur: string): string {
-  return valeur.toUpperCase().replace(/[^0-9X]/g, '')
+  return valeur.toUpperCase().replaceAll(/[^0-9X]/g, '')
 }
 
 export function estIsbnValide(valeur: string): boolean {
@@ -32,9 +32,9 @@ export function extraireIsbnDepuisTexte(texte: string): string | null {
   const candidats = new Set<string>()
   const texteCorrige = texte
     .toUpperCase()
-    .replace(/ISB[N8]/g, ' ')
-    .replace(/[OQ]/g, '0')
-    .replace(/[IL|]/g, '1')
+    .replaceAll(/ISB[N8]/g, ' ')
+    .replaceAll(/[OQ]/g, '0')
+    .replaceAll(/[IL|]/g, '1')
 
   for (const ligne of texteCorrige.split(/\r?\n/)) {
     ajouterCandidats(ligne, candidats)
@@ -54,7 +54,7 @@ export function extraireIsbnDepuisTexte(texte: string): string | null {
 }
 
 function ajouterCandidats(texte: string, candidats: Set<string>) {
-  const texteNumerique = texte.replace(/[^0-9X]/g, '')
+  const texteNumerique = texte.replaceAll(/[^0-9X]/g, '')
 
   for (const longueur of [13, 10]) {
     for (let index = 0; index <= texteNumerique.length - longueur; index += 1) {

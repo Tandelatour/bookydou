@@ -52,7 +52,7 @@ function ListeResultatsRechercheLivre({
               component="button"
               type="button"
               role="option"
-              aria-pressed={estSelectionnee}
+              aria-selected={estSelectionnee}
               onClick={() => {
                 onChoisirSuggestion(suggestion)
               }}
