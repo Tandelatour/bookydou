@@ -106,7 +106,7 @@ Le reste a faire se concentre surtout sur :
 - [x] Pipeline GitLab ajouté pour les validations client/API, la construction des images et les contrôles de sécurité.
 - [x] Déploiement staging automatique depuis `dev` avec vérification de `/api/health`.
 - [x] Déploiement production manuel depuis `main`.
-- [x] Job manuel de rollback Vercel documenté.
+- [ ] Procédure de retour arrière VPS à valider après le premier déploiement.
 - [x] Variables et secrets de déploiement documentés sans secret commité.
 - [x] Rôles et limites des agents documentés : branches et Merge Requests uniquement.
 - [ ] Configurer les variables GitLab et protéger effectivement les branches dans le projet distant.
@@ -207,7 +207,7 @@ Le reste a faire se concentre surtout sur :
 - Le cache PWA est désormais généré à partir des ressources versionnées du build. Une mise à jour attend la fermeture de la session avant son activation, afin de ne pas mélanger les fichiers de deux déploiements ni provoquer de flash. Les appels API privés ne sont pas mis en cache ; hors connexion, seul le shell applicatif déjà installé reste disponible. Le démarrage donne priorité à la dernière collection mémorisée, puis à la collection par défaut. La validation fonctionnelle sur appareil, en mode avion et après un déploiement reste à effectuer.
 - L’écran de lancement natif de la PWA utilise désormais le même fond jaune Bookydou que l’écran de chargement applicatif ; la validation visuelle après installation ou mise à jour reste à effectuer.
 - Un écran de démarrage HTML reprend immédiatement le visuel de chargement Bookydou avant le chargement de React et de ses styles ; la validation visuelle après déploiement reste à effectuer.
-- Le serveur frontend compresse les ressources textuelles et applique des en-têtes de cache distincts aux assets Vite hashés, au service worker, au manifeste et aux visuels statiques. Speed Insights Vercel est activé uniquement en production avec un événement anonymisé pour les échecs de chargement de chunk ; la validation sur Vercel reste à effectuer.
+- Le serveur frontend compresse les ressources textuelles et applique des en-têtes de cache distincts aux assets Vite hashés, au service worker, au manifeste et aux visuels statiques ; la validation en production reste à effectuer.
 - Sur mobile, le pied de page est remplacé par un menu d’informations dans l’en-tête, avec les liens utiles, la langue et le thème.
 - La mémorisation de session est activée par défaut à la connexion et à l’inscription afin d’éviter les déconnexions à la relance de la PWA ; elle reste désactivable par l’utilisateur.
 - L’écran de connexion mobile utilise désormais une largeur centrée et adaptée au téléphone, sans visuel desktop inutile.
@@ -291,10 +291,12 @@ Le reste a faire se concentre surtout sur :
 - Le build API n'a pas pu etre valide proprement pendant l'audit car `Bookydou.Api.exe` etait verrouille par un processus deja lance.
 - Le depot contient deja des modifications locales non liees a ce document ; ce suivi ne les modifie pas.
 - La migration `20260826220000_AjouterImageCouvertureLivre` a ete appliquee a la base locale le 26 aout 2026 ; toute evolution du modele doit desormais suivre la procedure documentee dans le guide de demarrage.
-- La configuration de deploiement Vercel avec services Docker pour le client et l'API est presente ; le Framework Preset Vercel doit etre regle sur `Services` et la validation fonctionnelle en production reste a effectuer.
-- La configuration Firebase publique du client est désormais générée au démarrage du conteneur Vercel, afin que les variables `VITE_FIREBASE_*` soient disponibles malgré la compilation Vite dans l'image Docker ; la validation fonctionnelle en production reste à effectuer.
+- La configuration Firebase publique du client est générée au démarrage du conteneur client afin que les variables `VITE_FIREBASE_*` soient disponibles malgré la compilation Vite ; la validation fonctionnelle en production reste à effectuer.
 - L’observation initiale de Firebase Authentication reste active en développement avec React Strict Mode, afin que l’écran de connexion soit affiché après la restauration de session ; la validation fonctionnelle reste à effectuer.
 - La restauration initiale de session avant l’affichage de la connexion utilise l’écran de chargement plein écran au fond uni Bookydou ; la validation visuelle reste à effectuer.
-- Le pipeline GitLab et les rôles d'agents sont désormais décrits dans `Documentation/Automatisation/`; sa mise en service dépend encore de la configuration du projet GitLab, du runner et des variables Vercel.
-- Les cles de protection des cookies d'authentification sont desormais persistees dans MariaDB afin de rester valides entre les instances Vercel ; la migration a ete appliquee a la base de production.
+- Le pipeline GitLab de production cible le VPS OVH ; sa mise en service dépend de la configuration du projet GitLab, du registre, de la clé SSH et des variables protégées.
+- Les clés de protection des données sont persistées dans MariaDB ; la migration a été appliquée à la base de production.
+- Le 21 octobre 2026, les évolutions de `main` ont été intégrées à `dev`. Le VPS OVH est l'unique cible de déploiement ; les anciens artefacts de déploiement ont été retirés du dépôt.
+- Le 21 octobre 2026, les mocks des tests client ont été adaptés à Firebase après l'échec du pipeline GitLab ; la validation du correctif est en attente du nouveau pipeline.
+- Le 21 octobre 2026, les tests API et client ont été rendus manuels et non bloquants dans GitLab CI/CD, conformément au fonctionnement MVP. Ils seront réactivés comme contrôles obligatoires avant la sortie de cette phase.
 - La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.

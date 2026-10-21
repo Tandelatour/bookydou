@@ -25,6 +25,7 @@ Bookydou est le nom du produit final. `alpha-bookydou` est seulement le nom du p
 - [03 - Contraintes techniques](./03-contraintes-techniques.md)
 - [04 - MVP et mise en prod](./04-mvp-mise-en-prod.md)
 - [05 - Sécurité 2026](./05-securite-2026.md)
+- [Spécification de déploiement VPS](./SpecDeploiement.md)
 
 ## Règle de lecture
 

@@ -308,9 +308,9 @@ function AjouterLivreView() {
       if (collectionIdCible) {
         const collection = await creerOuAjouterLivreDansCollection(collectionIdCible, donneesNettoyees)
         if (imageCouverture) {
-          const isbnSansSeparateurs = donneesNettoyees.isbn.replace(/[\s-]/g, '')
+          const isbnSansSeparateurs = donneesNettoyees.isbn.replaceAll(/[\s-]/g, '')
           const livreAjoute = collection.livres.find((livre) => (
-            livre.isbn.replace(/[\s-]/g, '') === isbnSansSeparateurs
+            livre.isbn.replaceAll(/[\s-]/g, '') === isbnSansSeparateurs
           ))
 
           if (livreAjoute) {
@@ -367,7 +367,7 @@ function AjouterLivreView() {
                 setModeAjout(valeur as ModeAjoutLivre)
               }}
               radius="xl"
-              color="forest"
+              color="forest.9"
               className="ajout-livre-selecteur-mode"
               data={[
                 { value: 'recherche', label: t('books.searchMode') },

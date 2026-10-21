@@ -1,0 +1,22 @@
+# Ne jamais transmettre la configuration locale ou les secrets au daemon Docker.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Le dépôt et les dépendances sont inutiles dans les contextes de build.
+.git
+.gitignore
+.vscode
+.idea
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/.vite
+**/logs
+*.log
+
+# Artefacts et documentation sans effet sur les images d'exécution.
+Documentation
+README.md
+AGENTS.md

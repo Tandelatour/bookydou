@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Bookydou.Api.Dtos;
 
@@ -8,5 +9,6 @@ public sealed class MettreAJourLectureLivresCollectionDto
     [MinLength(1, ErrorMessage = "SÃ©lectionnez au moins un livre.")]
     public IReadOnlyList<int> LivreIds { get; init; } = [];
 
+    [JsonRequired]
     public bool Lu { get; init; }
 }

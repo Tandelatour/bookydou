@@ -3,7 +3,6 @@ import { Moon, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import SelecteurLangue from '../entete/SelecteurLangue'
-
 function LiensInformationsSite() {
   const { i18n, t } = useTranslation()
   const { toggleColorScheme } = useMantineColorScheme()
@@ -60,4 +59,3 @@ function LiensInformationsSite() {
 }
 
 export default LiensInformationsSite
-

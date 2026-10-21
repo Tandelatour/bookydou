@@ -9,7 +9,8 @@ internal static class AssistantVolumeGoogleBooks
 {
     private static readonly Regex ExpressionTome = new(
         @"(?ix)\b(?<tome>(?:tome|vol(?:\.|ume)?|volume|book|part(?:ie)?)\s*(?:n[o°]\s*)?(?:\d{1,4}|[ivxlcdm]{1,8}))\b",
-        RegexOptions.Compiled);
+        RegexOptions.Compiled | RegexOptions.NonBacktracking,
+        TimeSpan.FromMilliseconds(100));
 
     public static int CalculerScore(
         GoogleBooksVolumeInfo volume,
@@ -265,7 +266,7 @@ internal static class AssistantVolumeGoogleBooks
 
     private static string NormaliserPourComparaison(string valeur)
     {
-        return Regex.Replace(valeur.Trim().ToUpperInvariant(), @"[\s\.\-_:]+", string.Empty);
+        return Regex.Replace(valeur.Trim().ToUpperInvariant(), @"[\s\.\-_:]+", string.Empty, RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
     }
 
     private static string? NettoyerTome(string? valeur)
@@ -275,7 +276,7 @@ internal static class AssistantVolumeGoogleBooks
             return null;
         }
 
-        return Regex.Replace(valeur.Trim(), @"\s+", " ");
+        return Regex.Replace(valeur.Trim(), @"\s+", " ", RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
     }
 
     private static string? ExtraireNumeroTome(string? valeur)
@@ -285,7 +286,7 @@ internal static class AssistantVolumeGoogleBooks
             return null;
         }
 
-        var correspondance = Regex.Match(valeur, @"(?ix)(\d{1,4}|[ivxlcdm]{1,8})$");
+        var correspondance = Regex.Match(valeur, @"(?ix)(\d{1,4}|[ivxlcdm]{1,8})$", RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
 
         return correspondance.Success
             ? correspondance.Groups[1].Value.Trim().ToUpperInvariant()

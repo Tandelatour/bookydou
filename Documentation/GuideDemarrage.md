@@ -123,35 +123,9 @@ yarn build
 - [Index de la documentation](./README.md)
 - [Specifications](./SPECS/README.md)
 
-## Deployer sur Vercel
+## Déployer sur le VPS OVH
 
-Le dépôt contient deux services Vercel conteneurisés : le client React et l'API ASP.NET Core. La configuration est définie dans `vercel.json` et les fichiers `Dockerfile.vercel` des deux projets.
+Le client React et l'API ASP.NET Core sont construits en images Docker par GitLab CI/CD, puis démarrés sur le VPS derrière Caddy. L'API est exposée sous le préfixe `/api` sur le même domaine que le client.
 
-Dans les paramètres Vercel, le Framework Preset du projet doit être réglé sur `Services` pour que les deux services et leurs conteneurs soient construits.
-
-L'API est exposée sous le préfixe `/api`. En production, le client utilise automatiquement `/api` sur le même domaine Vercel. En local, il utilise `http://localhost:5168/api`.
-
-Configurer dans Vercel les variables suivantes, sans les committer :
-
-```text
-Database__Host
-Database__Port
-Database__Name
-Database__Username
-Database__Password
-Database__ServerVersion
-BooksProvider__ApiKey
-ClientApp__BaseUrl
-Cors__AllowedOrigins__0
-Firebase__ProjectId
-Administration__FirebaseUids__0
-VITE_FIREBASE_API_KEY
-VITE_FIREBASE_AUTH_DOMAIN
-VITE_FIREBASE_PROJECT_ID
-VITE_FIREBASE_APP_ID
-```
-
-`Firebase__ProjectId` doit être l’identifiant du projet Firebase. Les variables `VITE_FIREBASE_*` proviennent de la configuration Web du même projet ; elles sont publiques par conception mais doivent correspondre exactement à ce projet. Activer dans Firebase Authentication les fournisseurs E-mail/mot de passe et Google, puis ajouter les domaines locaux et de production aux domaines autorisés. Les migrations doivent être appliquées avec `dotnet ef database update` sur la base de production, sans utiliser une commande de suppression ou de recréation de base.
-
-Pour accéder à l’administration privée, renseigner `Administration__FirebaseUids__0` avec l’UID Firebase du compte autorisé. Pour plusieurs comptes, utiliser les indices suivants (`__1`, `__2`, etc.). Cette liste est contrôlée uniquement par l’API et ne doit pas être ajoutée au client.
+La procédure, les variables hors dépôt et la mise en service DNS sont décrites dans la [spécification de déploiement VPS](./SPECS/SpecDeploiement.md). Les migrations de production ne doivent jamais être appliquées sans validation explicite.
 

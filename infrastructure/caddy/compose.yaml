@@ -1,0 +1,24 @@
+name: infrastructure-caddy
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - donnees_caddy:/data
+      - configuration_caddy:/config
+    networks:
+      - web
+
+networks:
+  web:
+    external: true
+
+volumes:
+  donnees_caddy:
+  configuration_caddy:

@@ -10,10 +10,9 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - [Plan d'action](./PlanAction.md)
 - [Suivi MVP](./SuiviMvp.md)
 - [Périmètre PWA](./ScopePwa.md)
-- [Déploiement et sécurité GitLab](./Automatisation/Deploiement.md)
 - [Rôles des agents](./Automatisation/Agents.md)
-- [Indépendance de production](./Automatisation/IndependanceProd.md)
 - [Specifications fonctionnelles et techniques](./SPECS/README.md)
+- [Spécification de déploiement](./SPECS/SpecDeploiement.md)
 
 ## Structure
 
@@ -24,4 +23,5 @@ Ce dossier centralise la documentation du projet `alpha-bookydou`.
 - `SuiviMvp.md` : audit du MVP, reste à faire et checklist de validation.
 - `ScopePwa.md` : périmètre V1, critères de validation et feuille de route de la PWA.
 - `SPECS/` : vision métier, domaine, contraintes techniques et cadrage MVP.
+- `SPECS/SpecDeploiement.md` : architecture de production sur le VPS OVH et procédure de déploiement.
 

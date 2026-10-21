@@ -1,0 +1,33 @@
+name: bookydou
+
+services:
+  api:
+    image: ${BOOKYDOU_API_IMAGE:?Définir BOOKYDOU_API_IMAGE dans la configuration de déploiement}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    volumes:
+      - /opt/webapp/bookydou/config/appsettings.Production.json:/app/appsettings.Production.json:ro
+      - journaux_recherche_bookydou:/app/logs
+    networks:
+      web:
+        aliases:
+          - bookydou-api
+
+  client:
+    image: ${BOOKYDOU_CLIENT_IMAGE:?Définir BOOKYDOU_CLIENT_IMAGE dans la configuration de déploiement}
+    restart: unless-stopped
+    env_file:
+      - /opt/webapp/bookydou/config/client.env
+    networks:
+      web:
+        aliases:
+          - bookydou-client
+
+networks:
+  web:
+    external: true
+
+volumes:
+  journaux_recherche_bookydou:
