@@ -298,4 +298,5 @@ Le reste a faire se concentre surtout sur :
 - Les clés de protection des données sont persistées dans MariaDB ; la migration a été appliquée à la base de production.
 - Le 21 octobre 2026, les évolutions de `main` ont été intégrées à `dev`. Le VPS OVH est l'unique cible de déploiement ; les anciens artefacts de déploiement ont été retirés du dépôt.
 - Le 21 octobre 2026, les mocks des tests client ont été adaptés à Firebase après l'échec du pipeline GitLab ; la validation du correctif est en attente du nouveau pipeline.
+- Le 21 octobre 2026, les tests API et client ont été rendus manuels et non bloquants dans GitLab CI/CD, conformément au fonctionnement MVP. Ils seront réactivés comme contrôles obligatoires avant la sortie de cette phase.
 - La page d’accueil révèle désormais ses sections au défilement, avec des apparitions échelonnées, des survols renforcés et une prise en charge de la préférence de réduction des animations.

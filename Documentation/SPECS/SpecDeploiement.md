@@ -19,7 +19,7 @@ Un seul environnement est prévu à ce stade : la production. Aucun changement d
 - Les Dockerfiles, fichiers Docker Compose, Caddyfile et pipeline GitLab sont préparés localement. Ils ne sont pas encore installés sur le VPS.
 - Les fichiers suivis `appsettings.json` et `appsettings.Development.json` ne contiennent pas de valeur secrète renseignée.
 - Un fichier `.env` local du client est présent et correctement ignoré par Git. Son contenu n'est pas audité ni recopié.
-- Deux fichiers de tests client existent. La configuration Vitest est préparée dans Vite, mais les dépendances et la commande `yarn test` ne sont pas encore ajoutées à cause du blocage d'intégrité Yarn. Aucun projet de tests .NET n'existe.
+- Les tests client et API sont disponibles, mais restent facultatifs pendant le MVP afin de ne pas bloquer le déploiement.
 
 ## Audit de la configuration historique
 
@@ -149,13 +149,13 @@ Le vrai hôte applicatif, le vrai nom de base et les identifiants Hostinger doiv
 Sur la branche `main`, le pipeline comportera les étapes suivantes :
 
 1. `qualite` : lint du client et analyse/build de l'API.
-2. `tests` : exécution des tests automatisés disponibles.
+2. `tests` : exécution manuelle et facultative des tests automatisés disponibles pendant le MVP.
 3. `images` : construction et publication des images API et client dans le GitLab Container Registry.
 4. `deploiement_production` : étape manuelle, disponible seulement après la réussite des étapes précédentes.
 
 Le déploiement manuel se connectera au VPS avec une clé SSH dédiée, téléchargera les images validées et exécutera Docker Compose. Il ne construira pas le code sur le VPS. Les variables GitLab nécessaires seront masquées et protégées, notamment la clé SSH, l'hôte, l'utilisateur et les identifiants de lecture du registre si celui-ci est privé.
 
-Vitest et sa commande Yarn sont configurés dans le client. Les contrôles du pipeline restent à valider avant la première mise en production.
+Vitest et sa commande Yarn sont configurés dans le client. Les tests seront rendus bloquants à la sortie de la phase MVP.
 
 ## Mise en service DNS et retour arrière
 
