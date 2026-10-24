@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createTheme, MantineProvider } from '@mantine/core'
 import '@mantine/core/styles.css'
-import 'mantine-datatable/styles.css'
 import './services/i18n'
 import './styles/index.css'
 import './styles/navigation.css'
@@ -45,6 +44,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 const theme = createTheme({
   primaryColor: 'forest',
+  primaryShade: 9,
   autoContrast: true,
   defaultRadius: 'md',
   fontFamily: '"Afacad", sans-serif',

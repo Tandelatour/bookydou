@@ -1,4 +1,4 @@
-import { ActionIcon, Group, Menu, Tooltip } from '@mantine/core'
+import { ActionIcon, Menu, Tooltip } from '@mantine/core'
 import { Check, Grid2x2, LayoutGrid, Rows3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -45,13 +45,13 @@ function SelecteurAffichageLivresCollection({
   }
 
   return (
-    <Group gap="xs" className="collection-detail-selecteur-affichage" aria-label={t('collectionDetail.displayMode')}>
+    <ActionIcon.Group className="collection-detail-selecteur-affichage" aria-label={t('collectionDetail.displayMode')}>
       <Tooltip label={t('collectionDetail.listView')}>
         <ActionIcon
           variant={modeAffichage === 'liste' ? 'filled' : 'light'}
           color="forest"
-          radius="xl"
-          size="lg"
+          radius="md"
+          size="input-sm"
           aria-label={t('collectionDetail.listView')}
           onClick={() => {
             onModeAffichageChange('liste')
@@ -65,8 +65,8 @@ function SelecteurAffichageLivresCollection({
         <ActionIcon
           variant={modeAffichage === 'cartesPetites' ? 'filled' : 'light'}
           color="forest"
-          radius="xl"
-          size="lg"
+          radius="md"
+          size="input-sm"
           aria-label={t('collectionDetail.smallCards')}
           onClick={() => {
             onModeAffichageChange('cartesPetites')
@@ -80,8 +80,8 @@ function SelecteurAffichageLivresCollection({
         <ActionIcon
           variant={modeAffichage === 'cartesMoyennes' ? 'filled' : 'light'}
           color="forest"
-          radius="xl"
-          size="lg"
+          radius="md"
+          size="input-sm"
           aria-label={t('collectionDetail.mediumCards')}
           onClick={() => {
             onModeAffichageChange('cartesMoyennes')
@@ -90,7 +90,7 @@ function SelecteurAffichageLivresCollection({
           <LayoutGrid size={16} aria-hidden="true" />
         </ActionIcon>
       </Tooltip>
-    </Group>
+    </ActionIcon.Group>
   )
 }
 

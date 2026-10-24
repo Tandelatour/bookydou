@@ -1,0 +1,338 @@
+/* Tableau des livres : lecture claire, quadrillage léger et modification directe façon tableur. */
+.tableur-livres-conteneur {
+  --tableur-fond: #fff;
+  --tableur-entete: #f6f6f0;
+  --tableur-bordure: rgba(22, 59, 69, 0.12);
+  --tableur-quadrillage: rgba(22, 59, 69, 0.07);
+  --tableur-texte-secondaire: var(--muted);
+  --tableur-survol: color-mix(in srgb, var(--green) 6%, var(--tableur-fond));
+  --tableur-selection: color-mix(in srgb, var(--green) 12%, var(--tableur-fond));
+
+  /* Le tableau suit le nombre de livres ; au-delà de l'écran, on fait défiler les livres à l'intérieur
+     pour garder visibles l'en-tête du tableau et le pied de page. */
+  max-height: max(18rem, calc(100dvh - 20rem));
+  overflow: auto;
+  border: 1px solid var(--tableur-bordure);
+  border-radius: 0.75rem;
+  background: var(--tableur-fond);
+  box-shadow: 0 1px 2px rgba(22, 59, 69, 0.04), 0 8px 24px rgba(22, 59, 69, 0.05);
+}
+
+:root[data-mantine-color-scheme='dark'] .tableur-livres-conteneur {
+  --tableur-fond: #14231f;
+  --tableur-entete: #1a2d28;
+  --tableur-bordure: rgba(243, 241, 223, 0.12);
+  --tableur-quadrillage: rgba(243, 241, 223, 0.07);
+}
+
+.tableur-livres {
+  --table-border-color: var(--tableur-quadrillage);
+  --table-highlight-on-hover-color: var(--tableur-survol);
+  --table-horizontal-spacing: 0.75rem;
+  --table-vertical-spacing: 0.55rem;
+
+  color: var(--ink);
+  font-family: var(--accent);
+  font-size: 1rem;
+}
+
+.tableur-livres-texte-grande {
+  --table-vertical-spacing: 0.65rem;
+
+  font-size: 1.125rem;
+}
+
+.tableur-livres-texte-tres-grande {
+  --table-vertical-spacing: 0.75rem;
+
+  font-size: 1.25rem;
+}
+
+/* En-tête fixe au défilement. */
+.tableur-livres thead th {
+  height: 2.6em;
+  border-bottom: 1px solid var(--tableur-bordure);
+  color: var(--tableur-texte-secondaire);
+  background: var(--tableur-entete);
+  font-size: 0.85em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tableur-livres thead th.tableur-entete {
+  position: relative;
+}
+
+/* Bord droit de l'en-tête : on le glisse pour régler la largeur, double clic pour revenir à l'origine. */
+.tableur-poignee-redimensionnement {
+  position: absolute;
+  top: 0;
+  right: -0.3rem;
+  z-index: 1;
+  width: 0.6rem;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.tableur-poignee-redimensionnement::after {
+  position: absolute;
+  top: 25%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 50%;
+  border-radius: 1px;
+  background: var(--green-action);
+  content: '';
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.tableur-poignee-redimensionnement:hover::after,
+.tableur-redimensionnement-actif .tableur-poignee-redimensionnement::after {
+  opacity: 1;
+}
+
+.tableur-redimensionnement-actif {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.tableur-entete-tri {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.35rem;
+  color: inherit;
+  font: inherit;
+}
+
+.tableur-entete-tri[data-alignement='right'] {
+  flex-direction: row-reverse;
+}
+
+.tableur-entete-libelle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tableur-entete-icone {
+  flex: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.tableur-entete-tri:focus-visible .tableur-entete-icone,
+.tableur-entete-tri-actif .tableur-entete-icone {
+  opacity: 1;
+}
+
+.tableur-entete-tri-actif {
+  color: var(--ink);
+}
+
+/* Cellules : une seule ligne, texte coupé proprement. */
+.tableur-cellule {
+  position: relative;
+  vertical-align: middle;
+}
+
+.tableur-contenu {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tableur-cellule:focus {
+  outline: 2px solid var(--green-action);
+  outline-offset: -2px;
+}
+
+.tableur-cellule-edition {
+  padding: 0 !important;
+}
+
+.tableur-saisie {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 2.4rem;
+  padding: 0 var(--table-horizontal-spacing);
+  border: 0;
+  outline: 2px solid var(--green-action);
+  outline-offset: -2px;
+  color: var(--ink);
+  background: var(--tableur-fond);
+  box-shadow: 0 4px 14px rgba(22, 59, 69, 0.12);
+  font: inherit;
+  text-align: inherit;
+}
+
+.tableur-titre {
+  font-weight: 600;
+}
+
+.tableur-ligne-selectionnee,
+.tableur-ligne-selectionnee:hover {
+  background: var(--tableur-selection) !important;
+}
+
+.tableur-colonne-selection {
+  text-align: center;
+}
+
+.tableur-colonne-selection .mantine-Checkbox-body {
+  justify-content: center;
+}
+
+/* Le bouton « … » n'apparaît qu'au survol de la ligne avec une souris. */
+.tableur-colonne-actions {
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .tableur-colonne-actions .mantine-ActionIcon-root {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .tableur-livres tbody tr:hover .tableur-colonne-actions .mantine-ActionIcon-root,
+  .tableur-colonne-actions .mantine-ActionIcon-root:focus-visible,
+  .tableur-colonne-actions .mantine-ActionIcon-root[aria-expanded='true'] {
+    opacity: 1;
+  }
+
+  .tableur-entete-tri:hover .tableur-entete-icone {
+    opacity: 0.6;
+  }
+}
+
+/* Couverture : miniature cliquable qui ouvre la fiche du livre. */
+.tableur-couverture {
+  display: block;
+  margin-inline: auto;
+  border-radius: 0.2rem;
+}
+
+.tableur-livres .collection-tableau-miniature,
+.tableur-livres .collection-tableau-miniature-vide {
+  width: 1.55rem;
+  height: 2.25rem;
+  border-radius: 0.2rem;
+  box-shadow: 0 1px 3px rgba(22, 59, 69, 0.18);
+}
+
+.tableur-livres-texte-grande .collection-tableau-miniature,
+.tableur-livres-texte-grande .collection-tableau-miniature-vide {
+  width: 1.8rem;
+  height: 2.6rem;
+}
+
+.tableur-livres-texte-tres-grande .collection-tableau-miniature,
+.tableur-livres-texte-tres-grande .collection-tableau-miniature-vide {
+  width: 2.05rem;
+  height: 2.95rem;
+}
+
+/* Colonne couverture élargie à la main : la couverture suit la largeur de la colonne. */
+.tableur-couverture-ajustee .tableur-couverture {
+  width: 100%;
+}
+
+.tableur-couverture-ajustee .tableur-couverture .collection-tableau-miniature,
+.tableur-couverture-ajustee .tableur-couverture .collection-tableau-miniature-vide {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+
+/* Pastille de lecture : un clic bascule entre « Non lu » et « Lu ». */
+.tableur-lecture {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--tableur-bordure);
+  border-radius: var(--radius-pill);
+  color: var(--tableur-texte-secondaire);
+  font-size: 0.85em;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.tableur-lecture-pastille {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.tableur-lecture-lu {
+  border-color: transparent;
+  color: var(--green-deep);
+  background: var(--accent-soft);
+}
+
+.tableur-lecture:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .tableur-lecture:not(:disabled):hover {
+    border-color: var(--green);
+    color: var(--green-deep);
+  }
+}
+
+.tableur-livres-vide {
+  padding-block: 2.5rem !important;
+  color: var(--tableur-texte-secondaire);
+  text-align: center;
+}
+
+/* Téléphone : titre et auteur sur deux lignes, sans quadrillage vertical. */
+.tableur-titre-mobile {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.tableur-titre-mobile > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tableur-sous-titre {
+  color: var(--tableur-texte-secondaire);
+  font-size: 0.82em;
+}
+
+@media (max-width: 48rem) {
+  .tableur-livres {
+    --table-horizontal-spacing: 0.5rem;
+  }
+
+  .tableur-livres-conteneur {
+    height: auto;
+    max-height: 70vh;
+    border-radius: 0.6rem;
+  }
+}
+
+.tableur-lecture-compacte {
+  width: 1.75rem;
+  height: 1.75rem;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (max-width: 48rem) {
+  .tableur-livres .tableur-colonne-selection,
+  .tableur-livres .tableur-colonne-actions {
+    padding-inline: 0.15rem;
+  }
+}

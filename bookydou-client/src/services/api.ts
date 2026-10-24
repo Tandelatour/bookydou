@@ -1,3 +1,4 @@
+import i18n from './i18n'
 import { invaliderCacheRequetesApi, recupererReponseMemorisee, synchroniserCompteCache } from './cacheRequetesApi'
 
 export type CorpsErreurApi = {
@@ -55,7 +56,7 @@ export async function envoyerRequeteApi(
   synchroniserCompteCache(compte)
   const jeton = await compte?.getIdToken()
   if (compte !== authentificationFirebase.currentUser) {
-    throw new Error('Le compte a changé pendant le chargement.')
+    throw new Error(i18n.t('session.accountChanged'))
   }
   if (jeton) {
     headers.set('Authorization', `Bearer ${jeton}`)

@@ -23,7 +23,6 @@
     "firebase": "^12.10.0",
     "i18next": "^26.3.6",
     "lucide-react": "^1.21.0",
-    "mantine-datatable": "^9.4.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-easy-crop": "^6.2.3",

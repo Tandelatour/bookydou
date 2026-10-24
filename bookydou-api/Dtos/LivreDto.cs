@@ -4,7 +4,7 @@ namespace Bookydou.Api.Dtos;
 
 public sealed record LivreDto(
     int LivreId,
-    string Isbn,
+    string? Isbn,
     string Titre,
     string AuteurTexte,
     string? Description,

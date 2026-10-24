@@ -15,7 +15,7 @@ export default defineConfig({
       injectRegister: false,
       manifest: false,
       injectManifest: {
-        globPatterns: ['**/*.{css,html,js,png,svg,webmanifest,webp,woff2,ttf}'],
+        globPatterns: ['**/*.{css,html,js,png,svg,webmanifest,webp,woff2}'],
         globIgnores: ['configuration-runtime.js'],
       },
     }),

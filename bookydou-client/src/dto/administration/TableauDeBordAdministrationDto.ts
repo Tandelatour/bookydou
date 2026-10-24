@@ -14,6 +14,6 @@ export type UtilisateurRecentAdministrationDto = {
 export type LivreRecentAdministrationDto = {
   titre: string
   auteur: string
-  isbn: string
+  isbn: string | null
   dateAjout: string
 }

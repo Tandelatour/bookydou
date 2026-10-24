@@ -1,5 +1,6 @@
-import { Badge, Group, Paper, Stack, Text } from '@mantine/core'
-import { Check } from 'lucide-react'
+import { Badge, Button, Group, Paper, Stack, Text } from '@mantine/core'
+import { Check, ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SuggestionLivreDto } from '../../dto/livres/LivreDto'
 import { extraireAnneePublication } from '../../utils/livres'
@@ -11,15 +12,28 @@ type ListeResultatsRechercheLivreProps = {
   suggestions: SuggestionLivreDto[]
 }
 
+const NOMBRE_RESULTATS_INITIAL = 5
+const NOMBRE_RESULTATS_SUPPLEMENTAIRES = 10
+
 function ListeResultatsRechercheLivre({
   onChoisirSuggestion,
   suggestionSelectionnee,
   suggestions,
 }: ListeResultatsRechercheLivreProps) {
   const { t } = useTranslation()
+  const [nombreAffiches, setNombreAffiches] = useState(NOMBRE_RESULTATS_INITIAL)
+  const [suggestionsAffichees, setSuggestionsAffichees] = useState(suggestions)
   const suggestionSelectionneeCle = suggestionSelectionnee
     ? construireCleSuggestion(suggestionSelectionnee)
     : null
+
+  // Une nouvelle recherche repart des meilleurs résultats seulement.
+  if (suggestionsAffichees !== suggestions) {
+    setSuggestionsAffichees(suggestions)
+    setNombreAffiches(NOMBRE_RESULTATS_INITIAL)
+  }
+
+  const nombreRestants = suggestions.length - nombreAffiches
 
   return (
     <Stack gap="sm">
@@ -31,7 +45,7 @@ function ListeResultatsRechercheLivre({
       </Group>
 
       <div className="ajout-livre-resultats-liste" role="listbox" aria-label={t('books.suggestionsTitle')}>
-        {suggestions.map((suggestion, index) => {
+        {suggestions.slice(0, nombreAffiches).map((suggestion, index) => {
           const cleSuggestion = construireCleSuggestion(suggestion)
           const estSelectionnee = suggestionSelectionneeCle === cleSuggestion
           const metaSecondaire = construireMetaSecondaire(
@@ -72,6 +86,19 @@ function ListeResultatsRechercheLivre({
           )
         })}
       </div>
+
+      {nombreRestants > 0 ? (
+        <Button
+          variant="light"
+          color="forest"
+          radius="xl"
+          className="ajout-livre-bouton-plus-resultats"
+          leftSection={<ChevronDown size={16} aria-hidden="true" />}
+          onClick={() => setNombreAffiches((nombre) => nombre + NOMBRE_RESULTATS_SUPPLEMENTAIRES)}
+        >
+          {t('books.showMoreResults', { count: Math.min(nombreRestants, NOMBRE_RESULTATS_SUPPLEMENTAIRES) })}
+        </Button>
+      ) : null}
     </Stack>
   )
 }

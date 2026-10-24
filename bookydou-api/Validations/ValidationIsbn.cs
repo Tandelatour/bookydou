@@ -14,6 +14,14 @@ public static class ValidationIsbn
         };
     }
 
+    // L'ISBN est facultatif : un champ vide donne null, pour permettre les livres qui n'en ont pas.
+    public static string? NormaliserFacultatif(string? isbn)
+    {
+        var isbnNormalise = Normaliser(isbn);
+
+        return isbnNormalise.Length == 0 ? null : isbnNormalise;
+    }
+
     public static string Normaliser(string? isbn)
     {
         return string.Concat((isbn ?? string.Empty).Where(caractere => char.IsLetterOrDigit(caractere)))

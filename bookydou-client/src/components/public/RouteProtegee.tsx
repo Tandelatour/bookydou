@@ -15,7 +15,7 @@ function RouteProtegee({ children }: RouteProtegeeProps) {
   const { actualiserUtilisateurConnecte, erreurRestaurationSession, sessionChargee, utilisateurConnecte } = useSessionUtilisateur()
 
   if (!sessionChargee) {
-    return <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} />
+    return <EcranChargement delaiMs={DELAI_AFFICHAGE_CHARGEMENT_NON_BLOQUANT_MS} pleinEcran />
   }
 
   if (erreurRestaurationSession) {

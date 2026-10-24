@@ -7,6 +7,7 @@ import type {
   ResultatRechercheLivreDto,
   SuggestionLivreDto,
 } from '../dto/livres/LivreDto'
+import { convertirDatePublicationPourApi } from '../utils/livres'
 import {
   estCorpsErreurApi,
   envoyerRequeteApi,
@@ -51,7 +52,7 @@ function normaliserSuggestionLivre(livre: SuggestionLivreDto): SuggestionLivreDt
     ...livre,
     isbn: livre.isbn ?? null,
     langue: livre.langue ?? null,
-    estAjoutable: Boolean(livre.estAjoutable && livre.isbn),
+    estAjoutable: Boolean(livre.estAjoutable),
     description: livre.description ?? '',
     editeur: livre.editeur ?? '',
     editionNom: livre.editionNom ?? '',
@@ -157,7 +158,7 @@ export async function modifierLivre(
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(donnees),
+      body: JSON.stringify({ ...donnees, datePublication: convertirDatePublicationPourApi(donnees.datePublication) }),
     })
   }
   catch {

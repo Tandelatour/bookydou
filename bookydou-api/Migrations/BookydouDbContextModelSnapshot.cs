@@ -355,7 +355,6 @@ namespace Bookydou.Api.Migrations
                         .HasColumnType("varchar(500)");
 
                     b.Property<string>("Isbn")
-                        .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("varchar(32)");
 

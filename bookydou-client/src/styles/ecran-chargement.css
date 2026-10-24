@@ -54,7 +54,7 @@
   height: clamp(5rem, 22vw, 7rem);
 }
 
-@media (max-width: 576px) {
+@media (max-width: 36rem) {
   .ecran-chargement-livre { width: min(10rem, 45vw); }
 }
 

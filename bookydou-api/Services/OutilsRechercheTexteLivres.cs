@@ -80,7 +80,10 @@ internal static class OutilsRechercheTexteLivres
             return 0;
         }
 
-        return jetons.Count(jeton => cibleNormalisee.Contains(jeton, StringComparison.Ordinal));
+        // Une faute d'une lettre (« alchimised » pour « Alchemised ») compte comme une correspondance.
+        var jetonsCible = cibleNormalisee.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return jetons.Count(jeton => cibleNormalisee.Contains(jeton, StringComparison.Ordinal)
+            || jetonsCible.Any(jetonCible => CorrespondanceJeton(jeton, jetonCible)));
     }
 
     public static bool CorrespondanceCompacte(string? cible, string termeCompact)
@@ -110,4 +113,42 @@ internal static class OutilsRechercheTexteLivres
         "a", "à", "au", "aux", "de", "des", "du", "et", "en", "la", "le", "les", "l", "un", "une",
         "and", "for", "in", "of", "the", "to", "vol", "volume", "tome", "book",
     };
+
+    public static int DistanceEdition(string gauche, string droite)
+    {
+        var ligne = Enumerable.Range(0, droite.Length + 1).ToArray();
+        for (var indexGauche = 1; indexGauche <= gauche.Length; indexGauche++)
+        {
+            var precedent = ligne[0];
+            ligne[0] = indexGauche;
+            for (var indexDroite = 1; indexDroite <= droite.Length; indexDroite++)
+            {
+                var sauvegarde = ligne[indexDroite];
+                var cout = gauche[indexGauche - 1] == droite[indexDroite - 1] ? 0 : 1;
+                ligne[indexDroite] = Math.Min(Math.Min(ligne[indexDroite] + 1, ligne[indexDroite - 1] + 1), precedent + cout);
+                precedent = sauvegarde;
+            }
+        }
+
+        return ligne[droite.Length];
+    }
+
+    public static bool CorrespondanceJeton(string recherche, string valeur)
+    {
+        if (string.Equals(recherche, valeur, StringComparison.Ordinal)
+            || valeur.StartsWith(recherche, StringComparison.Ordinal)
+            || recherche.StartsWith(valeur, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        if (recherche.Length < 4 || valeur.Length < 4)
+        {
+            return false;
+        }
+
+        return DistanceEdition(recherche, valeur) <= 1
+            || (recherche.EndsWith('s') && recherche[..^1] == valeur)
+            || (valeur.EndsWith('s') && valeur[..^1] == recherche);
+    }
 }

@@ -4,7 +4,7 @@ public sealed class Livre
 {
     public int LivreId { get; set; }
 
-    public string Isbn { get; set; } = string.Empty;
+    public string? Isbn { get; set; }
 
     public string Titre { get; set; } = string.Empty;
 

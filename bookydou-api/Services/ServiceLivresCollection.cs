@@ -103,16 +103,19 @@ public sealed class ServiceLivresCollection
     {
         var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
         await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
-        var isbnNormalise = ValidationIsbn.Normaliser(demande.Isbn);
+        var isbnNormalise = ValidationIsbn.NormaliserFacultatif(demande.Isbn);
 
-        if (!ValidationIsbn.EstValide(isbnNormalise))
+        if (isbnNormalise is not null && !ValidationIsbn.EstValide(isbnNormalise))
         {
             throw new ErreurLivresCollectionException("Veuillez entrer un ISBN valide.", StatusCodes.Status400BadRequest);
         }
 
-        var livre = await _contexte.Livres
-            .Include(element => element.Edition)
-            .SingleOrDefaultAsync(element => element.Isbn == isbnNormalise && element.DateSuppression == null, cancellationToken);
+        // Sans ISBN, rien ne permet de reconnaître un livre déjà connu : on crée toujours une nouvelle fiche.
+        var livre = isbnNormalise is null
+            ? null
+            : await _contexte.Livres
+                .Include(element => element.Edition)
+                .SingleOrDefaultAsync(element => element.Isbn == isbnNormalise && element.DateSuppression == null, cancellationToken);
 
         if (livre is null)
         {
@@ -145,7 +148,7 @@ public sealed class ServiceLivresCollection
     }
 
     private async Task<Livre> CreerLivreAsync(
-        string isbnNormalise,
+        string? isbnNormalise,
         CreerLivreDto demande,
         CancellationToken cancellationToken)
     {

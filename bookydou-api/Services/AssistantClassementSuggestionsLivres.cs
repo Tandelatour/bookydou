@@ -21,14 +21,16 @@ internal static class AssistantClassementSuggestionsLivres
             .Where(suggestion => suggestion.Suggestion is not null)
             .Select(suggestion => suggestion.Suggestion!)
             .ToList();
-        var jetonsEditeursDisponibles = suggestionsDisponibles
-            .SelectMany(suggestion => OutilsRechercheTexteLivres.ExtraireJetons(suggestion.Editeur))
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
+        var jetonsEditeursDisponibles = ExtraireJetonsDisponibles(suggestionsDisponibles, suggestion => suggestion.Editeur);
+        var jetonsTitresDisponibles = ExtraireJetonsDisponibles(suggestionsDisponibles, suggestion => suggestion.Titre);
         var jetonsRecherche = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(termeRecherche);
+
+        // Un mot n'est pris pour un nom d'éditeur que s'il n'apparaît dans aucun titre :
+        // « l'homme bicentenaire » doit rester une recherche de titre, même si un éditeur contient « homme ».
         var jetonsEditeursRecherches = jetonsRecherche
+            .Where(jetonRecherche => !jetonsTitresDisponibles.Any(jetonTitre => OutilsRechercheTexteLivres.CorrespondanceJeton(jetonRecherche, jetonTitre)))
             .Where(jetonRecherche => jetonsEditeursDisponibles.Any(jetonEditeur =>
-                CorrespondanceJeton(jetonRecherche, jetonEditeur)))
+                OutilsRechercheTexteLivres.CorrespondanceJeton(jetonRecherche, jetonEditeur)))
             .ToArray();
 
         var suggestionsEvaluees = suggestions
@@ -48,7 +50,16 @@ internal static class AssistantClassementSuggestionsLivres
             })
             .Where(resultat => resultat.Score >= ScoreMinimum)
             .GroupBy(resultat => ConstruireCleSuggestion(resultat.Suggestion))
-            .Select(groupe => groupe.OrderByDescending(resultat => resultat.Score).First())
+            .Select(groupe =>
+            {
+                var meilleur = groupe.OrderByDescending(resultat => resultat.Score).First();
+                return meilleur with
+                {
+                    Suggestion = AssistantFusionSuggestionsLivres.CompleterDepuisDoublons(
+                        meilleur.Suggestion,
+                        groupe.Select(resultat => resultat.Suggestion)),
+                };
+            })
             .OrderByDescending(resultat => resultat.Score)
             .ToList();
 
@@ -108,12 +119,13 @@ internal static class AssistantClassementSuggestionsLivres
             EstMotLangue(jeton)
                 ? CorrespondanceLangue(jeton, suggestion.Langue)
                 : champs.Any(champ => OutilsRechercheTexteLivres.ExtraireJetons(champ)
-                    .Any(valeur => CorrespondanceJeton(jeton, valeur))));
+                    .Any(valeur => OutilsRechercheTexteLivres.CorrespondanceJeton(jeton, valeur))));
 
         score += CalculerScoreChamp(suggestion.Titre, jetonsRecherche, 70);
+        score += CalculerScoreTitreComplet(suggestion.Titre, suggestion.AuteurTexte, jetonsRecherche);
         score += CalculerScoreChamp(suggestion.AuteurTexte, jetonsRecherche, 45);
-        score += CalculerScoreChamp(suggestion.Editeur, jetonsRecherche, 180);
-        score += CalculerScoreChamp(suggestion.EditionNom, jetonsRecherche, 90);
+        score += CalculerScoreChampSecondaire(suggestion.Editeur, jetonsRecherche, jetonsEditeursRecherches, 180);
+        score += CalculerScoreChampSecondaire(suggestion.EditionNom, jetonsRecherche, jetonsEditeursRecherches, 90);
         score += CalculerScoreChamp(suggestion.Tome, jetonsRecherche, 110);
 
         var editeurCorrespond = CalculerCorrespondances(
@@ -153,6 +165,10 @@ internal static class AssistantClassementSuggestionsLivres
         if (!string.IsNullOrWhiteSpace(suggestion.Editeur)) score += 8;
         if (suggestion.DatePublication.HasValue) score += 8;
 
+        // Les fiches de lecture et analyses reprennent le titre de l'œuvre : elles passent après le livre lui-même.
+        string[] motsEtudes = ["fiche de lecture", "analyse de l", "resume complet", "etude sur"];
+        if (ContientMotClef(suggestion.Titre, motsEtudes) && !ContientMotClef(termeRecherche, motsEtudes)) score -= 150;
+
         var numeroTome = ExtraireNumeroTome(termeRecherche);
         if (!string.IsNullOrWhiteSpace(numeroTome))
         {
@@ -180,35 +196,67 @@ internal static class AssistantClassementSuggestionsLivres
         }
 
         var correspondances = jetonsRecherche.Count(jetonRecherche =>
-            jetonsValeur.Any(jetonValeur => CorrespondanceJeton(jetonRecherche, jetonValeur)));
+            jetonsValeur.Any(jetonValeur => OutilsRechercheTexteLivres.CorrespondanceJeton(jetonRecherche, jetonValeur)));
 
         return (int)Math.Round(poids * correspondances / (double)jetonsRecherche.Count);
+    }
+
+    // Tous les mots cherchés se retrouvent dans le titre ou l'auteur : bonus, renforcé si le titre commence
+    // par les mots qui le concernent (« les fourmis werber » favorise « Les Fourmis » plutôt qu'« Étude sur Bernard Werber, Les fourmis »).
+    private static int CalculerScoreTitreComplet(string titre, string? auteur, IReadOnlyList<string> jetonsRecherche)
+    {
+        var jetonsTitre = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(titre);
+        var jetonsAuteur = OutilsRechercheTexteLivres.ExtraireJetons(auteur);
+        var jetonsDansTitre = jetonsRecherche
+            .Where(jeton => jetonsTitre.Any(valeur => OutilsRechercheTexteLivres.CorrespondanceJeton(jeton, valeur)))
+            .ToArray();
+        var tousCouverts = jetonsRecherche.All(jeton =>
+            jetonsDansTitre.Contains(jeton) || jetonsAuteur.Any(valeur => OutilsRechercheTexteLivres.CorrespondanceJeton(jeton, valeur)));
+
+        if (jetonsDansTitre.Length == 0 || !tousCouverts)
+        {
+            return 0;
+        }
+
+        var score = jetonsDansTitre.Length == jetonsRecherche.Count ? 180 : 120;
+        var debutTitre = jetonsTitre.Take(jetonsDansTitre.Length).ToArray();
+        if (debutTitre.Zip(jetonsDansTitre).All(paire => OutilsRechercheTexteLivres.CorrespondanceJeton(paire.Second, paire.First)))
+        {
+            score += 60;
+            score += jetonsTitre.Length == jetonsDansTitre.Length ? 40 : 0;
+        }
+
+        return score;
+    }
+
+    // L'éditeur et la collection ne comptent fortement que pour les mots identifiés comme tels ;
+    // les autres mots qui y apparaissent par hasard ne rapportent qu'un petit bonus.
+    private static int CalculerScoreChampSecondaire(
+        string? valeur,
+        IReadOnlyList<string> jetonsRecherche,
+        IReadOnlyList<string> jetonsEditeursRecherches,
+        int poids)
+    {
+        return jetonsEditeursRecherches.Count > 0
+            ? CalculerScoreChamp(valeur, jetonsEditeursRecherches, poids)
+            : CalculerScoreChamp(valeur, jetonsRecherche, 15);
+    }
+
+    private static string[] ExtraireJetonsDisponibles(
+        IEnumerable<SuggestionLivreDto> suggestions,
+        Func<SuggestionLivreDto, string?> champ)
+    {
+        return suggestions
+            .SelectMany(suggestion => OutilsRechercheTexteLivres.ExtraireJetons(champ(suggestion)))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
     }
 
     private static int CalculerCorrespondances(string? valeur, IReadOnlyList<string> jetonsRecherche)
     {
         var jetonsValeur = OutilsRechercheTexteLivres.ExtraireJetons(valeur);
         return jetonsRecherche.Count(jetonRecherche =>
-            jetonsValeur.Any(jetonValeur => CorrespondanceJeton(jetonRecherche, jetonValeur)));
-    }
-
-    private static bool CorrespondanceJeton(string recherche, string valeur)
-    {
-        if (string.Equals(recherche, valeur, StringComparison.Ordinal)
-            || valeur.StartsWith(recherche, StringComparison.Ordinal)
-            || recherche.StartsWith(valeur, StringComparison.Ordinal))
-        {
-            return true;
-        }
-
-        if (recherche.Length < 4 || valeur.Length < 4)
-        {
-            return false;
-        }
-
-        return DistanceEdition(recherche, valeur) <= 1
-            || (recherche.EndsWith('s') && recherche[..^1] == valeur)
-            || (valeur.EndsWith('s') && valeur[..^1] == recherche);
+            jetonsValeur.Any(jetonValeur => OutilsRechercheTexteLivres.CorrespondanceJeton(jetonRecherche, jetonValeur)));
     }
 
     private static bool EstLangue(string? langue, string? languePrioritaire)
@@ -268,25 +316,6 @@ internal static class AssistantClassementSuggestionsLivres
             && ecart >= EcartMinimumConfiance;
     }
 
-    private static int DistanceEdition(string gauche, string droite)
-    {
-        var ligne = Enumerable.Range(0, droite.Length + 1).ToArray();
-        for (var indexGauche = 1; indexGauche <= gauche.Length; indexGauche++)
-        {
-            var precedent = ligne[0];
-            ligne[0] = indexGauche;
-            for (var indexDroite = 1; indexDroite <= droite.Length; indexDroite++)
-            {
-                var sauvegarde = ligne[indexDroite];
-                var cout = gauche[indexGauche - 1] == droite[indexDroite - 1] ? 0 : 1;
-                ligne[indexDroite] = Math.Min(Math.Min(ligne[indexDroite] + 1, ligne[indexDroite - 1] + 1), precedent + cout);
-                precedent = sauvegarde;
-            }
-        }
-
-        return ligne[droite.Length];
-    }
-
     private static string? ExtraireNumeroTome(string valeur)
     {
         var correspondance = Regex.Match(valeur, @"(?:tome|volume|book)?\s*(?<numero>\d{1,3})$", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking, TimeSpan.FromMilliseconds(100));
@@ -316,4 +345,4 @@ internal static class AssistantClassementSuggestionsLivres
         int Score);
 }
 
-internal sealed record SuggestionAvecScore(SuggestionLivreDto? Suggestion, int ScoreFournisseur);
+public sealed record SuggestionAvecScore(SuggestionLivreDto? Suggestion, int ScoreFournisseur);

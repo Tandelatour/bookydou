@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'EB Garamond';
-  src: url('/fonts/EBGaramond-Regular.ttf') format('truetype');
+  src: url('/fonts/EBGaramond-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -116,7 +116,7 @@
 html {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: 7rem;
 }
@@ -138,7 +138,8 @@ body {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow-x: hidden;
+  min-height: 100svh;
+  overflow-x: clip;
   color: var(--ink);
   background:
     radial-gradient(circle at top left, var(--ambient-gold), transparent 28%),
@@ -149,7 +150,7 @@ body {
 #root {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 * {

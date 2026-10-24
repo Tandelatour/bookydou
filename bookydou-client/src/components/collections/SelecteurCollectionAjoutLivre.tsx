@@ -1,6 +1,6 @@
 import { Alert, Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core'
 import { CircleAlert, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CollectionDto, CreerCollectionDto } from '../../dto/collections/CollectionDto'
 import {
@@ -29,6 +29,10 @@ function SelecteurCollectionAjoutLivre({
     description: '',
   })
 
+  const collectionIdCouranteRef = useRef(collectionIdInitiale)
+  collectionIdCouranteRef.current = collectionIdInitiale
+
+  // Les collections sont chargées une seule fois : changer de collection ne relance pas le chargement.
   useEffect(() => {
     async function chargerCollections() {
       setEstEnChargement(true)
@@ -37,14 +41,17 @@ function SelecteurCollectionAjoutLivre({
         const collectionsChargees = await listerCollections()
         setCollections(collectionsChargees)
 
-        const collectionSelectionnee = collectionIdInitiale
-          && collectionsChargees.some((collection) => collection.collectionId === collectionIdInitiale)
-          ? collectionIdInitiale
-          : collectionsChargees.find((collection) => collection.estParDefaut)?.collectionId
-            ?? collectionsChargees[0]?.collectionId
-            ?? null
+        const collectionIdCourante = collectionIdCouranteRef.current
+        const collectionCouranteValide = collectionIdCourante !== null
+          && collectionsChargees.some((collection) => collection.collectionId === collectionIdCourante)
 
-        onCollectionIdChange(collectionSelectionnee)
+        if (!collectionCouranteValide) {
+          onCollectionIdChange(
+            collectionsChargees.find((collection) => collection.estParDefaut)?.collectionId
+              ?? collectionsChargees[0]?.collectionId
+              ?? null,
+          )
+        }
       }
       catch (erreur) {
         setMessageErreur(
@@ -59,7 +66,7 @@ function SelecteurCollectionAjoutLivre({
     }
 
     void chargerCollections()
-  }, [collectionIdInitiale, onCollectionIdChange, t])
+  }, [onCollectionIdChange, t])
 
   async function creerNouvelleCollection(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()

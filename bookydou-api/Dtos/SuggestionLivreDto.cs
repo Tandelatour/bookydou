@@ -24,5 +24,5 @@ public sealed class SuggestionLivreDto
 
     public string? Langue { get; init; }
 
-    public bool EstAjoutable => !string.IsNullOrWhiteSpace(Isbn);
+    public bool EstAjoutable => !string.IsNullOrWhiteSpace(Titre);
 }

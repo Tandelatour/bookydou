@@ -66,10 +66,79 @@ public sealed class ServiceRechercheLivresBnf
                 donneesNotices.Count == 0 ? "NoticeIncomplete" : null));
     }
 
-    private static SuggestionLivreDto? ConstruireSuggestion(XElement notice, string isbn)
+    // Recherche par mots dans le catalogue de la BnF, limitée aux livres imprimés. La BnF ne trie pas par pertinence :
+    // on demande à la fois les titres contenant tous les mots et les notices où chaque mot est dans le titre ou l'auteur,
+    // puis le classement de l'application fait le tri.
+    public async Task<ResultatRechercheBnfTexte> RechercherParTexteAsync(
+        string terme,
+        int nombreMax,
+        CancellationToken cancellationToken)
+    {
+        var mots = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(terme).Take(6).ToArray();
+        var termeNettoye = string.Join(' ', mots);
+        if (mots.Length == 0)
+        {
+            return new ResultatRechercheBnfTexte([], new DiagnosticRechercheLivres("BnF", termeNettoye, null, true, 0, 0, null));
+        }
+
+        var nombreNotices = Math.Clamp(nombreMax, 5, 20);
+        var requeteTitre = $"bib.title all \"{termeNettoye}\"";
+        var requeteTitreOuAuteur = string.Join(" and ", mots.Select(mot => $"(bib.title all \"{mot}\" or bib.author all \"{mot}\")"));
+        var reponses = await Task.WhenAll(
+            RecupererXmlAsync(ConstruireUrlRecherche(requeteTitre, nombreNotices), cancellationToken),
+            RecupererXmlAsync(ConstruireUrlRecherche(requeteTitreOuAuteur, nombreNotices), cancellationToken));
+
+        if (reponses.All(reponse => reponse.CodeStatutHttp.HasValue || reponse.Document is null))
+        {
+            return new ResultatRechercheBnfTexte(
+                [],
+                new DiagnosticRechercheLivres("BnF", termeNettoye, reponses[0].CodeStatutHttp, false, 0, 0, null));
+        }
+
+        var donneesNotices = reponses
+            .Where(reponse => reponse.Document is not null)
+            .SelectMany(reponse => reponse.Document!.Descendants(NamespaceSr + "recordData").Elements())
+            .ToList();
+        var suggestions = donneesNotices
+            .Where(EstLivreImprime)
+            .Select(notice => ConstruireSuggestion(notice, ChoisirIsbn(Valeurs(notice, "identifier"))))
+            .OfType<SuggestionLivreDto>()
+            .ToList();
+
+        return new ResultatRechercheBnfTexte(
+            suggestions,
+            new DiagnosticRechercheLivres("BnF", termeNettoye, null, true, donneesNotices.Count, suggestions.Count, null));
+    }
+
+    private static string ConstruireUrlRecherche(string requete, int nombreNotices)
+    {
+        return "https://catalogue.bnf.fr/api/SRU"
+            + $"?version=1.2&operation=searchRetrieve&query={Uri.EscapeDataString($"({requete}) and bib.doctype any \"a\"")}"
+            + $"&maximumRecords={nombreNotices}&recordSchema=dublincore";
+    }
+
+    private static bool EstLivreImprime(XElement notice)
+    {
+        return Valeurs(notice, "type").Any(type =>
+            type.Equals("texte imprimé", StringComparison.OrdinalIgnoreCase)
+            || type.Equals("printed text", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string? ChoisirIsbn(IEnumerable<string> identifiants)
+    {
+        return identifiants
+            .Where(identifiant => identifiant.StartsWith("ISBN", StringComparison.OrdinalIgnoreCase))
+            .Select(identifiant => ValidationIsbn.Normaliser(identifiant[4..]))
+            .Where(ValidationIsbn.EstValide)
+            .OrderByDescending(isbn => isbn.Length)
+            .FirstOrDefault();
+    }
+
+    private static SuggestionLivreDto? ConstruireSuggestion(XElement notice, string? isbn)
     {
         var identifiants = Valeurs(notice, "identifier");
-        if (!identifiants.Any(identifiant => ValidationIsbn.Normaliser(identifiant).Contains(isbn, StringComparison.Ordinal)))
+        if (isbn is not null
+            && !identifiants.Any(identifiant => ValidationIsbn.Normaliser(identifiant).Contains(isbn, StringComparison.Ordinal)))
         {
             return null;
         }
@@ -88,20 +157,9 @@ public sealed class ServiceRechercheLivresBnf
             Titre = NettoyerTitre(titre),
             AuteurTexte = NettoyerAuteur(auteur),
             Editeur = NettoyerEditeur(Valeurs(notice, "publisher").FirstOrDefault()),
-            ImageUrl = ConstruireUrlImage(identifiants, isbn),
             DatePublication = ParserDate(Valeurs(notice, "date").FirstOrDefault()),
             Langue = Valeurs(notice, "language").FirstOrDefault(),
         };
-    }
-
-    private static string ConstruireUrlImage(IReadOnlyCollection<string> identifiants, string isbn)
-    {
-        var ark = identifiants.FirstOrDefault(identifiant =>
-            identifiant.StartsWith("ark:/", StringComparison.OrdinalIgnoreCase));
-
-        return ark is not null
-            ? $"https://openapi.bnf.fr/couverture/image/image/recupererImage?idArk={Uri.EscapeDataString(ark)}&couverture=1"
-            : $"https://openapi.bnf.fr/couverture/image/image/recupererImage?ISBN={isbn}&couverture=1";
     }
 
     private async Task<ResultatXml> RecupererXmlAsync(string url, CancellationToken cancellationToken)
@@ -187,4 +245,8 @@ public sealed class ServiceRechercheLivresBnf
 
 public sealed record ResultatRechercheBnf(
     SuggestionLivreDto? Suggestion,
+    DiagnosticRechercheLivres Diagnostic);
+
+public sealed record ResultatRechercheBnfTexte(
+    IReadOnlyList<SuggestionLivreDto> Suggestions,
     DiagnosticRechercheLivres Diagnostic);

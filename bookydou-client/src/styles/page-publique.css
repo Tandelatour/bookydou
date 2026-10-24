@@ -373,7 +373,7 @@
   justify-content: flex-start;
 }
 
-@media (max-width: 576px) {
+@media (max-width: 36rem) {
   .page-publique-main {
     padding-top: 24px;
     padding-bottom: 48px;
@@ -410,7 +410,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
   .connexion-page-main {
     align-items: flex-start;
     justify-content: flex-start;
@@ -459,7 +459,7 @@
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 36rem) {
   .connexion-page-main {
     padding-top: 0.75rem;
     padding-bottom: 2rem;

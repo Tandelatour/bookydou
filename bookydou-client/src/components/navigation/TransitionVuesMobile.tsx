@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import NavigationMobile from './NavigationMobile'
+import { useFinEcranDemarrage } from '../../hooks/useFinEcranDemarrage'
 
 export type ContexteTransitionVueMobile = {
   classeTransitionVue: string
@@ -9,6 +10,7 @@ export type ContexteTransitionVueMobile = {
 
 function TransitionVuesMobile() {
   const location = useLocation()
+  useFinEcranDemarrage()
   const dernierIndexHistorique = useRef<number | null>(null)
   const dernierePositionNavigation = useRef<number | null>(null)
   const indexHistorique = lireIndexHistorique()

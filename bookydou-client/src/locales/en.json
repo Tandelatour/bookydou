@@ -51,6 +51,7 @@
         "delete": "Delete collection",
         "leave": "Leave collection",
         "leaveConfirm": "Do you want to leave this shared collection?",
+        "confirmCancel": "Cancel",
         "profileSettings": "Open my profile"
     },
     "roles": {
@@ -466,6 +467,7 @@
                   },
     "session":  {
                     "restoreError":  "Your sign-in could not be verified. Your data is preserved.",
+                    "accountChanged":  "The account changed while loading.",
                     "retry":  "Try again"
                 },
     "profile":  {
@@ -598,7 +600,9 @@
                              "markUnread":  "Mark as to read",
                              "addToCollection":  "Add to a collection",
                              "removeFromCollection":  "Remove from collection",
-                             "removeConfirm":  "Remove {{count}} book(s) from this collection?",
+                             "tableLabel":  "Books in the collection",
+                             "removeConfirm_one":  "Remove this book from the collection?",
+                             "removeConfirm_other":  "Remove {{count}} books from the collection?",
                              "displayMode":  "Display",
                              "displayHint":  "Use the list to scan quickly or switch to cards to browse your covers.",
                              "listView":  "List",
@@ -626,6 +630,8 @@
                              "tableTextSize":  "Text size",
                              "standardTextSize":  "Standard",
                              "largeTextSize":  "Large",
+                             "extraLargeTextSize":  "Extra large",
+                             "resizeColumn":  "Drag to adjust the width, double-click to restore the original width",
                              "comfortDensity":  "Comfortable",
                              "compactDensity":  "Compact",
                              "denseDensity":  "Dense",
@@ -731,6 +737,7 @@
                               },
                   "searchMissingTerm":  "Enter an ISBN, a title, or an author before searching.",
                   "searchMissingIsbn":  "Enter an ISBN before searching.",
+                  "searchInvalidIsbn":  "This {{count}}-digit number is not a valid ISBN. An ISBN has 10 or 13 digits: check it, or search by title.",
                   "searchError":  "Unable to perform the book search.",
                   "searchFoundExisting":  "Already in your library",
                   "searchPrefilled":  "The form has been prefilled.",
@@ -758,7 +765,14 @@
                   "addToCollectionError":  "Unable to add the book to the collection.",
                   "openExisting":  "Open book",
                   "addExistingToCollection":  "Add to collection",
+                  "addAndContinue":  "Add and continue",
+                  "addedConfirmation":  "“{{titre}}” has been added.",
+                  "viewCollection":  "View collection",
+                  "coverUploadError":  "The book was added, but its cover could not be saved.",
+                  "moreDetails":  "More details",
                   "suggestionsTitle":  "Results",
+                  "showMoreResults_one":  "Show 1 more result",
+                  "showMoreResults_other":  "Show {{count}} more results",
                   "chooseSuggestion":  "Use this result",
                   "completeManually":  "Complete manually",
                   "fields":  {
@@ -768,10 +782,12 @@
                                  "editeur":  "Publisher",
                                  "editionNom":  "Edition",
                                  "tome":  "Volume",
-                                 "imageUrl":  "Image URL",
+                                 "imageUrl":  "Link to a cover image",
                                  "imageUpload":  "Upload a cover",
                                  "imageUploadPlaceholder":  "Choose a JPG, PNG or WebP image",
                                  "datePublication":  "Publication date",
+                                 "anneePublication":  "Publication year",
+                                 "isbnOptional":  "ISBN (optional)",
                                  "note":  "Rating",
                                  "description":  "Description"
                              },

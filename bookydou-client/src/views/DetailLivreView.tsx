@@ -91,7 +91,7 @@ function DetailLivreView() {
                     </Button>
                   )}
                 </Group>
-                <Text className="espace-utilisateur-meta">{livre.isbn}</Text>
+                {livre.isbn ? <Text className="espace-utilisateur-meta">{livre.isbn}</Text> : null}
                 <Text className="espace-utilisateur-texte">{livre.description || t('bookDetail.noDescription')}</Text>
                 <Text className="espace-utilisateur-texte">
                   {t('bookDetail.publisher')}: {livre.editeur || t('bookDetail.notProvided')}

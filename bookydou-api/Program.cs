@@ -70,10 +70,20 @@ builder.Services
 
                 using var portee = contexte.HttpContext.RequestServices.CreateScope();
                 var baseDeDonnees = portee.ServiceProvider.GetRequiredService<BookydouDbContext>();
-                var utilisateurId = await baseDeDonnees.Utilisateurs
-                    .Where(utilisateur => utilisateur.FirebaseUid == firebaseUid && utilisateur.DateSuppression == null)
-                    .Select(utilisateur => (int?)utilisateur.UtilisateurId)
-                    .SingleOrDefaultAsync(contexte.HttpContext.RequestAborted);
+                int? utilisateurId;
+                try
+                {
+                    utilisateurId = await baseDeDonnees.Utilisateurs
+                        .Where(utilisateur => utilisateur.FirebaseUid == firebaseUid && utilisateur.DateSuppression == null)
+                        .Select(utilisateur => (int?)utilisateur.UtilisateurId)
+                        .SingleOrDefaultAsync(contexte.HttpContext.RequestAborted);
+                }
+                catch (OperationCanceledException) when (contexte.HttpContext.RequestAborted.IsCancellationRequested)
+                {
+                    // Le navigateur a abandonné la requête : inutile de poursuivre l'authentification.
+                    contexte.Fail("Requête abandonnée par le client.");
+                    return;
+                }
 
                 if (utilisateurId.HasValue)
                 {
@@ -100,6 +110,8 @@ builder.Services.AddScoped<ServiceGestionCollections>();
 builder.Services.AddScoped<ServiceAutorisationCollections>();
 builder.Services.AddScoped<ServiceLivresCollection>();
 builder.Services.AddSingleton<JournalRechercheLivres>();
+builder.Services.AddScoped<ServiceRechercheLivresLocale>();
+builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient =>
 {
     httpClient.Timeout = TimeSpan.FromSeconds(15);

@@ -1,6 +1,6 @@
 export type CollectionLivreDto = {
   livreId: number
-  isbn: string
+  isbn: string | null
   titre: string
   auteurTexte: string
   description: string | null

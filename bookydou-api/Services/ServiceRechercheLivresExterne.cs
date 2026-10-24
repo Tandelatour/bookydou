@@ -2,6 +2,7 @@ using System.Text.Json;
 using Bookydou.Api.Configuration;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Validations;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
 namespace Bookydou.Api.Services;
@@ -9,6 +10,8 @@ namespace Bookydou.Api.Services;
 public sealed class ServiceRechercheLivresExterne
 {
     private static readonly TimeSpan DelaiMaxRequeteExterne = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan DureeMemorisationResultats = TimeSpan.FromHours(12);
+    private const int ScoreFournisseurBnfTexte = 100;
     private static readonly JsonSerializerOptions OptionsJson = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -16,21 +19,25 @@ public sealed class ServiceRechercheLivresExterne
 
     private readonly HttpClient _httpClient;
     private readonly ServiceRechercheLivresBnf _serviceRechercheLivresBnf;
+    private readonly IMemoryCache _memoire;
     private readonly FournisseurLivresOptions _options;
 
     public ServiceRechercheLivresExterne(
         HttpClient httpClient,
         ServiceRechercheLivresBnf serviceRechercheLivresBnf,
+        IMemoryCache memoire,
         IOptions<FournisseurLivresOptions> options)
     {
         _httpClient = httpClient;
         _serviceRechercheLivresBnf = serviceRechercheLivresBnf;
+        _memoire = memoire;
         _options = options.Value;
     }
 
     public async Task<ResultatRechercheLivresExternes> RechercherSuggestionsAsync(
         string termeRecherche,
         bool estAutocompletion,
+        IReadOnlyList<SuggestionAvecScore> suggestionsLocales,
         CancellationToken cancellationToken)
     {
         var terme = termeRecherche.Trim();
@@ -38,70 +45,117 @@ public sealed class ServiceRechercheLivresExterne
         var nombreMax = estAutocompletion
             ? Math.Clamp(_options.NombreResultatsAutocompletion, 4, 12)
             : Math.Clamp(_options.NombreResultatsMax, 10, 50);
-        var variantes = AssistantClassementSuggestionsLivres
-            .ConstruireVariantesRecherche(terme, estRechercheParIsbn, !estAutocompletion)
-            .ToList();
-
-        var resultatsOpenLibrary = await Task.WhenAll(variantes.Select(variante =>
-            RecupererSuggestionsOpenLibraryAsync(variante, terme, estRechercheParIsbn, nombreMax, cancellationToken)));
-        var suggestions = resultatsOpenLibrary.SelectMany(resultat => resultat.Suggestions).ToList();
-
-        ResultatRechercheExterne[] resultatsGoogleBooks = [];
-        if (!string.IsNullOrWhiteSpace(_options.ApiKey) && !string.IsNullOrWhiteSpace(_options.BaseUrl))
-        {
-            resultatsGoogleBooks = await Task.WhenAll(variantes.Select(variante =>
-                RecupererSuggestionsGoogleBooksAsync(variante, terme, estRechercheParIsbn, nombreMax, cancellationToken)));
-            suggestions.AddRange(resultatsGoogleBooks.SelectMany(resultat => resultat.Suggestions));
-        }
-
-        var diagnosticsAdditionnels = new List<DiagnosticRechercheLivres>();
-        if (estRechercheParIsbn && suggestions.Count == 0)
-        {
-            var resultatBnf = await _serviceRechercheLivresBnf.RechercherParIsbnAsync(terme, cancellationToken);
-            diagnosticsAdditionnels.Add(resultatBnf.Diagnostic);
-            if (resultatBnf.Suggestion is not null)
-            {
-                suggestions.Add(new SuggestionAvecScore(resultatBnf.Suggestion, 220));
-            }
-        }
+        var fournisseurs = await RecupererSuggestionsFournisseursAsync(
+            terme, estAutocompletion, estRechercheParIsbn, nombreMax, cancellationToken);
+        var diagnostics = AssistantDiagnosticsRechercheLivres.ConstruireDiagnostics(
+            fournisseurs.Resultats,
+            GoogleBooksEstConfigure(),
+            fournisseurs.DiagnosticsAdditionnels);
 
         var suggestionsClassees = AssistantClassementSuggestionsLivres.ClasserSuggestions(
-            suggestions,
+            suggestionsLocales.Concat(fournisseurs.Suggestions),
             terme,
             nombreMax,
             _options.LanguePrioritaire,
             out var estConfiant);
         if (suggestionsClassees.Count > 0)
         {
-            return new ResultatRechercheLivresExternes(
-                suggestionsClassees,
-                estConfiant,
-                ConstruireDiagnostics(
-                    resultatsOpenLibrary.Concat(resultatsGoogleBooks),
-                    GoogleBooksEstConfigure(),
-                    diagnosticsAdditionnels));
+            return new ResultatRechercheLivresExternes(suggestionsClassees, estConfiant, diagnostics);
         }
 
-        var resultatsTousFournisseurs = resultatsOpenLibrary.Concat(resultatsGoogleBooks).ToList();
-        if (resultatsTousFournisseurs.Any(resultat => resultat.EstInterrogeAvecSucces))
+        if (fournisseurs.AuMoinsUneSourceARepondu)
         {
-            return new ResultatRechercheLivresExternes(
-                [],
-                false,
-                ConstruireDiagnostics(resultatsTousFournisseurs, GoogleBooksEstConfigure(), diagnosticsAdditionnels));
+            return new ResultatRechercheLivresExternes([], false, diagnostics);
         }
 
-        throw ConstruireErreurPrioritaire(
-            resultatsTousFournisseurs.Select(resultat => resultat.CodeStatutHttp).FirstOrDefault(code => code.HasValue),
-            resultatsTousFournisseurs.Select(resultat => resultat.CodeStatutHttp).Skip(1).FirstOrDefault(code => code.HasValue),
-            ConstruireDiagnostics(resultatsTousFournisseurs, GoogleBooksEstConfigure(), diagnosticsAdditionnels));
+        throw AssistantDiagnosticsRechercheLivres.ConstruireErreurPrioritaire(
+            fournisseurs.Resultats.Select(resultat => resultat.CodeStatutHttp).FirstOrDefault(code => code.HasValue),
+            fournisseurs.Resultats.Select(resultat => resultat.CodeStatutHttp).Skip(1).FirstOrDefault(code => code.HasValue),
+            diagnostics);
+    }
+
+    // Interroge Open Library, Google Books et, pour une recherche complète par mots, la BnF, en parallèle.
+    // Les réponses sont mémorisées quelques heures pour ne pas redemander la même recherche aux services extérieurs.
+    private async Task<ResultatFournisseurs> RecupererSuggestionsFournisseursAsync(
+        string terme,
+        bool estAutocompletion,
+        bool estRechercheParIsbn,
+        int nombreMax,
+        CancellationToken cancellationToken)
+    {
+        var cleMemoire = $"recherche-livres:{(estAutocompletion ? "suggestion" : "complete")}:{OutilsRechercheTexteLivres.NormaliserTexte(terme)}";
+        if (_memoire.TryGetValue(cleMemoire, out ResultatFournisseurs? resultatMemorise) && resultatMemorise is not null)
+        {
+            return resultatMemorise;
+        }
+
+        var variantes = AssistantClassementSuggestionsLivres
+            .ConstruireVariantesRecherche(terme, estRechercheParIsbn, !estAutocompletion)
+            .ToList();
+        var tacheBnf = !estAutocompletion && !estRechercheParIsbn
+            ? _serviceRechercheLivresBnf.RechercherParTexteAsync(terme, nombreMax, cancellationToken)
+            : null;
+        // Pour une édition française, la BnF donne l'éditeur et la date exacts : elle est interrogée d'office.
+        var tacheBnfIsbn = estRechercheParIsbn && EstIsbnEditionFrancaise(terme)
+            ? _serviceRechercheLivresBnf.RechercherParIsbnAsync(terme, cancellationToken)
+            : null;
+        var tachesOpenLibrary = Task.WhenAll(variantes.Select(variante =>
+            RecupererSuggestionsOpenLibraryAsync(variante, terme, estRechercheParIsbn, nombreMax, cancellationToken)));
+        var tachesGoogleBooks = GoogleBooksEstConfigure()
+            ? Task.WhenAll(variantes.Select(variante =>
+                RecupererSuggestionsGoogleBooksAsync(variante, terme, estRechercheParIsbn, nombreMax, cancellationToken)))
+            : Task.FromResult(Array.Empty<ResultatRechercheExterne>());
+
+        var resultats = (await tachesOpenLibrary).Concat(await tachesGoogleBooks).ToList();
+        var suggestions = resultats.SelectMany(resultat => resultat.Suggestions).ToList();
+        var diagnosticsAdditionnels = new List<DiagnosticRechercheLivres>();
+
+        if (tacheBnf is not null)
+        {
+            var resultatBnf = await tacheBnf;
+            diagnosticsAdditionnels.Add(resultatBnf.Diagnostic);
+            suggestions.AddRange(resultatBnf.Suggestions.Select(suggestion => new SuggestionAvecScore(suggestion, ScoreFournisseurBnfTexte)));
+        }
+
+        if (estRechercheParIsbn && (tacheBnfIsbn is not null || suggestions.Count == 0))
+        {
+            var resultatBnf = await (tacheBnfIsbn ?? _serviceRechercheLivresBnf.RechercherParIsbnAsync(terme, cancellationToken));
+            diagnosticsAdditionnels.Add(resultatBnf.Diagnostic);
+            if (resultatBnf.Suggestion is not null)
+            {
+                suggestions.Add(new SuggestionAvecScore(resultatBnf.Suggestion, 260));
+            }
+        }
+
+        var resultatFournisseurs = new ResultatFournisseurs(suggestions, resultats, diagnosticsAdditionnels);
+        if (resultatFournisseurs.AuMoinsUneSourceARepondu)
+        {
+            _memoire.Set(cleMemoire, resultatFournisseurs, DureeMemorisationResultats);
+        }
+
+        return resultatFournisseurs;
+    }
+
+    private static bool EstIsbnEditionFrancaise(string terme)
+    {
+        var isbn = ValidationIsbn.Normaliser(terme);
+        return isbn.StartsWith("9782", StringComparison.Ordinal)
+            || isbn.StartsWith("97910", StringComparison.Ordinal)
+            || (isbn.Length == 10 && isbn.StartsWith('2'));
     }
 
     private async Task<ResultatRechercheExterne> RecupererSuggestionsGoogleBooksAsync(
         string termeRequete, string termeRecherche, bool estRechercheParIsbn, int nombreMax, CancellationToken cancellationToken)
     {
-        var corps = await RecupererReponseJsonAsync<GoogleBooksResponse>(
-            ConstruireUrlRechercheGoogleBooks(termeRequete, estRechercheParIsbn, nombreMax), cancellationToken);
+        var urlGoogleBooks = ConstruireUrlRechercheGoogleBooks(termeRequete, estRechercheParIsbn, nombreMax);
+        var corps = await RecupererReponseJsonAsync<GoogleBooksResponse>(urlGoogleBooks, cancellationToken);
+
+        // Google Books renvoie régulièrement des pannes passagères (500, 503) : une seconde tentative suffit souvent.
+        if (corps.CodeStatutHttp is 500 or 503)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(400), cancellationToken);
+            corps = await RecupererReponseJsonAsync<GoogleBooksResponse>(urlGoogleBooks, cancellationToken);
+        }
 
         if (corps.CodeStatutHttp.HasValue || corps.Corps?.Items is null)
         {
@@ -253,82 +307,23 @@ public sealed class ServiceRechercheLivresExterne
         return $"https://openlibrary.org/search.json?q={Uri.EscapeDataString(q)}&limit={limite}&fields={Uri.EscapeDataString(champsRecherche)}";
     }
 
-    private static ErreurRechercheLivresExterneException ConstruireErreurPrioritaire(
-        int? codeOpenLibrary,
-        int? codeGoogle,
-        IReadOnlyList<DiagnosticRechercheLivres> diagnostics)
-    {
-        if (codeOpenLibrary.HasValue)
-        {
-            return new ErreurRechercheLivresExterneException(ConstruireMessageErreurOpenLibrary(codeOpenLibrary.Value), codeOpenLibrary.Value, diagnostics);
-        }
-
-        var codeGoogleBooks = codeGoogle ?? 503;
-        return new ErreurRechercheLivresExterneException(ConstruireMessageErreurGoogleBooks(codeGoogleBooks), codeGoogleBooks, diagnostics);
-    }
-
-    private static IReadOnlyList<DiagnosticRechercheLivres> ConstruireDiagnostics(
-        IEnumerable<ResultatRechercheExterne> resultats,
-        bool googleBooksEstConfigure,
-        IEnumerable<DiagnosticRechercheLivres> diagnosticsAdditionnels)
-    {
-        var diagnostics = resultats
-            .Select(resultat => new DiagnosticRechercheLivres(
-                resultat.Fournisseur,
-                resultat.TermeRequete,
-                resultat.CodeStatutHttp,
-                resultat.EstInterrogeAvecSucces,
-                resultat.NombreResultatsRecus,
-                resultat.Suggestions.Count,
-                null))
-            .ToList();
-
-        diagnostics.AddRange(diagnosticsAdditionnels);
-
-        if (!googleBooksEstConfigure)
-        {
-            diagnostics.Add(new DiagnosticRechercheLivres(
-                "GoogleBooks",
-                null,
-                null,
-                false,
-                0,
-                0,
-                "NonConfigure"));
-        }
-
-        return diagnostics;
-    }
-
     private bool GoogleBooksEstConfigure()
     {
         return !string.IsNullOrWhiteSpace(_options.ApiKey)
             && !string.IsNullOrWhiteSpace(_options.BaseUrl);
     }
 
-    private static string ConstruireMessageErreurOpenLibrary(int codeStatutHttp) => codeStatutHttp switch
-    {
-        429 => "Open Library limite temporairement les recherches. Réessayez dans quelques instants.",
-        502 or 503 or 504 => "Open Library est temporairement indisponible. Réessayez dans quelques instants.",
-        _ => "La recherche Open Library n'a pas pu aboutir pour le moment.",
-    };
-
-    private static string ConstruireMessageErreurGoogleBooks(int codeStatutHttp) => codeStatutHttp switch
-    {
-        401 or 403 => "La clé Google Books est refusée. Vérifiez sa configuration.",
-        429 => "Google Books limite temporairement les recherches. Réessayez dans quelques instants.",
-        502 or 503 or 504 => "Google Books est temporairement indisponible. Réessayez dans quelques instants.",
-        _ => "La recherche Google Books n'a pas pu aboutir pour le moment.",
-    };
-
-    private sealed record ResultatRechercheExterne(
-        string Fournisseur,
-        string TermeRequete,
-        IReadOnlyList<SuggestionAvecScore> Suggestions,
-        int? CodeStatutHttp,
-        bool EstInterrogeAvecSucces,
-        int NombreResultatsRecus);
     private sealed record ResultatReponseJson<T>(T? Corps, int? CodeStatutHttp);
+
+    private sealed record ResultatFournisseurs(
+        IReadOnlyList<SuggestionAvecScore> Suggestions,
+        IReadOnlyList<ResultatRechercheExterne> Resultats,
+        IReadOnlyList<DiagnosticRechercheLivres> DiagnosticsAdditionnels)
+    {
+        public bool AuMoinsUneSourceARepondu =>
+            Resultats.Any(resultat => resultat.EstInterrogeAvecSucces)
+            || DiagnosticsAdditionnels.Any(diagnostic => diagnostic.EstInterrogeAvecSucces);
+    }
 }
 
 public sealed record ResultatRechercheLivresExternes(

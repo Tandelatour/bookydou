@@ -4,9 +4,8 @@ namespace Bookydou.Api.Dtos;
 
 public sealed class CreerLivreDto
 {
-    [Required(ErrorMessage = "L'ISBN est obligatoire.")]
-    [StringLength(32, MinimumLength = 10, ErrorMessage = "L'ISBN est invalide.")]
-    public string Isbn { get; init; } = string.Empty;
+    [StringLength(32, ErrorMessage = "L'ISBN est invalide.")]
+    public string? Isbn { get; init; }
 
     [Required(ErrorMessage = "Le titre est obligatoire.")]
     [StringLength(255, MinimumLength = 1, ErrorMessage = "Le titre est invalide.")]
@@ -24,7 +23,7 @@ public sealed class CreerLivreDto
     [StringLength(150, ErrorMessage = "Le nom de l'édition ne doit pas dépasser 150 caractères.")]
     public string? EditionNom { get; init; }
 
-    [StringLength(120, ErrorMessage = "Le tome ne doit pas dÃ©passer 120 caractÃ¨res.")]
+    [StringLength(120, ErrorMessage = "Le tome ne doit pas dépasser 120 caractères.")]
     public string? Tome { get; init; }
 
     [StringLength(500, ErrorMessage = "L'URL de l'image ne doit pas dépasser 500 caractères.")]

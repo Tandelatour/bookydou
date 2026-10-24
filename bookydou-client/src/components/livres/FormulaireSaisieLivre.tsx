@@ -1,7 +1,10 @@
-import { Button, FileInput, NumberInput, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
-import type { Dispatch, FormEvent, SetStateAction } from 'react'
+import { Button, Collapse, FileInput, Group, NumberInput, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { ChevronDown } from 'lucide-react'
+import { useRef, useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CreerLivreDto } from '../../dto/livres/LivreDto'
+import { extraireAnneePublication, remplacerAnneePublication } from '../../utils/livres'
 import CouvertureLivre from './CouvertureLivre'
 
 type FormulaireSaisieLivreProps = {
@@ -10,7 +13,7 @@ type FormulaireSaisieLivreProps = {
   estPreRempli: boolean
   imageCouverture: File | null
   onImageCouvertureChange: (image: File | null) => void
-  onSoumettre: (event: FormEvent<HTMLFormElement>) => Promise<void>
+  onSoumettre: (continuer: boolean) => Promise<void>
   onValeursChange: Dispatch<SetStateAction<CreerLivreDto>>
   valeurs: CreerLivreDto
 }
@@ -26,25 +29,39 @@ function FormulaireSaisieLivre({
   valeurs,
 }: FormulaireSaisieLivreProps) {
   const { t } = useTranslation()
-  const descriptionSaisieManuelle = t('books.manualDescription').trim()
+  const [detailsOuverts, setDetailsOuverts] = useState(false)
+  const continuerApresAjoutRef = useRef(false)
+  const anneePublication = extraireAnneePublication(valeurs.datePublication)
 
   function mettreAJourChampTexte(cle: keyof CreerLivreDto, valeur: string) {
     onValeursChange((precedentes) => ({ ...precedentes, [cle]: valeur }))
   }
 
+  function champTexte(cle: keyof CreerLivreDto, libelle: string, obligatoire = false) {
+    return (
+      <TextInput
+        label={libelle}
+        value={String(valeurs[cle] ?? '')}
+        onChange={(event) => {
+          mettreAJourChampTexte(cle, event.currentTarget.value)
+        }}
+        radius="xl"
+        required={obligatoire}
+      />
+    )
+  }
+
   return (
     <form
       onSubmit={(event) => {
-        void onSoumettre(event)
+        event.preventDefault()
+        void onSoumettre(continuerApresAjoutRef.current)
       }}
     >
       <Stack gap="md">
         <Title order={2} className="espace-utilisateur-titre">
           {t('books.manualTitle')}
         </Title>
-        {descriptionSaisieManuelle ? (
-          <Text className="espace-utilisateur-meta">{descriptionSaisieManuelle}</Text>
-        ) : null}
         {estPreRempli ? (
           <Text className="ajout-livre-sous-titre">{t('books.manualEditableHint')}</Text>
         ) : null}
@@ -64,97 +81,11 @@ function FormulaireSaisieLivre({
         ) : null}
 
         <div className="ajout-livre-formulaire-grille">
-          <TextInput
-            label={t('books.fields.isbn')}
-            value={valeurs.isbn}
-            onChange={(event) => {
-              mettreAJourChampTexte('isbn', event.currentTarget.value)
-            }}
-            radius="xl"
-            required
-          />
-          <TextInput
-            label={t('books.fields.titre')}
-            value={valeurs.titre}
-            onChange={(event) => {
-              mettreAJourChampTexte('titre', event.currentTarget.value)
-            }}
-            radius="xl"
-            required
-          />
-          <TextInput
-            label={t('books.fields.auteurTexte')}
-            value={valeurs.auteurTexte}
-            onChange={(event) => {
-              mettreAJourChampTexte('auteurTexte', event.currentTarget.value)
-            }}
-            radius="xl"
-            required
-          />
-          <TextInput
-            label={t('books.fields.editeur')}
-            value={valeurs.editeur}
-            onChange={(event) => {
-              mettreAJourChampTexte('editeur', event.currentTarget.value)
-            }}
-            radius="xl"
-          />
-          <TextInput
-            label={t('books.fields.editionNom')}
-            value={valeurs.editionNom}
-            onChange={(event) => {
-              mettreAJourChampTexte('editionNom', event.currentTarget.value)
-            }}
-            radius="xl"
-          />
-          <TextInput
-            label={t('books.fields.tome')}
-            value={valeurs.tome}
-            onChange={(event) => {
-              mettreAJourChampTexte('tome', event.currentTarget.value)
-            }}
-            radius="xl"
-          />
-          <TextInput
-            label={t('books.fields.imageUrl')}
-            value={valeurs.imageUrl}
-            onChange={(event) => {
-              mettreAJourChampTexte('imageUrl', event.currentTarget.value)
-            }}
-            radius="xl"
-          />
-          <TextInput
-            label={t('books.fields.datePublication')}
-            value={valeurs.datePublication}
-            onChange={(event) => {
-              mettreAJourChampTexte('datePublication', event.currentTarget.value)
-            }}
-            radius="xl"
-          />
-          <NumberInput
-            label={t('books.fields.note')}
-            value={valeurs.note ?? undefined}
-            onChange={(value) => {
-              onValeursChange((precedentes) => ({
-                ...precedentes,
-                note: typeof value === 'number' ? value : null,
-              }))
-            }}
-            min={0}
-            max={5}
-            radius="xl"
-          />
+          {champTexte('titre', t('books.fields.titre'), true)}
+          {champTexte('auteurTexte', t('books.fields.auteurTexte'), true)}
+          {champTexte('tome', t('books.fields.tome'))}
+          {champTexte('isbn', t('books.fields.isbnOptional'))}
         </div>
-
-        <Textarea
-          label={t('books.fields.description')}
-          value={valeurs.description}
-          onChange={(event) => {
-            mettreAJourChampTexte('description', event.currentTarget.value)
-          }}
-          minRows={6}
-          radius="xl"
-        />
 
         <FileInput
           label={t('books.fields.imageUpload')}
@@ -166,9 +97,94 @@ function FormulaireSaisieLivre({
           radius="xl"
         />
 
-        <Button type="submit" radius="xl" color="forest" loading={estEnCoursCreation}>
-          {collectionId ? t('books.createAndAdd') : t('books.createAction')}
+        <Button
+          variant="subtle"
+          color="forest"
+          radius="xl"
+          className="ajout-livre-bouton-details"
+          rightSection={<ChevronDown size={16} aria-hidden="true" className={detailsOuverts ? 'ajout-livre-chevron-ouvert' : undefined} />}
+          aria-expanded={detailsOuverts}
+          onClick={() => setDetailsOuverts((ouverts) => !ouverts)}
+        >
+          {t('books.moreDetails')}
         </Button>
+
+        <Collapse expanded={detailsOuverts}>
+          <Stack gap="md">
+            <div className="ajout-livre-formulaire-grille">
+              {champTexte('editeur', t('books.fields.editeur'))}
+              {champTexte('editionNom', t('books.fields.editionNom'))}
+              <NumberInput
+                label={t('books.fields.anneePublication')}
+                value={anneePublication ? Number(anneePublication) : ''}
+                onChange={(valeur) => {
+                  onValeursChange((precedentes) => ({
+                    ...precedentes,
+                    datePublication: remplacerAnneePublication(precedentes.datePublication, typeof valeur === 'number' ? valeur : null),
+                  }))
+                }}
+                min={0}
+                max={9999}
+                allowDecimal={false}
+                allowNegative={false}
+                hideControls
+                radius="xl"
+              />
+              <NumberInput
+                label={t('books.fields.note')}
+                value={valeurs.note ?? ''}
+                onChange={(valeur) => {
+                  onValeursChange((precedentes) => ({
+                    ...precedentes,
+                    note: typeof valeur === 'number' ? valeur : null,
+                  }))
+                }}
+                min={0}
+                max={5}
+                radius="xl"
+              />
+            </div>
+            {champTexte('imageUrl', t('books.fields.imageUrl'))}
+            <Textarea
+              label={t('books.fields.description')}
+              value={valeurs.description}
+              onChange={(event) => {
+                mettreAJourChampTexte('description', event.currentTarget.value)
+              }}
+              minRows={4}
+              autosize
+              radius="xl"
+            />
+          </Stack>
+        </Collapse>
+
+        <Group className="ajout-livre-actions-selection">
+          <Button
+            type="submit"
+            radius="xl"
+            color="forest"
+            loading={estEnCoursCreation}
+            onClick={() => {
+              continuerApresAjoutRef.current = false
+            }}
+          >
+            {collectionId ? t('books.createAndAdd') : t('books.createAction')}
+          </Button>
+          {collectionId ? (
+            <Button
+              type="submit"
+              radius="xl"
+              variant="light"
+              color="forest"
+              disabled={estEnCoursCreation}
+              onClick={() => {
+                continuerApresAjoutRef.current = true
+              }}
+            >
+              {t('books.addAndContinue')}
+            </Button>
+          ) : null}
+        </Group>
       </Stack>
     </form>
   )

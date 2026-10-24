@@ -1,5 +1,5 @@
 import { Alert, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
-import { CircleAlert, ShieldCheck, UsersRound } from 'lucide-react'
+import { CircleAlert, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableauDeBordAdministrationDto } from '../dto/administration/TableauDeBordAdministrationDto'
@@ -124,7 +124,7 @@ function ListeLivres({ livres, formatterDate }: {
           <Table.ScrollContainer minWidth={620}>
             <Table highlightOnHover>
               <Table.Thead><Table.Tr><Table.Th>{t('administration.titleColumn')}</Table.Th><Table.Th>{t('administration.author')}</Table.Th><Table.Th>{t('administration.isbn')}</Table.Th><Table.Th>{t('administration.addedDate')}</Table.Th></Table.Tr></Table.Thead>
-              <Table.Tbody>{livres.map(livre => <Table.Tr key={`${livre.isbn}-${livre.dateAjout}`}><Table.Td>{livre.titre}</Table.Td><Table.Td>{livre.auteur}</Table.Td><Table.Td>{livre.isbn}</Table.Td><Table.Td>{formatterDate.format(new Date(livre.dateAjout))}</Table.Td></Table.Tr>)}</Table.Tbody>
+              <Table.Tbody>{livres.map(livre => <Table.Tr key={`${livre.titre}-${livre.dateAjout}`}><Table.Td>{livre.titre}</Table.Td><Table.Td>{livre.auteur}</Table.Td><Table.Td>{livre.isbn}</Table.Td><Table.Td>{formatterDate.format(new Date(livre.dateAjout))}</Table.Td></Table.Tr>)}</Table.Tbody>
             </Table>
           </Table.ScrollContainer>
         )}

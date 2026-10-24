@@ -51,6 +51,7 @@
     "delete": "Supprimer la collection",
     "leave": "Quitter la collection",
     "leaveConfirm": "Voulez-vous quitter cette collection partagée ?",
+    "confirmCancel": "Annuler",
     "profileSettings": "Ouvrir mon profil"
   },
   "roles": {
@@ -427,6 +428,7 @@
   },
   "session": {
     "restoreError": "La connexion n’a pas pu être vérifiée. Vos données sont conservées.",
+    "accountChanged": "Le compte a changé pendant le chargement.",
     "retry": "Réessayer"
   },
   "profile": {
@@ -525,7 +527,6 @@
   "collectionForm": {
     "loading": "Chargement de la collection...",
     "loadError": "Impossible de charger la collection.",
-    "offlineReadOnly": "Hors connexion : consultation en lecture seule. Données enregistrées le {{date}}.",
     "saveError": "Impossible d'enregistrer la collection.",
     "sectionTitle": "Informations de la collection",
     "createTitle": "Nouvelle collection",
@@ -545,6 +546,7 @@
     "titleFallback": "Détail de la collection",
     "descriptionFallback": "Retrouvez les livres associés à cette collection.",
     "loading": "Chargement de la collection...",
+    "offlineReadOnly": "Hors connexion : consultation en lecture seule. Données enregistrées le {{date}}.",
     "loadError": "Impossible de charger la collection.",
     "readError": "Impossible de mettre à jour l'état de lecture.",
     "readAllError": "Impossible de marquer la collection comme lue.",
@@ -559,7 +561,9 @@
     "markUnread": "Marquer comme à lire",
     "addToCollection": "Ajouter à une collection",
     "removeFromCollection": "Retirer de la collection",
-    "removeConfirm": "Retirer {{count}} livre(s) de cette collection ?",
+    "tableLabel": "Livres de la collection",
+    "removeConfirm_one": "Retirer ce livre de la collection ?",
+    "removeConfirm_other": "Retirer {{count}} livres de la collection ?",
     "displayMode": "Affichage",
     "displayHint": "Utilisez la liste pour parcourir vite ou les cartes pour feuilleter les couvertures.",
     "listView": "Liste",
@@ -586,7 +590,9 @@
     "moreActions": "Actions supplémentaires",
     "tableTextSize": "Taille du texte",
     "standardTextSize": "Standard",
-    "largeTextSize": "Agrandie",
+    "largeTextSize": "Grande",
+    "extraLargeTextSize": "Très grande",
+    "resizeColumn": "Glisser pour ajuster la largeur, double-cliquer pour revenir à la largeur d’origine",
     "comfortDensity": "Confortable",
     "compactDensity": "Compact",
     "denseDensity": "Dense",
@@ -698,6 +704,7 @@
     "searchAutocompleteExisting": "Déjà dans votre bibliothèque",
     "searchMissingTerm": "Renseignez un ISBN, un titre ou un auteur.",
     "searchMissingIsbn": "Renseignez un ISBN avant de lancer la recherche.",
+    "searchInvalidIsbn": "Ce numéro de {{count}} chiffres n'est pas un ISBN valide. Un ISBN compte 10 ou 13 chiffres : vérifiez-le, ou cherchez par titre.",
     "searchError": "Recherche impossible.",
     "searchFoundExisting": "Déjà présent",
     "searchPrefilled": "Fiche remplie.",
@@ -727,7 +734,14 @@
     "addToCollectionError": "Impossible d'ajouter le livre à la collection.",
     "openExisting": "Ouvrir le livre",
     "addExistingToCollection": "Ajouter à la collection",
+    "addAndContinue": "Ajouter et continuer",
+    "addedConfirmation": "« {{titre}} » a été ajouté.",
+    "viewCollection": "Voir la collection",
+    "coverUploadError": "Le livre a été ajouté, mais sa couverture n'a pas pu être enregistrée.",
+    "moreDetails": "Plus de détails",
     "suggestionsTitle": "Résultats",
+    "showMoreResults_one": "Voir 1 résultat de plus",
+    "showMoreResults_other": "Voir {{count}} résultats de plus",
     "chooseSuggestion": "Choisir cette fiche",
     "completeManually": "Modifier les champs",
     "fields": {
@@ -737,10 +751,12 @@
       "editeur": "Éditeur",
       "editionNom": "Édition",
       "tome": "Tome",
-      "imageUrl": "Adresse de l'image",
+      "imageUrl": "Lien vers une image de couverture",
       "imageUpload": "Importer une couverture",
       "imageUploadPlaceholder": "Choisir une image JPG, PNG ou WebP",
       "datePublication": "Date de publication",
+      "anneePublication": "Année de publication",
+      "isbnOptional": "ISBN (facultatif)",
       "note": "Note",
       "description": "Description"
     }

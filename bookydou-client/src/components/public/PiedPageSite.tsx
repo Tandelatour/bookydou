@@ -67,14 +67,14 @@ function PiedPageSite() {
                 variant="light"
                 color="forest"
                 radius="xl"
-                size="lg"
+                size="md"
                 className="site-footer-theme-button"
                 aria-label={estThemeSombre ? t('header.switchToLightTheme') : t('header.switchToDarkTheme')}
                 onClick={() => {
                   toggleColorScheme()
                 }}
               >
-                {estThemeSombre ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+                {estThemeSombre ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
               </ActionIcon>
             </Tooltip>
 

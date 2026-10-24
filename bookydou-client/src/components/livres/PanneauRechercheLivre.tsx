@@ -14,17 +14,20 @@ const ScannerIsbn = lazy(() => import('./ScannerIsbn'))
 type PanneauRechercheLivreProps = {
   collectionId: string | null
   estEnCoursCreation: boolean
+  estEnCoursAjoutExistant: boolean
   estEnCoursRecherche: boolean
   estEnCoursSuggestion: boolean
   livreExistant: LivreDto | null
   livreExistantInstantane: LivreDto | null
-  onAjouterLivreExistant: () => Promise<void>
+  onAjouterLivreExistant: (continuer: boolean) => Promise<void>
   onChoisirSuggestion: (suggestion: SuggestionLivreDto) => void
   onCompleterManuellement: () => void
-  onCreerDepuisSelection: () => Promise<void>
+  onCreerDepuisSelection: (continuer: boolean) => Promise<void>
   onIsbnDetecte: (isbn: string) => void
   onRecherche: () => Promise<void>
+  onScannerOuvertChange: (ouvert: boolean) => void
   onTermeRechercheChange: (termeRecherche: string) => void
+  scannerOuvert: boolean
   suggestionSelectionnee: SuggestionLivreDto | null
   suggestions: SuggestionLivreDto[]
   suggestionsInstantanees: SuggestionLivreDto[]
@@ -36,6 +39,7 @@ type PanneauRechercheLivreProps = {
 function PanneauRechercheLivre({
   collectionId,
   estEnCoursCreation,
+  estEnCoursAjoutExistant,
   estEnCoursRecherche,
   estEnCoursSuggestion,
   livreExistant,
@@ -46,7 +50,9 @@ function PanneauRechercheLivre({
   onCreerDepuisSelection,
   onIsbnDetecte,
   onRecherche,
+  onScannerOuvertChange,
   onTermeRechercheChange,
+  scannerOuvert,
   suggestionSelectionnee,
   suggestions,
   suggestionsInstantanees,
@@ -56,7 +62,6 @@ function PanneauRechercheLivre({
 }: PanneauRechercheLivreProps) {
   const { t } = useTranslation()
   const [menuSuggestionsOuvert, setMenuSuggestionsOuvert] = useState(false)
-  const [scannerOuvert, setScannerOuvert] = useState(false)
   const menuSuggestionsVisible = menuSuggestionsOuvert && (
     estEnCoursSuggestion ||
     livreExistantInstantane !== null ||
@@ -122,7 +127,7 @@ function PanneauRechercheLivre({
           rightSection={<ScanLine size={20} aria-hidden="true" />}
           className="ajout-livre-bouton-scanner"
           onClick={() => {
-            setScannerOuvert(true)
+            onScannerOuvertChange(true)
           }}
         >
           {t('books.scanner.openAction')}
@@ -133,10 +138,10 @@ function PanneauRechercheLivre({
         <ScannerIsbn
           ouvert={scannerOuvert}
           onFermer={() => {
-            setScannerOuvert(false)
+            onScannerOuvertChange(false)
           }}
           onIsbnDetecte={(isbn) => {
-            setScannerOuvert(false)
+            onScannerOuvertChange(false)
             onIsbnDetecte(isbn)
           }}
         />
@@ -181,9 +186,14 @@ function PanneauRechercheLivre({
                 {t('books.openExisting')}
               </Button>
               {collectionId ? (
-                <Button radius="xl" color="forest" onClick={() => void onAjouterLivreExistant()}>
-                  {t('books.addExistingToCollection')}
-                </Button>
+                <>
+                  <Button radius="xl" color="forest" loading={estEnCoursAjoutExistant} onClick={() => void onAjouterLivreExistant(false)}>
+                    {t('books.addExistingToCollection')}
+                  </Button>
+                  <Button radius="xl" variant="light" color="forest" disabled={estEnCoursAjoutExistant} onClick={() => void onAjouterLivreExistant(true)}>
+                    {t('books.addAndContinue')}
+                  </Button>
+                </>
               ) : null}
             </Group>
           </Stack>
@@ -236,16 +246,31 @@ function PanneauRechercheLivre({
               {selecteurCollection}
               <Group className="ajout-livre-actions-selection">
                 {suggestionSelectionnee.estAjoutable ? (
-                  <Button
-                    radius="xl"
-                    color="forest"
-                    loading={estEnCoursCreation}
-                    onClick={() => {
-                      void onCreerDepuisSelection()
-                    }}
-                  >
-                    {collectionId ? t('books.createAndAdd') : t('books.createAction')}
-                  </Button>
+                  <>
+                    <Button
+                      radius="xl"
+                      color="forest"
+                      loading={estEnCoursCreation}
+                      onClick={() => {
+                        void onCreerDepuisSelection(false)
+                      }}
+                    >
+                      {collectionId ? t('books.createAndAdd') : t('books.createAction')}
+                    </Button>
+                    {collectionId ? (
+                      <Button
+                        radius="xl"
+                        variant="light"
+                        color="forest"
+                        disabled={estEnCoursCreation}
+                        onClick={() => {
+                          void onCreerDepuisSelection(true)
+                        }}
+                      >
+                        {t('books.addAndContinue')}
+                      </Button>
+                    ) : null}
+                  </>
                 ) : (
                   <Text className="espace-utilisateur-meta">{t('books.manualRequiredWithoutIsbn')}</Text>
                 )}

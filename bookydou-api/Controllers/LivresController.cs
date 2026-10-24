@@ -20,17 +20,20 @@ public sealed class LivresController : ControllerBase
     private readonly BookydouDbContext _contexte;
     private readonly JournalRechercheLivres _journalRechercheLivres;
     private readonly ServiceRechercheLivresExterne _serviceRechercheLivresExterne;
+    private readonly ServiceRechercheLivresLocale _serviceRechercheLivresLocale;
 
     public LivresController(
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
         JournalRechercheLivres journalRechercheLivres,
-        ServiceRechercheLivresExterne serviceRechercheLivresExterne)
+        ServiceRechercheLivresExterne serviceRechercheLivresExterne,
+        ServiceRechercheLivresLocale serviceRechercheLivresLocale)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
         _journalRechercheLivres = journalRechercheLivres;
         _serviceRechercheLivresExterne = serviceRechercheLivresExterne;
+        _serviceRechercheLivresLocale = serviceRechercheLivresLocale;
     }
 
     [HttpGet("{livreId:int}")]
@@ -66,17 +69,18 @@ public sealed class LivresController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var isbnNormalise = ValidationIsbn.Normaliser(demande.Isbn);
+        var isbnNormalise = ValidationIsbn.NormaliserFacultatif(demande.Isbn);
 
-        if (!ValidationIsbn.EstValide(isbnNormalise))
+        if (isbnNormalise is not null && !ValidationIsbn.EstValide(isbnNormalise))
         {
             ModelState.AddModelError(nameof(CreerLivreDto.Isbn), "Veuillez entrer un ISBN valide.");
             return ValidationProblem(ModelState);
         }
 
-        if (await _contexte.Livres.AnyAsync(livre => livre.Isbn == isbnNormalise, cancellationToken))
+        if (isbnNormalise is not null
+            && await _contexte.Livres.AnyAsync(livre => livre.Isbn == isbnNormalise, cancellationToken))
         {
-            return Conflict(new { message = "Un livre avec cet ISBN existe dÃ©jÃ ." });
+            return Conflict(new { message = "Un livre avec cet ISBN existe déjà." });
         }
 
         var edition = await TrouverOuCreerEditionAsync(demande.EditionNom, cancellationToken);
@@ -181,17 +185,21 @@ public sealed class LivresController : ControllerBase
                     LivreDto.DepuisEntite(livreExistant),
                     null,
                     [],
-                    "Le livre existe dÃ©jÃ ."));
+                    "Le livre existe déjà."));
             }
         }
 
         ResultatRechercheLivresExternes resultatExterne;
+        var suggestionsLocales = estRechercheParIsbn
+            ? []
+            : await _serviceRechercheLivresLocale.RechercherAsync(terme, cancellationToken);
 
         try
         {
             resultatExterne = await _serviceRechercheLivresExterne.RechercherSuggestionsAsync(
                 terme,
                 demande.EstAutocompletion,
+                suggestionsLocales,
                 cancellationToken);
         }
         catch (ErreurRechercheLivresExterneException erreur)
@@ -210,7 +218,7 @@ public sealed class LivresController : ControllerBase
         var suggestions = resultatExterne.Suggestions;
         if (suggestions.Count == 0)
         {
-            const string messageAucunResultat = "Aucun rÃ©sultat n'a Ã©tÃ© trouvÃ© pour cette recherche.";
+            const string messageAucunResultat = "Aucun résultat n'a été trouvé pour cette recherche.";
             await _journalRechercheLivres.EnregistrerAsync(
                 terme,
                 demande.EstAutocompletion,
@@ -219,7 +227,7 @@ public sealed class LivresController : ControllerBase
                 null,
                 messageAucunResultat,
                 resultatExterne.Diagnostics);
-            return NotFound(new { message = "Aucun rÃ©sultat n'a Ã©tÃ© trouvÃ© pour cette recherche." });
+            return NotFound(new { message = "Aucun résultat n'a été trouvé pour cette recherche." });
         }
 
         await _journalRechercheLivres.EnregistrerAsync(
@@ -239,7 +247,7 @@ public sealed class LivresController : ControllerBase
             null,
             resultatExterne.EstConfiant ? suggestions[0] : null,
             suggestions,
-            suggestions.Count > 1 ? "Plusieurs suggestions ont Ã©tÃ© trouvÃ©es." : null));
+            suggestions.Count > 1 ? "Plusieurs suggestions ont été trouvées." : null));
     }
 
     private bool VerifierConfiguration() => _baseDeDonneesOptions.EstComplete();
@@ -248,7 +256,7 @@ public sealed class LivresController : ControllerBase
     {
         return StatusCode(StatusCodes.Status503ServiceUnavailable, new
         {
-            message = "La configuration de la base de donnÃ©es est incomplÃ¨te."
+            message = "La configuration de la base de données est incomplète."
         });
     }
 

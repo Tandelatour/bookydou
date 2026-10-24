@@ -190,8 +190,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
                 .IsUnique();
 
             entity.Property(livre => livre.Isbn)
-                .HasMaxLength(32)
-                .IsRequired();
+                .HasMaxLength(32);
 
             entity.Property(livre => livre.Titre)
                 .HasMaxLength(255)

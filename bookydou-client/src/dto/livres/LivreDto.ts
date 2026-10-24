@@ -1,6 +1,6 @@
 export type LivreDto = {
   livreId: number
-  isbn: string
+  isbn: string | null
   titre: string
   auteurTexte: string
   description: string | null
@@ -27,7 +27,8 @@ export type CreerLivreDto = {
   note: number | null
 }
 
-export type CreerLivreApiDto = Omit<CreerLivreDto, 'datePublication'> & {
+export type CreerLivreApiDto = Omit<CreerLivreDto, 'isbn' | 'datePublication'> & {
+  isbn: string | null
   datePublication: string | null
 }
 

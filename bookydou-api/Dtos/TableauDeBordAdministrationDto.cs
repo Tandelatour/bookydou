@@ -14,5 +14,5 @@ public sealed record UtilisateurRecentAdministrationDto(
 public sealed record LivreRecentAdministrationDto(
     string Titre,
     string Auteur,
-    string Isbn,
+    string? Isbn,
     DateTime DateAjout);
