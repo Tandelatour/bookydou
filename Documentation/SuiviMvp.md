@@ -45,6 +45,7 @@ Le reste a faire se concentre surtout sur :
 - [ ] Tolérance aux fautes, variantes de tome et affichage des suggestions sans ISBN.
 - [x] Reutilisation d'un livre existant si l'ISBN est deja connu.
 - [x] Consultation du detail d'un livre.
+- [ ] Fiche livre refaite d'après les maquettes du 25 octobre 2026 : sur téléphone, tout tient sur un écran (couverture, titre, auteur, éditeur · édition · tome · année, ISBN, note en étoiles modifiable d'un appui, interrupteur Non lu / Lu, résumé coupé qui s'ouvre en entier dans un panneau) et les actions « Modifier le livre », « Ajouter à une autre collection » et « Retirer de la collection » sont dans un panneau ouvert par « … » dans l'en-tête ; sur ordinateur, deux colonnes avec couverture, lecture et note à gauche, titre, résumé complet, détails et collection à droite ; les champs vides ne sont plus affichés ; le retrait demande une confirmation (implémenté le 25 octobre 2026, validation fonctionnelle à effectuer).
 - [x] Modification d'un livre.
 - [ ] Import d'une image de couverture JPG, PNG ou WebP depuis la création ou la modification d'un livre (implémenté, validation fonctionnelle à effectuer).
 - [x] Champs MVP presents : ISBN, titre, auteur textuel, editeur, edition, tome, note, date de publication, description, image.

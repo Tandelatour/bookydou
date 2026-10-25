@@ -169,6 +169,8 @@ export async function modifierLivre(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
+    // La version renvoyée remplace l'ancienne : la fiche rouverte affiche la modification.
+    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
     return livre
   }
 
