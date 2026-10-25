@@ -1,3 +1,4 @@
+import BandeauMiseAJourPwa from './components/pwa/BandeauMiseAJourPwa'
 import { SessionUtilisateurProvider } from './hooks/useSessionUtilisateur'
 import RouteurApp from './routes/RouteurApp'
 import { useEffect } from 'react'
@@ -16,6 +17,7 @@ function App() {
   return (
     <SessionUtilisateurProvider>
       <RouteurApp />
+      <BandeauMiseAJourPwa />
     </SessionUtilisateurProvider>
   )
 }

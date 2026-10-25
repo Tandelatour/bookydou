@@ -841,6 +841,11 @@
                        "addedTo":  "Book added to {{nom}}.",
                        "cancel":  "Cancel"
                    },
+    "pwaUpdate":  {
+                      "message":  "A new version of Bookydou is available.",
+                      "update":  "Update",
+                      "later":  "Later"
+                  },
     "bookEdit":  {
                      "title":  "Edit book",
                      "description":  "Adjust your book information.",

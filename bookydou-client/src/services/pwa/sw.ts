@@ -43,6 +43,15 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+// Une nouvelle version attend en principe la fermeture de l'application. Le bandeau
+// « Mettre à jour » demande son activation immédiate ; la page se recharge aussitôt,
+// ce qui évite de mélanger les fichiers de deux versions.
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'ACTIVER_NOUVELLE_VERSION') {
+    void self.skipWaiting()
+  }
+})
+
 // Le shell reste disponible hors connexion. Les requêtes API ne sont pas
 // interceptées : aucune donnée privée ni aucun jeton ne rejoint le cache PWA.
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), {

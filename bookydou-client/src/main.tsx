@@ -8,6 +8,7 @@ import './styles/navigation.css'
 import './styles/ecran-chargement.css'
 import App from './App'
 import { initialiserInstallationPwa } from './services/installationPwa'
+import { initialiserMiseAJourPwa } from './services/pwa/miseAJourPwa'
 
 type NavigateurPwa = Navigator & {
   standalone?: boolean
@@ -36,10 +37,8 @@ surveillerChangementMedia(window.matchMedia('(max-width: 48rem)'))
 surveillerChangementMedia(window.matchMedia('(display-mode: standalone)'))
 surveillerChangementMedia(window.matchMedia('(display-mode: fullscreen)'))
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
-  })
+if (import.meta.env.PROD) {
+  initialiserMiseAJourPwa(`${import.meta.env.BASE_URL}sw.js`)
 }
 
 const theme = createTheme({
