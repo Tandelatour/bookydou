@@ -3,9 +3,25 @@ name: bookydou
 # Installé par root dans /opt/webapp/bookydou ; les chemins relatifs partent de ce dossier.
 # Les images sont fournies par /opt/webapp/bookydou/.env, écrit par deployer-bookydou.
 services:
+  # Sauvegarde la base, applique les migrations manquantes, puis s'arrête.
+  # L'API et le client ne sont remplacés que si cette étape réussit.
+  migrations:
+    image: ${BOOKYDOU_API_IMAGE:?Définir BOOKYDOU_API_IMAGE dans la configuration de déploiement}-migrations
+    restart: "no"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    volumes:
+      - ./config/appsettings.Production.json:/app/appsettings.Production.json:ro
+      - sauvegardes_base_bookydou:/sauvegardes
+    security_opt:
+      - no-new-privileges:true
+
   api:
     image: ${BOOKYDOU_API_IMAGE:?Définir BOOKYDOU_API_IMAGE dans la configuration de déploiement}
     restart: unless-stopped
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -22,6 +38,9 @@ services:
   client:
     image: ${BOOKYDOU_CLIENT_IMAGE:?Définir BOOKYDOU_CLIENT_IMAGE dans la configuration de déploiement}
     restart: unless-stopped
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
     env_file:
       - ./config/client.env
     networks:
@@ -35,3 +54,4 @@ networks:
 
 volumes:
   journaux_recherche_bookydou:
+  sauvegardes_base_bookydou:

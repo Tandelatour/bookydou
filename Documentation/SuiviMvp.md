@@ -48,7 +48,7 @@ Le reste a faire se concentre surtout sur :
 - [x] Modification d'un livre.
 - [ ] Import d'une image de couverture JPG, PNG ou WebP depuis la création ou la modification d'un livre (implémenté, validation fonctionnelle à effectuer).
 - [x] Champs MVP presents : ISBN, titre, auteur textuel, editeur, edition, tome, note, date de publication, description, image.
-- [ ] ISBN facultatif : un livre sans ISBN (ancien, BD, édition privée) peut être créé et ajouté, depuis la saisie manuelle comme depuis une suggestion ; l'unicité reste vérifiée quand l'ISBN est renseigné. Migration `RendreIsbnFacultatif` à appliquer sur la base avant la mise en ligne (implémenté le 22 octobre 2026, validation fonctionnelle à effectuer).
+- [ ] ISBN facultatif : un livre sans ISBN (ancien, BD, édition privée) peut être créé et ajouté, depuis la saisie manuelle comme depuis une suggestion ; l'unicité reste vérifiée quand l'ISBN est renseigné. Migration `RendreIsbnFacultatif` appliquée par le service de migrations au premier déploiement qui l'inclut (implémenté le 22 octobre 2026, validation fonctionnelle à effectuer).
 - [ ] Ajout de livres en série : bouton « Ajouter et continuer » qui reste sur l'écran, confirme l'ajout avec un lien vers la collection et rouvre le scanner si le livre venait du scanner (implémenté le 22 octobre 2026, validation fonctionnelle à effectuer).
 - [ ] Saisie manuelle allégée : titre, auteur, tome, ISBN facultatif et couverture visibles, autres champs dans « Plus de détails », année de publication au lieu d'une date en texte libre (implémenté le 22 octobre 2026, validation fonctionnelle à effectuer).
 - [ ] Corrections de l'écran d'ajout : message « Aucun résultat. » quand la recherche ne trouve rien, ajout d'un livre existant protégé contre le double clic, couverture importée retrouvée sans dépendre de l'ISBN et signalée en cas d'échec, sélecteur de collection chargé une seule fois, année seule ou date vide acceptées par le serveur à la création comme à la modification, classement de la recherche par titre corrigé (un mot du titre présent par hasard dans un nom d'éditeur ne fait plus passer ses livres devant ; un titre qui contient tous les mots cherchés passe en tête) (implémenté le 22 octobre 2026, validation fonctionnelle à effectuer).
@@ -120,6 +120,7 @@ Le reste a faire se concentre surtout sur :
 - [x] Déploiement staging automatique depuis `dev` avec vérification de `/api/health`.
 - [x] Déploiement production manuel depuis `main`.
 - [ ] Procédure de retour arrière VPS à valider après le premier déploiement.
+- [ ] Migrations de base appliquées automatiquement à chaque déploiement par un service dédié, après une sauvegarde complète de la base (dix sauvegardes conservées) ; l'API et le site ne sont remplacés que si la migration réussit (implémenté le 25 octobre 2026 ; `compose.yaml` à recopier sur le VPS, puis validation au premier déploiement, qui appliquera `RendreIsbnFacultatif`).
 - [x] Variables et secrets de déploiement documentés sans secret commité.
 - [x] Rôles et limites des agents documentés : branches et Merge Requests uniquement.
 - [ ] Configurer les variables GitLab et protéger effectivement les branches dans le projet distant.

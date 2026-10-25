@@ -75,8 +75,11 @@ tests_client:
 image_api:
   extends: .construction_image
   script:
-    - docker build --pull --network=host --tag "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA" --file bookydou-api/Dockerfile .
+    - docker build --pull --network=host --target execution --tag "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA" --file bookydou-api/Dockerfile .
+    # Même Dockerfile, étapes déjà en cache : seule la couche des outils de migration s'ajoute.
+    - docker build --network=host --target migrations --tag "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA-migrations" --file bookydou-api/Dockerfile .
     - docker push "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/bookydou-api:$CI_COMMIT_SHA-migrations"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 

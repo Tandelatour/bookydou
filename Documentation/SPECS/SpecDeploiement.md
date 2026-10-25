@@ -9,7 +9,7 @@ GitLab CI/CD → Docker Compose → Caddy → Client React + API ASP.NET Core
                                       └→ MariaDB existante chez Hostinger
 ```
 
-Un seul environnement est prévu à ce stade : la production. Aucun changement de schéma, réinitialisation, suppression ou autre opération destructive ne doit être effectué sur la base MariaDB existante sans validation explicite.
+Un seul environnement est prévu à ce stade : la production. Aucune réinitialisation, suppression ou autre opération destructive ne doit être effectuée sur la base MariaDB existante sans validation explicite. Les migrations EF Core sont appliquées automatiquement à chaque déploiement, après sauvegarde (voir « Migrations automatiques ») ; une migration destructive reste soumise à validation explicite avant d'être poussée sur `main`.
 
 ## État de départ vérifié dans le dépôt
 
@@ -105,6 +105,7 @@ Audit réalisé le 20 octobre 2026, sans modification du VPS :
 | `.gitlab-ci.yml` | Contrôles, construction des images, publication au registre GitLab et déploiement automatique. |
 | `infrastructure/caddy/Caddyfile` | Routage HTTPS de `bookydou.com` vers le client, l'API et les retours OAuth. |
 | `infrastructure/caddy/compose.yaml` | Modèle de service Caddy partagé, relié au réseau Docker externe `web`. |
+| `infrastructure/migrations/appliquer-migrations.sh` | Sauvegarde de la base puis application des migrations manquantes, avant chaque démarrage de l'API. |
 | `infrastructure/deploiement/deployer-bookydou.sh` | Seule commande root autorisée au compte de déploiement : téléchargement des images, démarrage et contrôle de santé. |
 | `infrastructure/deploiement/*.exemple*` | Modèles sans secret de `appsettings.Production.json` et `client.env`. |
 | `Documentation/SPECS/SpecDeploiement.md` | Présente spécification, état de migration et procédure de bascule. |
@@ -231,7 +232,28 @@ sudo nano /opt/webapp/bookydou/config/client.env                    # puis chmod
 
 `appsettings.Production.json` doit rester lisible par l'utilisateur non privilégié du conteneur API (droits `0644`) ; c'est le dossier `config/` en `0700` qui le protège sur le VPS.
 
-Côté Hostinger, l'accès MySQL distant doit autoriser l'adresse `51.68.220.168`. Les migrations EF Core ne sont jamais appliquées au démarrage de l'API ; la base doit déjà contenir les tables attendues, dont `DataProtectionKeys`.
+Côté Hostinger, l'accès MySQL distant doit autoriser l'adresse `51.68.220.168`. Les migrations EF Core ne sont jamais appliquées au démarrage de l'API : elles le sont par le service `migrations` décrit ci-dessous.
+
+## Migrations automatiques
+
+Décidé le 25 octobre 2026 avec l'utilisateur : chaque déploiement applique automatiquement les migrations EF Core manquantes, après une sauvegarde de la base.
+
+- L'image `bookydou-api:<sha>-migrations` est construite depuis le même Dockerfile (`--target migrations`). Elle contient l'API, un bundle EF Core (`/app/efbundle`), `mariadb-dump` et `jq`. Elle n'est reliée à aucun réseau public et ne publie aucun port.
+- Le service `migrations` de `compose.yaml` exécute `infrastructure/migrations/appliquer-migrations.sh` puis s'arrête. Il lit les identifiants dans le même `appsettings.Production.json` que l'API, monté en lecture seule.
+- Le script sauvegarde d'abord toute la base, compressée, dans le volume `bookydou_sauvegardes_base_bookydou`. Les dix sauvegardes les plus récentes sont conservées. Si la sauvegarde échoue, aucune migration n'est appliquée.
+- L'API et le client dépendent de la réussite de ce service (`service_completed_successfully`). Si une migration échoue, `docker compose up` s'arrête, les anciens conteneurs restent en service et le job GitLab échoue.
+- MySQL et MariaDB valident chaque modification de structure immédiatement : une migration interrompue n'est pas annulée. La sauvegarde sert alors à la restauration.
+- Une migration doit rester compatible avec la version précédente du code, qui tourne encore pendant son application et en cas de retour arrière. On ajoute d'abord (colonne, table, valeur facultative) ; on ne supprime ou ne renomme qu'à un déploiement ultérieur, une fois le code qui s'en sert retiré.
+
+Commandes utiles sur le VPS, connecté en `ubuntu` :
+
+```sh
+# Journal de la dernière exécution des migrations.
+sudo docker compose -f /opt/webapp/bookydou/compose.yaml logs migrations
+
+# Liste des sauvegardes.
+sudo docker run --rm -v bookydou_sauvegardes_base_bookydou:/sauvegardes alpine ls -lh /sauvegardes
+```
 
 ## Bascule Caddy et DNS
 
