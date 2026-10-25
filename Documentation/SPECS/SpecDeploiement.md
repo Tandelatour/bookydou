@@ -239,6 +239,7 @@ Côté Hostinger, l'accès MySQL distant doit autoriser l'adresse `51.68.220.168
 Décidé le 25 octobre 2026 avec l'utilisateur : chaque déploiement applique automatiquement les migrations EF Core manquantes, après une sauvegarde de la base.
 
 - L'image `bookydou-api:<sha>-migrations` est construite depuis le même Dockerfile (`--target migrations`). Elle contient l'API, un bundle EF Core (`/app/efbundle`), `mariadb-dump` et `jq`. Elle n'est reliée à aucun réseau public et ne publie aucun port.
+- Le bundle crée le `DbContext` par `Donnees/BookydouDbContextFactory.cs`, sans démarrer l'API : il se construit donc dans GitLab sans configuration Firebase ni secret. Il lit `appsettings.json`, `appsettings.{ASPNETCORE_ENVIRONMENT}.json`, les secrets utilisateur en local et les variables d'environnement.
 - Le service `migrations` de `compose.yaml` exécute `infrastructure/migrations/appliquer-migrations.sh` puis s'arrête. Il lit les identifiants dans le même `appsettings.Production.json` que l'API, monté en lecture seule.
 - Le script sauvegarde d'abord toute la base, compressée, dans le volume `bookydou_sauvegardes_base_bookydou`. Les dix sauvegardes les plus récentes sont conservées. Si la sauvegarde échoue, aucune migration n'est appliquée.
 - L'API et le client dépendent de la réussite de ce service (`service_completed_successfully`). Si une migration échoue, `docker compose up` s'arrête, les anciens conteneurs restent en service et le job GitLab échoue.
