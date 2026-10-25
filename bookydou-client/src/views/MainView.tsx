@@ -12,6 +12,8 @@ type MainViewProps = {
   children: ReactNode
   classeContenu?: string
   classeShell?: string
+  // Remplace le titre de l'en-tête sur téléphone (par exemple le nom de la collection ouverte).
+  contenuEnteteMobile?: ReactNode
   tailleBanniere?: ContainerProps['size']
   tailleContenu?: ContainerProps['size']
 }
@@ -21,6 +23,7 @@ function MainView({
   children,
   classeContenu,
   classeShell,
+  contenuEnteteMobile,
   tailleBanniere,
   tailleContenu = 'xl',
 }: MainViewProps) {
@@ -32,7 +35,7 @@ function MainView({
   return (
     <>
       <Box key={contexteTransition?.cleVue ?? location.key} className={classeAppShell}>
-        <EnteteSite />
+        <EnteteSite contenuMobile={contenuEnteteMobile} />
 
         {banniere ? (
           <Container size={tailleBanniere ?? tailleContenu} className="main-view-banniere">

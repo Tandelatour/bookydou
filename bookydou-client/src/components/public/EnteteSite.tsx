@@ -1,8 +1,11 @@
 import { ActionIcon, Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
+import { useMediaQuery } from '@mantine/hooks'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useMasquageEnteteDefilement } from '../../hooks/useMasquageEnteteDefilement'
 import {
   useSessionUtilisateur,
   useUtilisateurConnecte,
@@ -14,7 +17,11 @@ import PanneauInvitations from '../profil/PanneauInvitations'
 import MenuInformationsMobile from '../navigation/MenuInformationsMobile'
 import LiensInformationsSite from '../navigation/LiensInformationsSite'
 
-function EnteteSite() {
+type EnteteSiteProps = {
+  contenuMobile?: ReactNode
+}
+
+function EnteteSite({ contenuMobile }: EnteteSiteProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -43,8 +50,10 @@ function EnteteSite() {
       : location.pathname.startsWith('/livres')
         ? location.pathname === '/livres/ajout' ? t('header.addBook') : t('header.book')
         : afficherActionsConnecte ? t('header.mobileLibrary') : null
-  const classeEntete = estEcranFormulaire ? ' site-header-formulaire' : ''
   const [menuProfilOuvert, definirMenuProfilOuvert] = useState(false)
+  const estAffichageMobile = useMediaQuery('(max-width: 48rem)') ?? false
+  const enteteMasque = useMasquageEnteteDefilement(estAffichageMobile && !menuProfilOuvert)
+  const classeEntete = `${estEcranFormulaire ? ' site-header-formulaire' : ''}${enteteMasque ? ' site-header-masque' : ''}`
   const avatar = (
     <Avatar
       src={imageProfilUrl}
@@ -80,7 +89,9 @@ function EnteteSite() {
             <img className="brand-logo-compact" src="/imageSite/LogoBookydouIconNoText.svg?v=2" alt="" aria-hidden="true" />
           </Link>
 
-          {titreMobile ? <Text className="header-titre-mobile">{titreMobile}</Text> : null}
+          {contenuMobile ? (
+            <div className="header-contexte-mobile">{contenuMobile}</div>
+          ) : titreMobile ? <Text className="header-titre-mobile">{titreMobile}</Text> : null}
 
           <Group gap="sm" className="header-actions">
             {!afficherActionsConnecte ? <MenuInformationsMobile /> : null}

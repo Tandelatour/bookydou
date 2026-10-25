@@ -736,3 +736,81 @@
     padding-inline: 0.7rem;
   }
 }
+
+/* En-tête contextuel mobile : nom de la collection ouverte, masqué au défilement vers le bas. */
+.header-contexte-mobile { display: none; }
+
+@media (max-width: 48rem) {
+  .site-header {
+    transition: transform 220ms ease;
+  }
+
+  .site-header-masque {
+    transform: translateY(-100%);
+  }
+
+  .header-contexte-mobile {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.15rem;
+    min-width: 0;
+    margin-right: auto;
+  }
+
+  .selecteur-collection-entete {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.75rem;
+  }
+
+  .selecteur-collection-entete:active {
+    background: color-mix(in srgb, var(--green-action) 12%, transparent);
+  }
+
+  .selecteur-collection-entete-textes {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+  }
+
+  .selecteur-collection-entete-nom {
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--accent);
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .selecteur-collection-entete-compteur {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .selecteur-collection-entete-chevron {
+    flex: none;
+    color: var(--muted);
+  }
+
+  .header-contexte-mobile .menu-collection-bouton {
+    flex: none;
+    width: 2.25rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+  }
+}
+
+@media (max-width: 48rem) and (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}

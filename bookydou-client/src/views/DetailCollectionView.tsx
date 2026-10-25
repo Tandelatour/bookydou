@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Group, Paper, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { CircleAlert, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -8,6 +8,7 @@ import GrilleLivresCollection from '../components/collections/GrilleLivresCollec
 import ListeLivresCollection from '../components/collections/ListeLivresCollection'
 import MenuCollection from '../components/collections/MenuCollection'
 import PanneauPartageCollection from '../components/collections/PanneauPartageCollection'
+import SelecteurCollectionEntete from '../components/collections/SelecteurCollectionEntete'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import ModalConfirmationCollection from '../components/collections/ModalConfirmationCollection'
 import IndicateurChargement from '../components/public/IndicateurChargement'
@@ -229,6 +230,12 @@ function DetailCollectionView() {
     <MainView
       tailleContenu="112rem"
       classeContenu="page-publique-main collection-detail-main"
+      contenuEnteteMobile={estAffichageMobile && collection ? (
+        <>
+          <SelecteurCollectionEntete collection={collection} collections={collections} />
+          {menuCollection}
+        </>
+      ) : null}
     >
       <Stack className="espace-utilisateur-shell espace-utilisateur-shell-tableau" gap="lg">
         {chargement ? <IndicateurChargement /> : null}
@@ -241,22 +248,22 @@ function DetailCollectionView() {
 
         {collection ? (
           <>
-            <div className="collection-detail-workspace-entete">
-              <Group justify="space-between" align="center" wrap="nowrap" className="collection-detail-ligne-titre">
-                <div className="collection-detail-identite">
-                  <Title order={1} className="espace-utilisateur-titre collection-detail-titre-toolbar">
-                    {collection.nom}
-                  </Title>
-                  {!estAffichageMobile ? compteurLivres : null}
-                </div>
-                {estAffichageMobile ? (
-                  <Group gap="sm" className="collection-detail-meta-mobile">
+            {estAffichageMobile ? (
+              // Le nom visible est dans l'en-tête ; le titre reste présent pour les lecteurs d'écran.
+              <VisuallyHidden component="h1">{collection.nom}</VisuallyHidden>
+            ) : (
+              <div className="collection-detail-workspace-entete">
+                <Group justify="space-between" align="center" wrap="nowrap" className="collection-detail-ligne-titre">
+                  <div className="collection-detail-identite">
+                    <Title order={1} className="espace-utilisateur-titre collection-detail-titre-toolbar">
+                      {collection.nom}
+                    </Title>
                     {compteurLivres}
-                    {menuCollection}
-                  </Group>
-                ) : collection.livres.length === 0 ? menuCollection : null}
-              </Group>
-            </div>
+                  </div>
+                  {collection.livres.length === 0 ? menuCollection : null}
+                </Group>
+              </div>
+            )}
 
             {collection.livres.length > 0 ? (
               <>
