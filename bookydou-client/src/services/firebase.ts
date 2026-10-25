@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { synchroniserCompteCache } from './cacheRequetesApi'
+import { synchroniserCompteMemoireLocale } from './memoireLocale'
 
 interface ConfigurationFirebaseRuntime {
   apiKey?: string
@@ -32,4 +33,7 @@ if (Object.values(configurationFirebase).some((valeur) => !valeur)) {
 
 export const authentificationFirebase = getAuth(initializeApp(configurationFirebase))
 
-onAuthStateChanged(authentificationFirebase, synchroniserCompteCache)
+onAuthStateChanged(authentificationFirebase, (compte) => {
+  synchroniserCompteCache(compte)
+  synchroniserCompteMemoireLocale(compte?.uid ?? null)
+})

@@ -52,6 +52,9 @@ export async function envoyerRequeteApi(
     headers.set('Accept', 'application/json')
   }
 
+  // Au lancement, la vue peut s'afficher avant que Firebase ait restauré la connexion :
+  // la requête attend ce rétablissement pour partir avec le bon jeton.
+  await authentificationFirebase.authStateReady()
   const compte = authentificationFirebase.currentUser
   synchroniserCompteCache(compte)
   const jeton = await compte?.getIdToken()

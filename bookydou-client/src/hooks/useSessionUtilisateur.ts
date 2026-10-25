@@ -6,6 +6,14 @@ import {
   observerAuthentificationFirebase,
   recupererUtilisateurCourant,
 } from '../services/authentification'
+import { ecrireMemoireLocale, lireMemoireLocale, viderMemoireLocale } from '../services/memoireLocale'
+
+const cleMemoireUtilisateur = 'utilisateur'
+
+function memoriserUtilisateur(utilisateur: UtilisateurConnecteDto | null): void {
+  if (utilisateur) ecrireMemoireLocale(cleMemoireUtilisateur, utilisateur)
+  else viderMemoireLocale()
+}
 
 type ValeurSessionUtilisateur = {
   utilisateurConnecte: UtilisateurConnecteDto | null
@@ -22,10 +30,12 @@ type SessionUtilisateurProviderProps = {
 }
 
 export function SessionUtilisateurProvider({ children }: SessionUtilisateurProviderProps) {
-  const [utilisateurConnecte, setUtilisateurConnecte] = useState<UtilisateurConnecteDto | null>(null)
-  const [sessionChargee, setSessionChargee] = useState(false)
+  // Le dernier compte connu ouvre l'application sans attendre l'API ; il est vérifié juste après.
+  const [utilisateurMemorise] = useState(() => lireMemoireLocale<UtilisateurConnecteDto>(cleMemoireUtilisateur))
+  const [utilisateurConnecte, setUtilisateurConnecte] = useState<UtilisateurConnecteDto | null>(utilisateurMemorise)
+  const [sessionChargee, setSessionChargee] = useState(utilisateurMemorise !== null)
   const [erreurRestaurationSession, setErreurRestaurationSession] = useState(false)
-  const utilisateurConnecteRef = useRef<UtilisateurConnecteDto | null>(null)
+  const utilisateurConnecteRef = useRef<UtilisateurConnecteDto | null>(utilisateurMemorise)
 
   const actualiserUtilisateurConnecte = useCallback(async () => {
     setErreurRestaurationSession(false)
@@ -33,18 +43,21 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
     try {
       const utilisateur = await recupererUtilisateurCourant()
       utilisateurConnecteRef.current = utilisateur
+      memoriserUtilisateur(utilisateur)
       setUtilisateurConnecte(utilisateur)
       return utilisateur
     }
     catch (erreur) {
       if (erreur instanceof ErreurAuthentificationApi && erreur.codeStatut === 401) {
         utilisateurConnecteRef.current = null
+        memoriserUtilisateur(null)
         setUtilisateurConnecte(null)
         return null
       }
 
-      // Une coupure réseau ne signifie pas que le cookie de session est expiré.
-      setErreurRestaurationSession(true)
+      // Une coupure réseau ne signifie pas que la session est expirée : un compte déjà
+      // connu reste affiché avec ses dernières données.
+      if (!utilisateurConnecteRef.current) setErreurRestaurationSession(true)
       return utilisateurConnecteRef.current
     }
     finally {
@@ -54,6 +67,7 @@ export function SessionUtilisateurProvider({ children }: SessionUtilisateurProvi
 
   const definirUtilisateurConnecte = useCallback((utilisateur: UtilisateurConnecteDto | null) => {
     utilisateurConnecteRef.current = utilisateur
+    memoriserUtilisateur(utilisateur)
     setUtilisateurConnecte(utilisateur)
     setSessionChargee(true)
   }, [])

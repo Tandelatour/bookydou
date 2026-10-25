@@ -7,6 +7,7 @@ import {
   ErreurCollectionsApi,
   creerCollection,
   listerCollections,
+  obtenirCollectionsEnCache,
 } from '../../services/collections'
 
 type SelecteurCollectionAjoutLivreProps = {
@@ -19,8 +20,9 @@ function SelecteurCollectionAjoutLivre({
   onCollectionIdChange,
 }: SelecteurCollectionAjoutLivreProps) {
   const { t } = useTranslation()
-  const [collections, setCollections] = useState<CollectionDto[]>([])
-  const [estEnChargement, setEstEnChargement] = useState(true)
+  const [collectionsInitiales] = useState(obtenirCollectionsEnCache)
+  const [collections, setCollections] = useState<CollectionDto[]>(collectionsInitiales ?? [])
+  const [estEnChargement, setEstEnChargement] = useState(!collectionsInitiales)
   const [modalOuverte, setModalOuverte] = useState(false)
   const [estEnCreation, setEstEnCreation] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
@@ -35,7 +37,8 @@ function SelecteurCollectionAjoutLivre({
   // Les collections sont chargées une seule fois : changer de collection ne relance pas le chargement.
   useEffect(() => {
     async function chargerCollections() {
-      setEstEnChargement(true)
+      // Une liste déjà affichée reste utilisable pendant sa mise à jour.
+      if (!obtenirCollectionsEnCache()) setEstEnChargement(true)
 
       try {
         const collectionsChargees = await listerCollections()

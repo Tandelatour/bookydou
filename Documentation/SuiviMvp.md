@@ -98,6 +98,7 @@ Le reste a faire se concentre surtout sur :
 
 ### Fondations techniques
 
+- [ ] Ouverture instantanée de la PWA : le compte, la liste des collections et les cinq dernières collections ouvertes sont conservés sur le téléphone, affichés immédiatement au lancement puis mis à jour en arrière-plan ; les requêtes du lancement partent en parallèle au lieu de s'enchaîner ; après une modification, la collection renvoyée par le serveur remplace l'ancienne sans nouveau chargement ; une coupure réseau n'affiche plus d'écran d'erreur quand un compte est déjà connu ; tout est effacé à la déconnexion et au changement de compte (implémenté le 25 octobre 2026, validation sur téléphone à effectuer).
 - [ ] Réduction des rechargements PWA : cache mémoire des lectures livres/collections pendant deux minutes, requêtes simultanées dédupliquées, invalidation après écriture et changement de compte ; cache des couvertures publiques Google Books/Open Library (implémenté, validation fonctionnelle sur appareil à effectuer).
 
 - [x] Backend ASP.NET Core Web API.
@@ -202,6 +203,8 @@ Le reste a faire se concentre surtout sur :
 - Vérifications du 9 septembre 2026 pour cette optimisation : `yarn build`, `yarn lint` et le contrôle TypeScript du code de production (`tsc --noEmit`, fichiers de test exclus) réussissent. Aucun test n’a été lancé ou modifié. Le build précache 85 ressources, soit environ 3,06 Mio : une installation ou mise à jour télécharge encore les ressources nouvelles, mais leur réutilisation est déjà prévue par le worker existant.
 - Correctif PWA du 9 septembre 2026 : l’URL enregistrée par le client (`/sw.js`), le worker généré et la règle Nginx utilisent désormais le même nom. Cela évite qu’un worker ancien continue de servir un HTML qui référence des assets supprimés après un déploiement. Les images PNG statiques sont également incluses dans le précache. La validation après déploiement et actualisation reste à effectuer.
 - Référence technique : [Workbox — cache des ressources et réponses opaques](https://developer.chrome.com/docs/workbox/caching-resources-during-runtime). La stratégie des couvertures maintient une vérification réseau en arrière-plan ; elle accélère leur affichage sans supprimer toutes les requêtes d'images. Conserver les collections après fermeture complète de l'application nécessiterait une persistance privée et une stratégie de synchronisation supplémentaires, hors du périmètre hors connexion V1 actuel.
+
+- Choix du 25 octobre 2026, demandé par l'utilisateur pour la rapidité de la PWA : contrairement à la note du 9 septembre, certaines données privées sont désormais conservées sur l'appareil (`localStorage`, service `memoireLocale`) : le profil connecté, la liste des collections et les cinq dernières collections ouvertes. Elles servent uniquement au premier affichage et sont toujours remplacées par la réponse de l'API. Elles sont effacées à la déconnexion, à la suppression du compte, à l'expiration de la session et au changement de compte Firebase. Ce n'est pas un mode hors connexion : sans réseau, la dernière version s'affiche avec un message d'erreur, et aucune modification n'est possible.
 
 ## Suites prévues après le MVP
 

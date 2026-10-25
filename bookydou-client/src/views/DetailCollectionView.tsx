@@ -50,7 +50,7 @@ function DetailCollectionView() {
   const [chargement, setChargement] = useState(!collectionInitiale)
   const [modeAffichage, setModeAffichage] = useState<ModeAffichageLivresCollection>('liste')
   const modeAffichageInitialisePour = useRef<number | null>(null)
-  const [livresFiltres, setLivresFiltres] = useState<CollectionDetailDto['livres']>([])
+  const [livresFiltres, setLivresFiltres] = useState<CollectionDetailDto['livres']>(collectionInitiale?.livres ?? [])
   const [tailleTexteCollection, setTailleTexteCollection] = useState<TailleTypographieTableau>('normale')
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
   const [partageOuvert, setPartageOuvert] = useState(false)

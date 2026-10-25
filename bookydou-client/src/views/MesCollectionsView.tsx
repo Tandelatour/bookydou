@@ -11,6 +11,7 @@ import {
   definirCollectionParDefaut,
   ErreurCollectionsApi,
   listerCollections,
+  obtenirCollectionsEnCache,
   supprimerCollection,
 } from '../services/collections'
 import '../styles/espace-utilisateur.css'
@@ -21,8 +22,9 @@ function MesCollectionsView() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
-  const [collections, setCollections] = useState<CollectionDto[]>([])
-  const [chargement, setChargement] = useState(true)
+  const [collectionsInitiales] = useState(obtenirCollectionsEnCache)
+  const [collections, setCollections] = useState<CollectionDto[]>(collectionsInitiales ?? [])
+  const [chargement, setChargement] = useState(!collectionsInitiales)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
   const [collectionASupprimer, setCollectionASupprimer] = useState<CollectionDto | null>(null)
   const [suppressionEnCours, setSuppressionEnCours] = useState(false)
@@ -41,7 +43,8 @@ function MesCollectionsView() {
   useEffect(() => {
     async function chargerCollections() {
       const identifiantChargement = ++identifiantChargementCollections.current
-      setChargement(true)
+      // Une liste déjà affichée reste visible pendant sa mise à jour.
+      if (!obtenirCollectionsEnCache()) setChargement(true)
       setMessageErreur(null)
 
       try {

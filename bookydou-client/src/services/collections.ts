@@ -1,4 +1,10 @@
 import { invaliderCacheRequetesApi } from './cacheRequetesApi'
+import {
+  ecrireMemoireLocale,
+  ecrireMemoireLocaleLimitee,
+  lireMemoireLocale,
+  retirerMemoireLocale,
+} from './memoireLocale'
 import type {
   AjouterLivreDansCollectionDto,
   CollectionDetailDto,
@@ -33,9 +39,15 @@ export class ErreurCollectionsApi extends Error {
 }
 
 const dureeCacheDetailsMs = 120_000
+const nombreCollectionsMemoriseesSurAppareil = 5
+const cleMemoireCollections = 'collections'
 let cacheCollections: CollectionDto[] | null = null
 const cacheDetails = new Map<number, { donnees: CollectionDetailDto, expireA: number }>()
 const chargementsDetails = new Map<number, Promise<CollectionDetailDto>>()
+
+function cleMemoireCollection(collectionId: number): string {
+  return `collection.${collectionId}`
+}
 
 export function invaliderCacheCollections(): void {
   cacheCollections = null
@@ -44,11 +56,17 @@ export function invaliderCacheCollections(): void {
   invaliderCacheRequetesApi()
 }
 
+// Pour un premier affichage : la mémoire courante, sinon la dernière version
+// conservée sur l'appareil. La vue doit ensuite recharger depuis l'API.
 export function obtenirCollectionsEnCache(): CollectionDto[] | null {
-  return cacheCollections
+  return cacheCollections ?? lireMemoireLocale<CollectionDto[]>(cleMemoireCollections)
 }
 
 export function obtenirCollectionEnCache(collectionId: number): CollectionDetailDto | null {
+  return lireDetailRecent(collectionId) ?? lireMemoireLocale<CollectionDetailDto>(cleMemoireCollection(collectionId))
+}
+
+function lireDetailRecent(collectionId: number): CollectionDetailDto | null {
   const detailEnCache = cacheDetails.get(collectionId)
 
   if (!detailEnCache) {
@@ -69,12 +87,30 @@ export function invaliderCacheCollection(collectionId: number): void {
   invaliderCacheCollections()
 }
 
+function oublierCollection(collectionId: number): void {
+  invaliderCacheCollection(collectionId)
+  retirerMemoireLocale(cleMemoireCollection(collectionId))
+}
+
 function memoriserCollectionDetail(collection: CollectionDetailDto): CollectionDetailDto {
   cacheDetails.set(collection.collectionId, {
     donnees: collection,
     expireA: Date.now() + dureeCacheDetailsMs,
   })
+  ecrireMemoireLocaleLimitee(
+    cleMemoireCollections,
+    cleMemoireCollection(collection.collectionId),
+    collection,
+    nombreCollectionsMemoriseesSurAppareil,
+  )
   return collection
+}
+
+// Une modification renvoie la collection à jour : elle remplace directement l'ancienne
+// version, ce qui évite un rechargement au prochain affichage.
+function remplacerCollectionApresModification(corps: CollectionDetailDto): CollectionDetailDto {
+  invaliderCacheCollections()
+  return memoriserCollectionDetail(normaliserCollectionDetail(corps))
 }
 
 async function executerPartage<T>(chemin: string, options: RequestInit, message: string): Promise<T> {
@@ -102,8 +138,9 @@ export function inviterUtilisateurCollection(collectionId: number, donnees: Invi
   return executerPartage(`/collections/${collectionId}/partage/invitations`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(donnees) }, 'Impossible d’envoyer l’invitation.')
 }
 
-export function quitterCollectionPartagee(collectionId: number): Promise<void> {
-  return executerPartage(`/collections/${collectionId}/partage/quitter`, { method: 'POST' }, 'Impossible de quitter la collection.')
+export async function quitterCollectionPartagee(collectionId: number): Promise<void> {
+  await executerPartage(`/collections/${collectionId}/partage/quitter`, { method: 'POST' }, 'Impossible de quitter la collection.')
+  oublierCollection(collectionId)
 }
 
 export function modifierMembreCollection(collectionId: number, utilisateurId: number, role: InviterUtilisateurCollectionDto['role']): Promise<CollectionMembreDto> {
@@ -162,6 +199,7 @@ async function chargerCollections(): Promise<CollectionDto[]> {
 
   if (response.ok && Array.isArray(corps)) {
     cacheCollections = corps
+    ecrireMemoireLocale(cleMemoireCollections, corps)
     return cacheCollections
   }
 
@@ -205,7 +243,7 @@ export async function recupererCollectionParDefaut(): Promise<CollectionDetailDt
 }
 
 export function recupererCollection(collectionId: number): Promise<CollectionDetailDto> {
-  const detailEnCache = obtenirCollectionEnCache(collectionId)
+  const detailEnCache = lireDetailRecent(collectionId)
   if (detailEnCache) return Promise.resolve(detailEnCache)
 
   const chargementExistant = chargementsDetails.get(collectionId)
@@ -345,7 +383,7 @@ export async function supprimerCollection(collectionId: number): Promise<void> {
   }
 
   if (response.ok) {
-    invaliderCacheCollections()
+    oublierCollection(collectionId)
     return
   }
 
@@ -379,8 +417,7 @@ export async function ajouterLivreDansCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    invaliderCacheCollections()
-    return normaliserCollectionDetail(corps)
+    return remplacerCollectionApresModification(corps)
   }
 
   throw new ErreurCollectionsApi(
@@ -412,8 +449,7 @@ export async function mettreEtatLectureCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    invaliderCacheCollections()
-    return normaliserCollectionDetail(corps)
+    return remplacerCollectionApresModification(corps)
   }
 
   throw new ErreurCollectionsApi(
@@ -444,8 +480,7 @@ export async function mettreEtatLectureLivresCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    invaliderCacheCollections()
-    return normaliserCollectionDetail(corps)
+    return remplacerCollectionApresModification(corps)
   }
 
   throw new ErreurCollectionsApi(
@@ -472,8 +507,7 @@ export async function retirerLivreDeCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    invaliderCacheCollections()
-    return normaliserCollectionDetail(corps)
+    return remplacerCollectionApresModification(corps)
   }
 
   throw new ErreurCollectionsApi(
@@ -504,8 +538,7 @@ export async function retirerLivresDeCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    invaliderCacheCollections()
-    return normaliserCollectionDetail(corps)
+    return remplacerCollectionApresModification(corps)
   }
 
   throw new ErreurCollectionsApi(
@@ -536,9 +569,7 @@ export async function creerOuAjouterLivreDansCollection(
   const corps = await lireCorpsJson<CollectionDetailDto | CorpsErreurApi>(response)
 
   if (response.ok && corps && 'collectionId' in corps) {
-    const collection = normaliserCollectionDetail(corps)
-    invaliderCacheCollections()
-    return collection
+    return remplacerCollectionApresModification(corps)
   }
 
   throw new ErreurCollectionsApi(
