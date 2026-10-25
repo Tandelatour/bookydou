@@ -28,7 +28,11 @@ function EnteteSite() {
     ? '/imageSite/LogoBookydouBannerSombre.svg'
     : '/imageSite/LogoBookydouBanner.svg'
   const estEcranFormulaire = /^\/(connexion|inscription|livres\/ajout|livres\/\d+\/modifier|collections\/(nouvelle|\d+\/modifier))/.test(location.pathname)
-  const titreMobile = location.pathname.startsWith('/connexion')
+  // Dans une collection, son nom sert déjà de titre : l'en-tête n'en répète pas un autre.
+  const estDetailCollection = /^\/collections\/\d+\/?$/.test(location.pathname)
+  const titreMobile = estDetailCollection
+    ? null
+    : location.pathname.startsWith('/connexion')
     ? t('header.signIn')
     : location.pathname.startsWith('/inscription')
       ? t('header.signUp')
