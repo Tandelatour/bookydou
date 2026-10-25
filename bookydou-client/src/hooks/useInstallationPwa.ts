@@ -6,7 +6,10 @@ import {
   viderEvenementInstallationPwa,
 } from '../services/installationPwa'
 
-type NavigatorAvecInstallation = Navigator & { standalone?: boolean }
+type NavigatorAvecInstallation = Navigator & {
+  standalone?: boolean
+  getInstalledRelatedApps?: () => Promise<unknown[]>
+}
 
 function estApplicationAutonome() {
   const navigateur = navigator as NavigatorAvecInstallation
@@ -26,10 +29,17 @@ export function useInstallationPwa() {
   const [evenementInstallation, definirEvenementInstallation] = useState(obtenirEvenementInstallationPwa)
   const [estAutonome, definirEstAutonome] = useState(false)
   const [estIphone, definirEstIphone] = useState(false)
+  const [estDejaInstallee, definirEstDejaInstallee] = useState(false)
 
   useEffect(() => {
     definirEstAutonome(estApplicationAutonome())
     definirEstIphone(estSafariIphone())
+
+    // Chrome sur Android sait dire si l'application est déjà installée (grâce à
+    // « related_applications » dans le manifeste) ; ailleurs, la question reste sans réponse.
+    void (navigator as NavigatorAvecInstallation).getInstalledRelatedApps?.()
+      .then(applications => definirEstDejaInstallee(applications.length > 0))
+      .catch(() => undefined)
 
     if (estApplicationAutonome()) {
       void enregistrerInstallationPwa()
@@ -57,6 +67,7 @@ export function useInstallationPwa() {
   const installationAutomatiqueDisponible = evenementInstallation !== null
 
   return {
+    estDejaInstallee,
     estIphone,
     installationAutomatiqueDisponible,
     peutAfficherInvitation,

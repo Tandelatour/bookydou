@@ -1,6 +1,7 @@
 import { Button, Group, Paper, Stack, Tabs, Text } from '@mantine/core'
 import { SiAndroid, SiApple } from '@icons-pack/react-simple-icons'
 import { Download } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInstallationPwa } from '../../hooks/useInstallationPwa'
 import '../../styles/installation-pwa.css'
@@ -8,11 +9,13 @@ import '../../styles/installation-pwa.css'
 function InstallationPwa() {
   const { t } = useTranslation()
   const {
+    estDejaInstallee,
     estIphone,
     installationAutomatiqueDisponible,
     peutAfficherInvitation,
     lancerInstallation,
   } = useInstallationPwa()
+  const [etapesAffichees, setEtapesAffichees] = useState(false)
 
   if (!peutAfficherInvitation) return null
 
@@ -42,13 +45,29 @@ function InstallationPwa() {
                   </Tabs.Tab>
                 </Tabs.List>
                 <Tabs.Panel value="android" className="installation-pwa-panneau">
-                  <Text size="sm" className="installation-pwa-description">{t('pwa.installDescription')}</Text>
-                  {installationAutomatiqueDisponible ? (
-                    <Button onClick={() => void lancerInstallation()} size="sm" radius="xl" color="forest" className="installation-pwa-bouton">
-                      {t('pwa.installButton')}
-                    </Button>
+                  {estDejaInstallee && !installationAutomatiqueDisponible ? (
+                    <Text size="sm" className="installation-pwa-description">{t('pwa.alreadyInstalled')}</Text>
                   ) : (
-                    <Text size="sm" className="installation-pwa-description">{t('pwa.androidInstructions')}</Text>
+                    <>
+                      <Text size="sm" className="installation-pwa-description">{t('pwa.installDescription')}</Text>
+                      {/* Le bouton reste visible : sans proposition du navigateur, il affiche les étapes. */}
+                      <Button
+                        onClick={() => (installationAutomatiqueDisponible ? void lancerInstallation() : setEtapesAffichees(true))}
+                        size="sm"
+                        radius="xl"
+                        color="forest"
+                        className="installation-pwa-bouton"
+                      >
+                        {t('pwa.installButton')}
+                      </Button>
+                      {etapesAffichees && !installationAutomatiqueDisponible ? (
+                        <ol className="installation-pwa-etapes">
+                          <li>{t('pwa.androidStepMenu')}</li>
+                          <li>{t('pwa.androidStepInstall')}</li>
+                          <li>{t('pwa.androidStepConfirm')}</li>
+                        </ol>
+                      ) : null}
+                    </>
                   )}
                 </Tabs.Panel>
                 <Tabs.Panel value="apple" className="installation-pwa-panneau">

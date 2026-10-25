@@ -10,6 +10,12 @@
   "orientation": "portrait-primary",
   "background_color": "#cfcf5a",
   "theme_color": "#cfcf5a",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://bookydou.com/manifest.webmanifest"
+    }
+  ],
   "icons": [
     {
       "src": "/imageSite/icone-application-192.png",

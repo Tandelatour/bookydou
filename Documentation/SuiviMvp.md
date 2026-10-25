@@ -113,7 +113,7 @@ Le reste a faire se concentre surtout sur :
 - [ ] Bandeau « Une nouvelle version de Bookydou est disponible » avec un bouton « Mettre à jour » qui active la nouvelle version et recharge l'application sans devoir la fermer ; vérification à chaque retour dans l'application et toutes les 30 minutes ; bandeau masquable avec « Plus tard » ; au-dessus de la barre basse sur téléphone, en bas à droite sur ordinateur (implémenté le 25 octobre 2026 ; visible à partir du déploiement suivant celui qui l'installe ; validation sur téléphone à effectuer).
 - [ ] Stratégie PWA versionnée et démarrage direct sur la dernière collection (implémentée, validation fonctionnelle sur appareils et après déploiement à effectuer).
 - [x] Périmètre fonctionnel V1 de la PWA documenté dans `Documentation/ScopePwa.md`.
-- [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil, y compris sur ordinateur pour signaler la version téléphone (implémenté, validation fonctionnelle à effectuer).
+- [ ] Point d’entrée « Installer l’application Bookydou » présent sur la page d’accueil, y compris sur ordinateur pour signaler la version téléphone (implémenté, validation fonctionnelle à effectuer). Depuis le 25 octobre 2026, l’onglet Android affiche toujours le bouton « Installer l’application » : il lance l’installation quand le navigateur la propose, sinon il affiche les trois étapes à suivre ; une application déjà installée est détectée sur Chrome Android et un message invite alors à l’ouvrir depuis l’écran d’accueil (validation sur téléphone à effectuer).
 - [x] `yarn build` OK au 23 aout 2026.
 - [x] `yarn lint` OK au 23 aout 2026.
 
