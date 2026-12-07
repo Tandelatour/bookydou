@@ -2,16 +2,15 @@
 # Seule commande que deploy-bookydou peut exécuter en root via sudo.
 # Installation : /usr/local/sbin/deployer-bookydou, propriétaire root:root, droits 0755.
 #
-# Usage : printf '%s' "$CI_REGISTRY_PASSWORD" | sudo -n deployer-bookydou <sha-du-commit>
+# Usage : printf '%s\n%s' "$GITHUB_ACTOR" "$GITHUB_TOKEN" | sudo -n deployer-bookydou <sha-du-commit>
 # Le jeton du registre est lu sur l'entrée standard ; il n'apparaît ni dans les
 # arguments ni dans les journaux, et il est supprimé à la fin du script.
 set -eu
 umask 077
 
 REPERTOIRE_BOOKYDOU=/opt/webapp/bookydou
-REGISTRE=registry.gitlab.com
-DEPOT_IMAGES=registry.gitlab.com/tandelatour/alphabookydou
-UTILISATEUR_REGISTRE=gitlab-ci-token
+REGISTRE=ghcr.io
+DEPOT_IMAGES=ghcr.io/tandelatour/bookydou
 
 arreter() {
   echo "deployer-bookydou : $1" >&2
@@ -22,6 +21,9 @@ arreter() {
 [ "$#" -eq 1 ] || arreter "un seul argument attendu (SHA du commit)."
 printf '%s' "$1" | grep -Eqx '[0-9a-f]{40}' || arreter "SHA de commit invalide."
 [ -t 0 ] && arreter "le jeton du registre doit être transmis sur l'entrée standard."
+
+IFS= read -r UTILISATEUR_REGISTRE || arreter "utilisateur du registre absent."
+printf '%s' "$UTILISATEUR_REGISTRE" | grep -Eqx '[A-Za-z0-9][A-Za-z0-9-]*' || arreter "utilisateur du registre invalide."
 
 API_IMAGE="$DEPOT_IMAGES/bookydou-api:$1"
 CLIENT_IMAGE="$DEPOT_IMAGES/bookydou-client:$1"
