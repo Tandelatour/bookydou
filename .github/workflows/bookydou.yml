@@ -1,0 +1,103 @@
+name: Bookydou CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualite-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore Bookydou.slnx
+      - run: dotnet format Bookydou.slnx --verify-no-changes --no-restore
+      - run: dotnet build Bookydou.slnx --configuration Release --no-restore
+      - name: Tests API
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: dotnet test Bookydou.slnx --configuration Release --no-restore
+
+  qualite-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bookydou-client
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - name: Tests client
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: yarn test
+
+  images:
+    if: github.ref == 'refs/heads/main'
+    needs: [qualite-api, qualite-client]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Construire et publier les images
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          depot="ghcr.io/${GITHUB_REPOSITORY,,}"
+          api="$depot/bookydou-api:$GITHUB_SHA"
+          client="$depot/bookydou-client:$GITHUB_SHA"
+          source="org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --pull --network=host --target execution --label "$source" --tag "$api" --file bookydou-api/Dockerfile .
+          docker build --network=host --target migrations --label "$source" --tag "$api-migrations" --file bookydou-api/Dockerfile .
+          docker build --pull --build-arg VITE_API_BASE_URL=/api --label "$source" --tag "$client" --file bookydou-client/Dockerfile .
+          docker push "$api"
+          docker push "$api-migrations"
+          docker push "$client"
+
+  production:
+    if: vars.BOOKYDOU_DEPLOIEMENT_ACTIF == 'true'
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+    concurrency:
+      group: bookydou-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://bookydou.com
+    steps:
+      - name: Déployer sur le VPS
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          : "${DEPLOY_HOST:?Configurer DEPLOY_HOST}"
+          : "${DEPLOY_USER:?Configurer DEPLOY_USER}"
+          : "${SSH_KNOWN_HOSTS:?Configurer SSH_KNOWN_HOSTS}"
+          : "${SSH_PRIVATE_KEY:?Configurer SSH_PRIVATE_KEY}"
+          eval "$(ssh-agent -s)"
+          fichier_hotes="$(mktemp)"
+          trap 'ssh-agent -k >/dev/null; rm -f "$fichier_hotes"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > "$fichier_hotes"
+          connexion=(ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$fichier_hotes" -o ConnectTimeout=15 -l "$DEPLOY_USER" -- "$DEPLOY_HOST")
+          "${connexion[@]}" 'sudo -n -l /usr/local/sbin/deployer-bookydou >/dev/null'
+          printf '%s\n%s' "$GITHUB_ACTOR" "$REGISTRY_TOKEN" | "${connexion[@]}" "sudo -n /usr/local/sbin/deployer-bookydou $GITHUB_SHA"
