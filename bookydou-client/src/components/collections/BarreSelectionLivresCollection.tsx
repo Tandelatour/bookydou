@@ -29,10 +29,10 @@ function BarreSelectionLivresCollection({
         {t(nombreSelectionnes > 1 ? 'collectionDetail.selectedBooksCountMany' : 'collectionDetail.selectedBooksCountOne', { count: nombreSelectionnes })}
       </Text>
       <Group gap="xs">
+        {peutModifier ? <Button size="xs" variant="light" color="forest" leftSection={<Pencil size={14} aria-hidden="true" />} onClick={onModifier}>{t('collectionDetail.editBook')}</Button> : null}
+        <Button size="xs" variant="light" color="forest" loading={actionEnCours === 'lecture'} onClick={() => onMarquerLecture(true)}>{t('collectionDetail.markRead')}</Button>
+        <Button size="xs" variant="light" color="forest" loading={actionEnCours === 'lecture'} onClick={() => onMarquerLecture(false)}>{t('collectionDetail.markUnread')}</Button>
         {peutModifier ? <>
-          <Button size="xs" variant="light" color="forest" leftSection={<Pencil size={14} aria-hidden="true" />} onClick={onModifier}>{t('collectionDetail.editBook')}</Button>
-          <Button size="xs" variant="light" color="forest" loading={actionEnCours === 'lecture'} onClick={() => onMarquerLecture(true)}>{t('collectionDetail.markRead')}</Button>
-          <Button size="xs" variant="light" color="forest" loading={actionEnCours === 'lecture'} onClick={() => onMarquerLecture(false)}>{t('collectionDetail.markUnread')}</Button>
           <Button size="xs" variant="light" color="forest" onClick={onAjouterACollection}>{t('collectionDetail.addToCollection')}</Button>
           <Button size="xs" variant="light" color="red" loading={actionEnCours === 'retrait'} onClick={onRetirer}>{t('collectionDetail.removeFromCollection')}</Button>
         </> : null}

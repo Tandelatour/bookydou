@@ -24,8 +24,16 @@ export function useActionsLivreCollection({ peutModifier, onOuvrir, onModifier, 
       onClick: () => onOuvrir(livre),
     }
 
+    // Le statut de lecture est personnel : il reste modifiable par un membre en lecture seule.
+    const actionLecture: ActionLivre = {
+      cle: 'lecture',
+      icone: <Check size={14} aria-hidden="true" />,
+      libelle: livre.lu ? t('collectionDetail.markUnread') : t('collectionDetail.markRead'),
+      onClick: () => onLectureChange(livre, !livre.lu),
+    }
+
     if (!peutModifier) {
-      return [actionOuvrir]
+      return [actionOuvrir, actionLecture]
     }
 
     return [actionOuvrir, {
@@ -33,12 +41,7 @@ export function useActionsLivreCollection({ peutModifier, onOuvrir, onModifier, 
       icone: <Pencil size={14} aria-hidden="true" />,
       libelle: t('collectionDetail.editBook'),
       onClick: () => onModifier(livre),
-    }, {
-      cle: 'lecture',
-      icone: <Check size={14} aria-hidden="true" />,
-      libelle: livre.lu ? t('collectionDetail.markUnread') : t('collectionDetail.markRead'),
-      onClick: () => onLectureChange(livre, !livre.lu),
-    }, {
+    }, actionLecture, {
       cle: 'retirer',
       color: 'red',
       icone: <Trash2 size={14} aria-hidden="true" />,

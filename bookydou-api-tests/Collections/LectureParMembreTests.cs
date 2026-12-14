@@ -78,6 +78,31 @@ public sealed class LectureParMembreTests : IClassFixture<FabriqueApiTest>
     }
 
     [Fact]
+    public async Task UnMembreEnLecturePeutMarquerUnLivrePourLuiMeme()
+    {
+        var partage = await _fabrique.Donnees.CreerCollectionPartageeAsync();
+
+        await MarquerAsync(partage.MembreLecture, partage, lu: true);
+
+        Assert.True(await EstLuAsync(partage.MembreLecture, partage));
+        Assert.False(await EstLuAsync(partage.Proprietaire, partage));
+    }
+
+    [Fact]
+    public async Task UnMembreEnLecturePeutUtiliserLaMiseAJourGroupee()
+    {
+        var partage = await _fabrique.Donnees.CreerCollectionPartageeAsync();
+        var demande = new MettreAJourLectureLivresCollectionDto { LivreIds = [partage.LivreId], Lu = true };
+
+        var reponse = await _fabrique.CreerClientPour(partage.MembreLecture)
+            .PatchAsJsonAsync($"/api/collections/{partage.CollectionId}/livres/lecture", demande);
+
+        reponse.EnsureSuccessStatusCode();
+        Assert.True(await EstLuAsync(partage.MembreLecture, partage));
+        Assert.False(await EstLuAsync(partage.MembreEnrichissement, partage));
+    }
+
+    [Fact]
     public async Task UnUtilisateurExterieurNePeutPasMarquerUnLivre()
     {
         var partage = await _fabrique.Donnees.CreerCollectionPartageeAsync();
