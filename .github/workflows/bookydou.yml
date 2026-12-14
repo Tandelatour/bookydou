@@ -21,9 +21,7 @@ jobs:
       - run: dotnet format Bookydou.slnx --verify-no-changes --no-restore
       - run: dotnet build Bookydou.slnx --configuration Release --no-restore
       - name: Tests API
-        if: github.event_name == 'workflow_dispatch'
-        continue-on-error: true
-        run: dotnet test Bookydou.slnx --configuration Release --no-restore
+        run: dotnet test --solution Bookydou.slnx --configuration Release --no-build
 
   qualite-client:
     runs-on: ubuntu-latest
