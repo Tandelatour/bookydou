@@ -111,6 +111,17 @@ Vérifier ensuite l'état des migrations :
 dotnet-ef migrations list --project Bookydou.Api.csproj --startup-project Bookydou.Api.csproj
 ```
 
+### Tests de l'API
+
+Les tests de `bookydou-api-tests` démarrent l'API en mémoire, avec une base SQLite temporaire à la place de MariaDB et un utilisateur fictif à la place de Firebase : aucune configuration ni connexion n'est nécessaire. Ils vérifient les droits des collections partagées (lecture, enrichissement, gestion), le statut lu / non lu propre à chaque membre, et que chaque changement du modèle de données a bien sa migration. Ils tournent aussi automatiquement dans la CI, à chaque push et pull request.
+
+```powershell
+cd C:\Users\tande\source\alpha-bookydou
+dotnet test --solution Bookydou.slnx
+```
+
+Un dernier test applique toutes les migrations sur une vraie base MariaDB vide. Il est ignoré par défaut ; pour le lancer, définir la variable `BOOKYDOU_TESTS_MARIADB` avec la chaîne de connexion d'une base jetable (jamais celle de production : la base est supprimée à la fin du test).
+
 ### Build du client
 
 ```powershell
