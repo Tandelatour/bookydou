@@ -8,14 +8,13 @@ import { extraireAnneePublication } from '../utils/livres'
 import { formaterDateCourte } from '../utils/tableauLivresCollection'
 
 type ParametresColonnesTableur = {
-  peutModifier: boolean
   estAffichageMobile: boolean
   onOuvrirLivre: (livre: CollectionLivreDto) => void
   onLectureChange: (livre: CollectionLivreDto, lu: boolean) => void
 }
 
 // Colonnes de données du tableau ; la sélection et les actions sont gérées par le tableau lui-même.
-export function useColonnesTableurLivres({ peutModifier, estAffichageMobile, onOuvrirLivre, onLectureChange }: ParametresColonnesTableur): ColonneTableur[] {
+export function useColonnesTableurLivres({ estAffichageMobile, onOuvrirLivre, onLectureChange }: ParametresColonnesTableur): ColonneTableur[] {
   const { t } = useTranslation()
 
   const colonneTexte = (champ: ChampEditable, libelle: string, largeur: string): ColonneTableur => ({
@@ -71,7 +70,7 @@ export function useColonnesTableurLivres({ peutModifier, estAffichageMobile, onO
       alignement: estAffichageMobile ? 'center' : undefined,
       libelleMasque: estAffichageMobile,
       triable: true,
-      rendu: (livre) => <BoutonLectureLivre lu={livre.lu} compact={estAffichageMobile} peutModifier={peutModifier} onLectureChange={(lu) => onLectureChange(livre, lu)} />,
+      rendu: (livre) => <BoutonLectureLivre lu={livre.lu} compact={estAffichageMobile} onLectureChange={(lu) => onLectureChange(livre, lu)} />,
     },
     { cle: 'isbn', libelle: t('books.fields.isbn'), largeur: '9rem', triable: true, rendu: (livre) => livre.isbn },
     { ...colonneTexte('note', t('books.fields.note'), '4.5rem'), alignement: 'right' },

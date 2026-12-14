@@ -126,7 +126,7 @@ function ListeLivresCollection({
     onRetirer: (livre) => setLivreIdsARetirer([livre.livreId]),
   })
 
-  const colonnes = useColonnesTableurLivres({ peutModifier, estAffichageMobile, onOuvrirLivre: ouvrirLivre, onLectureChange: changerLectureLivre })
+  const colonnes = useColonnesTableurLivres({ estAffichageMobile, onOuvrirLivre: ouvrirLivre, onLectureChange: changerLectureLivre })
   const visibiliteColonnes = useVisibiliteColonnesTableur(collectionId, colonnes)
   const largeursColonnes = useLargeursColonnesTableur()
   const colonnesAffichees = estAffichageMobile

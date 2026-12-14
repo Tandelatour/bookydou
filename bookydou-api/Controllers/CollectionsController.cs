@@ -314,7 +314,8 @@ public sealed class CollectionsController : ControllerBase
             .Include(element => element.Lectures)
             .SingleOrDefaultAsync(element => element.CollectionId == collectionId && element.LivreId == livreId, cancellationToken);
 
-        if (elementCollection is null || !role.HasValue || !ServiceAutorisationCollections.PeutEnrichir(role.Value))
+        // Le statut de lecture est personnel : tout membre, même en lecture seule, peut le changer pour lui-même.
+        if (elementCollection is null || !role.HasValue)
         {
             return NotFound(new { message = "Livre de collection introuvable." });
         }
