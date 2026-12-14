@@ -266,6 +266,12 @@ sudo docker run --rm -v bookydou_sauvegardes_base_bookydou:/sauvegardes alpine l
 
 Retour arrière : restaurer `Caddyfile.precedent` puis recharger Caddy, et rétablir l'ancien DNS. Pour revenir à des images précédentes : `sudo cp /opt/webapp/bookydou/.env.precedent /opt/webapp/bookydou/.env` puis `sudo docker compose -f /opt/webapp/bookydou/compose.yaml up -d`.
 
+## Surveillance de la production
+
+- `GET /api/health` vérifie seulement que l'API répond. Le script de déploiement l'utilise : un problème de base ne bloque donc pas un déploiement.
+- `GET /api/health/database` vérifie en plus la connexion à la base (délai maximal de 5 secondes). Il répond `200 {"status":"ok"}` si tout va bien, `503 {"status":"indisponible"}` sinon. En production, la cause précise n'est pas renvoyée : elle est écrite dans les journaux de l'API (`docker compose logs api` sur le VPS).
+- Une sonde externe gratuite (UptimeRobot) interroge `https://bookydou.com/api/health/database` toutes les 5 minutes et envoie un e-mail en cas de panne. Elle ne consomme aucune minute GitHub Actions.
+
 ## Prochaine reprise
 
 1. Corriger l'alerte de sécurité `Microsoft.OpenApi` avant d'activer le pipeline de production.
