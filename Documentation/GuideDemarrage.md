@@ -65,13 +65,13 @@ http://localhost:5168
 Endpoint de vérification :
 
 ```http
-GET http://localhost:5168/health
+GET http://localhost:5168/api/health
 ```
 
-Vérification technique de la base en développement :
+Vérification de la connexion à la base (répond 503 si la base est injoignable ; la cause n'est détaillée qu'en développement) :
 
 ```http
-GET http://localhost:5168/health/database
+GET http://localhost:5168/api/health/database
 ```
 
 ## Lancer le client
