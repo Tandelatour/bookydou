@@ -12,7 +12,11 @@ vi.mock('../services/authentification', () => ({
       this.codeStatut = codeStatut
     }
   },
-  observerAuthentificationFirebase: vi.fn(() => () => {}),
+  // Comme onAuthStateChanged de Firebase, l'observateur est appelé dès son abonnement.
+  observerAuthentificationFirebase: vi.fn((rappel: () => void) => {
+    rappel()
+    return () => {}
+  }),
   recupererUtilisateurCourant: vi.fn(),
 }))
 

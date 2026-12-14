@@ -3,7 +3,7 @@ import type { LivreDto } from '../dto/livres/LivreDto'
 import { invaliderCacheLivre, recupererLivre } from './livres'
 
 vi.mock('./firebase', () => ({
-  authentificationFirebase: { currentUser: null },
+  authentificationFirebase: { authStateReady: () => Promise.resolve(), currentUser: null },
 }))
 
 function creerLivre(livreId: number): LivreDto {
