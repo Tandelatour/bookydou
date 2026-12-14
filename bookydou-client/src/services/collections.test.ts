@@ -3,7 +3,7 @@ import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
 import { invaliderCacheCollection, recupererCollection } from './collections'
 
 vi.mock('./firebase', () => ({
-  authentificationFirebase: { currentUser: null },
+  authentificationFirebase: { authStateReady: () => Promise.resolve(), currentUser: null },
 }))
 
 function creerCollectionDetail(collectionId: number): CollectionDetailDto {
