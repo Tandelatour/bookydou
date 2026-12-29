@@ -577,3 +577,16 @@ export async function creerOuAjouterLivreDansCollection(
     response.status,
   )
 }
+
+export async function ajouterLivresDansCollection(
+  collectionId: number,
+  livres: CreerLivreApiDto[],
+): Promise<CollectionDetailDto> {
+  const corps = await executerPartage<CollectionDetailDto>(`/collections/${collectionId}/livres/ajout-groupe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ livres }),
+  }, "Impossible d'ajouter les livres à la collection.")
+
+  return remplacerCollectionApresModification(corps)
+}

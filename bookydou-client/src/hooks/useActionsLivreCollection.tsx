@@ -36,12 +36,14 @@ export function useActionsLivreCollection({ peutModifier, onOuvrir, onModifier, 
       return [actionOuvrir, actionLecture]
     }
 
-    return [actionOuvrir, {
+    const actionModifier: ActionLivre = {
       cle: 'modifier',
       icone: <Pencil size={14} aria-hidden="true" />,
       libelle: t('collectionDetail.editBook'),
       onClick: () => onModifier(livre),
-    }, actionLecture, {
+    }
+
+    return [actionOuvrir, ...(livre.peutModifier !== false ? [actionModifier] : []), actionLecture, {
       cle: 'retirer',
       color: 'red',
       icone: <Trash2 size={14} aria-hidden="true" />,

@@ -23,6 +23,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<InvitationCollection> InvitationsCollections => Set<InvitationCollection>();
     public DbSet<InstallationPwa> InstallationsPwa => Set<InstallationPwa>();
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
+    public DbSet<NoteLivre> NotesLivres => Set<NoteLivre>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -349,6 +350,20 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
             entity.HasOne(lecture => lecture.CollectionLivre)
                 .WithMany(collectionLivre => collectionLivre.Lectures)
                 .HasForeignKey(lecture => new { lecture.CollectionId, lecture.LivreId })
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<NoteLivre>(entity =>
+        {
+            entity.ToTable("NotesLivres");
+            entity.HasKey(note => new { note.LivreId, note.UtilisateurId });
+            entity.HasOne(note => note.Livre)
+                .WithMany(livre => livre.Notes)
+                .HasForeignKey(note => note.LivreId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(note => note.Utilisateur)
+                .WithMany()
+                .HasForeignKey(note => note.UtilisateurId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

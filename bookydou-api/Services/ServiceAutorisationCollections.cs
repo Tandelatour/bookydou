@@ -10,11 +10,16 @@ public sealed class ServiceAutorisationCollections
 {
     private readonly BookydouDbContext _contexte;
     private readonly ServiceAuthentificationUtilisateur _authentification;
+    private readonly ServiceFichesLivres _fichesLivres;
 
-    public ServiceAutorisationCollections(BookydouDbContext contexte, ServiceAuthentificationUtilisateur authentification)
+    public ServiceAutorisationCollections(
+        BookydouDbContext contexte,
+        ServiceAuthentificationUtilisateur authentification,
+        ServiceFichesLivres fichesLivres)
     {
         _contexte = contexte;
         _authentification = authentification;
+        _fichesLivres = fichesLivres;
     }
 
     public int? ObtenirUtilisateurId(ClaimsPrincipal utilisateur) => _authentification.ObtenirUtilisateurConnecteId(utilisateur);
@@ -47,7 +52,8 @@ public sealed class ServiceAutorisationCollections
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Collection?> ChargerAsync(int collectionId, ClaimsPrincipal utilisateur, CancellationToken cancellationToken, bool suivi = false)
+    // Pour une modification : seules les entités utiles sont chargées et suivies, jamais les images des livres.
+    public async Task<Collection?> ChargerAsync(int collectionId, ClaimsPrincipal utilisateur, CancellationToken cancellationToken)
     {
         var utilisateurId = ObtenirUtilisateurId(utilisateur);
         if (!utilisateurId.HasValue)
@@ -55,19 +61,114 @@ public sealed class ServiceAutorisationCollections
             return null;
         }
 
-        var requete = suivi ? _contexte.Collections.AsQueryable() : _contexte.Collections.AsNoTracking();
-        return await requete
+        return await FiltrerAccessible(_contexte.Collections, collectionId, utilisateurId.Value)
             .AsSplitQuery()
             .Include(element => element.Utilisateur)
-            .Include(element => element.Membres).ThenInclude(element => element.Utilisateur)
+            .Include(element => element.Membres)
             .Include(element => element.CollectionLivres).ThenInclude(element => element.Lectures
                 .Where(lecture => lecture.UtilisateurId == utilisateurId.Value))
-            .Include(element => element.CollectionLivres).ThenInclude(element => element.Livre).ThenInclude(livre => livre.Edition)
-            .Include(element => element.CollectionLivres).ThenInclude(element => element.Livre).ThenInclude(livre => livre.Genres)
-            .SingleOrDefaultAsync(element => element.CollectionId == collectionId
-                && element.DateSuppression == null
-                && (element.UtilisateurId == utilisateurId.Value
-                    || element.Membres.Any(membre => membre.UtilisateurId == utilisateurId.Value)), cancellationToken);
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    // Pour un affichage : la requête ne lit que les colonnes affichées. Les couvertures et photos de profil
+    // stockées en base (plusieurs Mo chacune) ne transitent donc pas à chaque ouverture d'une collection.
+    public async Task<CollectionDetailDto?> ChargerDetailAsync(int collectionId, ClaimsPrincipal utilisateur, CancellationToken cancellationToken)
+    {
+        var utilisateurId = ObtenirUtilisateurId(utilisateur);
+        if (!utilisateurId.HasValue)
+        {
+            return null;
+        }
+
+        var estAdministrateur = _fichesLivres.EstAdministrateur(utilisateur);
+        var presencesBloquantes = _fichesLivres.PresencesBloquantes(utilisateurId.Value);
+        var collection = await FiltrerAccessible(_contexte.Collections.AsNoTracking(), collectionId, utilisateurId.Value)
+            .AsSplitQuery()
+            .Select(element => new
+            {
+                element.CollectionId,
+                element.Nom,
+                element.Description,
+                element.DateCreation,
+                element.DateModification,
+                element.UtilisateurId,
+                ProprietaireLogin = element.Utilisateur!.Login,
+                CollectionParDefautProprietaire = element.Utilisateur!.CollectionParDefautId,
+                Membres = element.Membres.Select(membre => new
+                {
+                    membre.UtilisateurId,
+                    membre.Utilisateur.Login,
+                    membre.Utilisateur.Prenom,
+                    membre.Utilisateur.Nom,
+                    membre.Role,
+                }).ToList(),
+                Livres = element.CollectionLivres.Select(collectionLivre => new CollectionLivreDto(
+                    collectionLivre.LivreId,
+                    collectionLivre.Livre.Isbn,
+                    collectionLivre.Livre.Titre,
+                    collectionLivre.Livre.AuteurTexte,
+                    collectionLivre.Livre.Description,
+                    collectionLivre.Livre.Editeur,
+                    collectionLivre.Livre.Edition!.Nom,
+                    collectionLivre.Livre.Tome,
+                    collectionLivre.Livre.DatePublication,
+                    collectionLivre.Livre.ImageUrl,
+                    collectionLivre.Livre.Notes
+                        .Where(note => note.UtilisateurId == utilisateurId.Value)
+                        .Select(note => (int?)note.Note)
+                        .FirstOrDefault(),
+                    collectionLivre.Livre.Genres.OrderBy(genre => genre.Libelle).Select(genre => genre.Libelle).ToList(),
+                    collectionLivre.Livre.DateCreation,
+                    collectionLivre.DateCreation,
+                    collectionLivre.Lectures
+                        .Where(lecture => lecture.UtilisateurId == utilisateurId.Value)
+                        .Select(lecture => lecture.DateModification)
+                        .FirstOrDefault(),
+                    collectionLivre.Lectures.Any(lecture => lecture.UtilisateurId == utilisateurId.Value && lecture.Lu),
+                    estAdministrateur || !presencesBloquantes.Any(presence => presence.LivreId == collectionLivre.LivreId)))
+                    .ToList(),
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (collection is null)
+        {
+            return null;
+        }
+
+        var collectionParDefautId = await ObtenirCollectionParDefautIdAsync(utilisateur, cancellationToken)
+            ?? collection.CollectionParDefautProprietaire;
+        var estProprietaire = collection.UtilisateurId == utilisateurId.Value;
+        var role = estProprietaire
+            ? RoleMembreCollection.Gestion
+            : collection.Membres.First(membre => membre.UtilisateurId == utilisateurId.Value).Role;
+
+        return new CollectionDetailDto(
+            collection.CollectionId,
+            collection.Nom,
+            collection.Description,
+            collection.DateCreation,
+            collection.DateModification,
+            collectionParDefautId == collection.CollectionId,
+            estProprietaire,
+            collection.ProprietaireLogin,
+            role.ToString(),
+            collection.Membres
+                .Select(membre => new CollectionMembreDto(
+                    membre.UtilisateurId,
+                    membre.Login,
+                    membre.Prenom,
+                    membre.Nom,
+                    membre.Role.ToString(),
+                    membre.UtilisateurId == collection.UtilisateurId))
+                .ToList(),
+            collection.Livres.OrderBy(livre => livre.Titre).ToList());
+    }
+
+    private static IQueryable<Collection> FiltrerAccessible(IQueryable<Collection> collections, int collectionId, int utilisateurId)
+    {
+        return collections.Where(element => element.CollectionId == collectionId
+            && element.DateSuppression == null
+            && (element.UtilisateurId == utilisateurId
+                || element.Membres.Any(membre => membre.UtilisateurId == utilisateurId)));
     }
 
     public async Task<IReadOnlyList<CollectionDto>> ListerAccessiblesAsync(

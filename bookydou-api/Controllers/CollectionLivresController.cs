@@ -70,6 +70,19 @@ public sealed class CollectionLivresController : ControllerBase
             cancellationToken));
     }
 
+    [HttpPost("ajout-groupe")]
+    public async Task<ActionResult<CollectionDetailDto>> AjouterLivresAsync(
+        int collectionId,
+        [FromBody] AjouterLivresCollectionDto demande,
+        CancellationToken cancellationToken)
+    {
+        return await ExecuterAsync(() => _serviceLivresCollection.AjouterLivresAsync(
+            collectionId,
+            demande.Livres,
+            User,
+            cancellationToken));
+    }
+
     private async Task<ActionResult<CollectionDetailDto>> ExecuterAsync(Func<Task<CollectionDetailDto>> action)
     {
         try

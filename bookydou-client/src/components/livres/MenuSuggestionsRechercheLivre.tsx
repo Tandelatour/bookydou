@@ -1,5 +1,5 @@
 import { Badge, Loader, Paper, Text } from '@mantine/core'
-import { Search } from 'lucide-react'
+import { Library, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { LivreDto, SuggestionLivreDto } from '../../dto/livres/LivreDto'
 
@@ -7,7 +7,9 @@ type MenuSuggestionsRechercheLivreProps = {
   estEnCoursRecherche: boolean
   estVisible: boolean
   livreExistant: LivreDto | null
+  onChoisirSerie: (nom: string) => void
   onChoisirSuggestion: (suggestion: SuggestionLivreDto) => void
+  propositionsSeries: string[]
   suggestions: SuggestionLivreDto[]
   termeRecherche: string
 }
@@ -16,7 +18,9 @@ function MenuSuggestionsRechercheLivre({
   estEnCoursRecherche,
   estVisible,
   livreExistant,
+  onChoisirSerie,
   onChoisirSuggestion,
+  propositionsSeries,
   suggestions,
   termeRecherche,
 }: MenuSuggestionsRechercheLivreProps) {
@@ -36,6 +40,30 @@ function MenuSuggestionsRechercheLivre({
       role="listbox"
       aria-label={t('books.searchAutocompleteTitle')}
     >
+      {propositionsSeries.map((nom) => (
+        <button
+          key={nom}
+          type="button"
+          className="ajout-livre-menu-suggestion"
+          role="option"
+          aria-selected="false"
+          onMouseDown={(event) => {
+            event.preventDefault()
+          }}
+          onClick={() => {
+            onChoisirSerie(nom)
+          }}
+        >
+          <div className="ajout-livre-menu-icone" aria-hidden="true">
+            <Library size={16} strokeWidth={2.2} />
+          </div>
+          <div className="ajout-livre-menu-contenu">
+            <Text component="span" className="ajout-livre-menu-texte">{nom}</Text>
+            <Text component="span" className="ajout-livre-menu-meta">{t('books.series.seeAll')}</Text>
+          </div>
+        </button>
+      ))}
+
       {estEnCoursRecherche ? (
         <div className="ajout-livre-menu-etat">
           <Loader size="xs" color="forest" />

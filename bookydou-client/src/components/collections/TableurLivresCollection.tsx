@@ -153,7 +153,7 @@ function TableurLivresCollection({
                     colonne={colonne}
                     ligne={ligne}
                     indexColonne={indexColonne}
-                    peutModifier={peutModifier && !estAffichageMobile}
+                    peutModifier={!estAffichageMobile && (colonne.champEditable === 'note' || (peutModifier && livre.peutModifier !== false))}
                     onValider={(valeur) => colonne.champEditable && onModifierCellule(livre, colonne.champEditable, valeur)}
                     onOuvrirLivre={() => onOuvrirLivre(livre)}
                   />

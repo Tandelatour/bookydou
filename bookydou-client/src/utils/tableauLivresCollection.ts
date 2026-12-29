@@ -1,5 +1,5 @@
-import type { CollectionLivreDto } from '../dto/collections/CollectionDto'
-import type { ModifierLivreDto } from '../dto/livres/LivreDto'
+import type { CollectionDetailDto, CollectionLivreDto } from '../dto/collections/CollectionDto'
+import type { LivreDto, ModifierLivreDto } from '../dto/livres/LivreDto'
 import type { ChampEditable, FiltresTableau, FonctionTraduction, TriTableau } from '../modeles/tableauLivresCollection'
 import { extraireAnneePublication } from './livres'
 
@@ -14,7 +14,7 @@ export function valeurLivre(livre: CollectionLivreDto, champ: ChampEditable) {
 
 export function construireModificationLivre(
   livre: CollectionLivreDto,
-  champ: ChampEditable,
+  champ: Exclude<ChampEditable, 'note'>,
   valeur: string,
 ): ModifierLivreDto {
   return {
@@ -25,8 +25,21 @@ export function construireModificationLivre(
     editionNom: champ === 'editionNom' ? valeur.trim() : (livre.editionNom ?? ''),
     tome: champ === 'tome' ? valeur.trim() : (livre.tome ?? ''),
     imageUrl: livre.imageUrl ?? '',
-    note: champ === 'note' && valeur.trim() ? Number(valeur) : champ === 'note' ? null : livre.note,
     titre: champ === 'titre' ? valeur.trim() : livre.titre,
+  }
+}
+
+// Reporte la version renvoyée par le serveur dans la collection affichée, sans recharger celle-ci.
+export function reporterLivreModifie(collection: CollectionDetailDto, livreModifie: LivreDto): CollectionDetailDto {
+  const { auteurTexte, dateCreation, datePublication, description, editeur, editionNom, imageUrl, note, peutModifier, tome, titre } = livreModifie
+
+  return {
+    ...collection,
+    livres: collection.livres.map((livre) => (
+      livre.livreId === livreModifie.livreId
+        ? { ...livre, auteurTexte, dateCreationLivre: dateCreation, datePublication, description, editeur, editionNom, imageUrl, note, peutModifier, tome, titre }
+        : livre
+    )),
   }
 }
 
@@ -60,12 +73,13 @@ export function filtrerLivres(livres: CollectionLivreDto[], recherche: string, f
 }
 
 export function trierLivres(livres: CollectionLivreDto[], tri: TriTableau) {
+  // Les nombres sont comparés comme des nombres : le tome 2 passe avant le tome 10.
   return [...livres].sort((premier, second) => {
     const premiereValeur = valeurTri(premier, tri.columnAccessor)
     const secondeValeur = valeurTri(second, tri.columnAccessor)
     const comparaison = typeof premiereValeur === 'number' && typeof secondeValeur === 'number'
       ? premiereValeur - secondeValeur
-      : String(premiereValeur).localeCompare(String(secondeValeur), 'fr', { sensitivity: 'base' })
+      : String(premiereValeur).localeCompare(String(secondeValeur), 'fr', { numeric: true, sensitivity: 'base' })
 
     return tri.direction === 'asc' ? comparaison : -comparaison
   })

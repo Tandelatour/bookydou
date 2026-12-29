@@ -12,15 +12,18 @@ public sealed class ServiceLivresCollection
     private readonly BookydouDbContext _contexte;
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
     private readonly ServiceAutorisationCollections _serviceAutorisationCollections;
+    private readonly ServiceFichesLivres _serviceFichesLivres;
 
     public ServiceLivresCollection(
         BookydouDbContext contexte,
         ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
-        ServiceAutorisationCollections serviceAutorisationCollections)
+        ServiceAutorisationCollections serviceAutorisationCollections,
+        ServiceFichesLivres serviceFichesLivres)
     {
         _contexte = contexte;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
         _serviceAutorisationCollections = serviceAutorisationCollections;
+        _serviceFichesLivres = serviceFichesLivres;
     }
 
     public async Task<CollectionDetailDto> RetirerLivreAsync(
@@ -38,7 +41,7 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
         await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
         var livreIdsUniques = NormaliserLivreIds(livreIds);
         var elementsARetirer = collection.CollectionLivres
@@ -65,7 +68,7 @@ public sealed class ServiceLivresCollection
         CancellationToken cancellationToken)
     {
         // Le statut de lecture est personnel : être membre de la collection suffit, quel que soit le rôle.
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
         var livreIdsUniques = NormaliserLivreIds(livreIds);
         var elementsAModifier = collection.CollectionLivres
             .Where(element => livreIdsUniques.Contains(element.LivreId))
@@ -101,7 +104,7 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
         await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
         var isbnNormalise = ValidationIsbn.NormaliserFacultatif(demande.Isbn);
 
@@ -135,13 +138,83 @@ public sealed class ServiceLivresCollection
         };
         collection.CollectionLivres.Add(collectionLivre);
 
+        var utilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value;
+        await _serviceFichesLivres.PreparerNoteAjoutAsync(livre, utilisateurId, demande.Note, cancellationToken);
+
         _contexte.LecturesCollectionLivres.Add(new LectureCollectionLivre
         {
             CollectionLivre = collectionLivre,
-            UtilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value,
+            UtilisateurId = utilisateurId,
         });
         collection.DateModification = DateTime.UtcNow;
 
+        await _contexte.SaveChangesAsync(cancellationToken);
+
+        return await RechargerCollectionAsync(collectionId, utilisateurConnecte, cancellationToken);
+    }
+
+    // Ajoute plusieurs tomes en une seule fois. Ceux déjà présents sont ignorés, pour qu'un double envoi ne gêne pas.
+    public async Task<CollectionDetailDto> AjouterLivresAsync(
+        int collectionId,
+        IReadOnlyList<CreerLivreDto> demandes,
+        System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
+        CancellationToken cancellationToken)
+    {
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
+        await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
+        var demandesUniques = demandes
+            .Select(demande => (Isbn: ValidationIsbn.NormaliserFacultatif(demande.Isbn), Demande: demande))
+            .DistinctBy(element => element.Isbn ?? $"{element.Demande.Titre.Trim()}|{element.Demande.Tome}")
+            .ToList();
+
+        if (demandesUniques.Any(element => element.Isbn is not null && !ValidationIsbn.EstValide(element.Isbn)))
+        {
+            throw new ErreurLivresCollectionException("Veuillez entrer un ISBN valide.", StatusCodes.Status400BadRequest);
+        }
+
+        var isbns = demandesUniques.Select(element => element.Isbn).OfType<string>().ToList();
+        var livresConnus = await _contexte.Livres
+            .Where(livre => livre.Isbn != null && isbns.Contains(livre.Isbn) && livre.DateSuppression == null)
+            .Select(livre => new { Isbn = livre.Isbn!, livre.LivreId })
+            .ToDictionaryAsync(livre => livre.Isbn, livre => livre.LivreId, StringComparer.Ordinal, cancellationToken);
+        var livreIdsPresents = collection.CollectionLivres.Select(element => element.LivreId).ToHashSet();
+        var titresPresentsSansIsbn = await _contexte.CollectionLivres
+            .Where(element => element.CollectionId == collectionId && element.Livre.Isbn == null)
+            .Select(element => element.Livre.Titre)
+            .ToListAsync(cancellationToken);
+        var utilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value;
+
+        foreach (var (isbn, demande) in demandesUniques)
+        {
+            if (isbn is null && titresPresentsSansIsbn.Contains(demande.Titre.Trim(), StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var collectionLivre = new CollectionLivre { CollectionId = collectionId, DateCreation = DateTime.UtcNow };
+            if (isbn is not null && livresConnus.TryGetValue(isbn, out var livreId))
+            {
+                if (!livreIdsPresents.Add(livreId))
+                {
+                    continue;
+                }
+
+                collectionLivre.LivreId = livreId;
+            }
+            else
+            {
+                collectionLivre.Livre = await CreerLivreAsync(isbn, demande, cancellationToken);
+            }
+
+            collection.CollectionLivres.Add(collectionLivre);
+            _contexte.LecturesCollectionLivres.Add(new LectureCollectionLivre
+            {
+                CollectionLivre = collectionLivre,
+                UtilisateurId = utilisateurId,
+            });
+        }
+
+        collection.DateModification = DateTime.UtcNow;
         await _contexte.SaveChangesAsync(cancellationToken);
 
         return await RechargerCollectionAsync(collectionId, utilisateurConnecte, cancellationToken);
@@ -164,7 +237,6 @@ public sealed class ServiceLivresCollection
             Tome = demande.Tome?.Trim(),
             ImageUrl = demande.ImageUrl?.Trim(),
             DatePublication = demande.DatePublication,
-            Note = demande.Note,
             DateCreation = DateTime.UtcNow,
             DateModification = DateTime.UtcNow,
         };
@@ -177,8 +249,7 @@ public sealed class ServiceLivresCollection
     private async Task<Collection> ChargerCollectionUtilisateurAsync(
         int collectionId,
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
-        CancellationToken cancellationToken,
-        bool suivi)
+        CancellationToken cancellationToken)
     {
         var utilisateurId = _serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(utilisateurConnecte);
 
@@ -187,11 +258,7 @@ public sealed class ServiceLivresCollection
             throw new ErreurLivresCollectionException("Connexion requise.", StatusCodes.Status401Unauthorized);
         }
 
-        var requete = suivi
-            ? _contexte.Collections.AsQueryable()
-            : _contexte.Collections.AsNoTracking();
-
-        var collection = await _serviceAutorisationCollections.ChargerAsync(collectionId, utilisateurConnecte, cancellationToken, suivi);
+        var collection = await _serviceAutorisationCollections.ChargerAsync(collectionId, utilisateurConnecte, cancellationToken);
 
         return collection
             ?? throw new ErreurLivresCollectionException("Collection introuvable.", StatusCodes.Status404NotFound);
@@ -202,11 +269,8 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: false);
-        return CollectionDetailDto.DepuisEntite(
-            collection,
-            _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value,
-            await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(utilisateurConnecte, cancellationToken));
+        return await _serviceAutorisationCollections.ChargerDetailAsync(collectionId, utilisateurConnecte, cancellationToken)
+            ?? throw new ErreurLivresCollectionException("Collection introuvable.", StatusCodes.Status404NotFound);
     }
 
     private async Task VerifierEnrichissementAsync(int collectionId, System.Security.Claims.ClaimsPrincipal utilisateurConnecte, CancellationToken cancellationToken)
@@ -226,9 +290,9 @@ public sealed class ServiceLivresCollection
         }
 
         var nomNormalise = nomEdition.Trim();
-        var edition = await _contexte.Editions.SingleOrDefaultAsync(
-            element => element.Nom == nomNormalise,
-            cancellationToken);
+        // Lors d'un ajout groupé, l'édition peut avoir été créée par un livre précédent sans être encore enregistrée.
+        var edition = _contexte.Editions.Local.FirstOrDefault(element => element.Nom == nomNormalise)
+            ?? await _contexte.Editions.SingleOrDefaultAsync(element => element.Nom == nomNormalise, cancellationToken);
 
         if (edition is not null)
         {

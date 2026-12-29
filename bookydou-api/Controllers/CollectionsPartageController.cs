@@ -39,7 +39,9 @@ public sealed class CollectionsPartageController : ControllerBase
         var invitations = await _contexte.InvitationsCollections
             .Include(element => element.Collection)
             .Include(element => element.UtilisateurInviteur)
-            .Where(element => element.UtilisateurInviteId == utilisateurId.Value && element.Statut == StatutInvitationCollection.EnAttente)
+            .Where(element => element.UtilisateurInviteId == utilisateurId.Value
+                && element.Statut == StatutInvitationCollection.EnAttente
+                && element.Collection.DateSuppression == null)
             .ToListAsync(cancellationToken);
 
         foreach (var invitation in invitations.Where(element => element.DateExpiration <= DateTime.UtcNow))
@@ -199,7 +201,9 @@ public sealed class CollectionsPartageController : ControllerBase
         var utilisateurId = _autorisation.ObtenirUtilisateurId(User);
         if (!utilisateurId.HasValue) return Unauthorized(new { message = "Connexion requise." });
         var invitation = await _contexte.InvitationsCollections.SingleOrDefaultAsync(element =>
-            element.InvitationCollectionId == invitationId && element.UtilisateurInviteId == utilisateurId.Value, cancellationToken);
+            element.InvitationCollectionId == invitationId
+            && element.UtilisateurInviteId == utilisateurId.Value
+            && element.Collection.DateSuppression == null, cancellationToken);
         if (invitation is null || invitation.Statut != StatutInvitationCollection.EnAttente) return NotFound(new { message = "Invitation introuvable." });
         if (invitation.DateExpiration <= DateTime.UtcNow)
         {

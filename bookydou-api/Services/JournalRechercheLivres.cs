@@ -10,6 +10,8 @@ public sealed class JournalRechercheLivres
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
+    private const long TailleMaxOctets = 10 * 1024 * 1024;
+
     private readonly ILogger<JournalRechercheLivres> _journalisation;
     private readonly SemaphoreSlim _verrou = new(1, 1);
     private readonly string _cheminFichier;
@@ -53,6 +55,7 @@ public sealed class JournalRechercheLivres
             await _verrou.WaitAsync();
             try
             {
+                ArchiverSiTropVolumineux();
                 await File.AppendAllTextAsync(_cheminFichier, contenu, Encoding.UTF8);
             }
             finally
@@ -63,6 +66,16 @@ public sealed class JournalRechercheLivres
         catch (Exception exception)
         {
             _journalisation.LogError(exception, "Impossible d'écrire le journal des recherches de livres.");
+        }
+    }
+
+    // Une seule archive est conservée : le journal occupe au plus deux fois la taille maximale.
+    private void ArchiverSiTropVolumineux()
+    {
+        var fichier = new FileInfo(_cheminFichier);
+        if (fichier.Exists && fichier.Length > TailleMaxOctets)
+        {
+            File.Move(_cheminFichier, $"{_cheminFichier}.precedent", overwrite: true);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace Bookydou.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
@@ -380,6 +380,27 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("Livres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.NoteLivre", b =>
+                {
+                    b.Property<int>("LivreId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UtilisateurId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateModification")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Note")
+                        .HasColumnType("int");
+
+                    b.HasKey("LivreId", "UtilisateurId");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("NotesLivres", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Utilisateur", b =>
                 {
                     b.Property<int>("UtilisateurId")
@@ -615,6 +636,25 @@ namespace Bookydou.Api.Migrations
                     b.Navigation("Edition");
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.NoteLivre", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Livre", "Livre")
+                        .WithMany("Notes")
+                        .HasForeignKey("LivreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "Utilisateur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Livre");
+
+                    b.Navigation("Utilisateur");
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Utilisateur", b =>
                 {
                     b.HasOne("Bookydou.Api.Entites.Collection", "CollectionParDefaut")
@@ -677,6 +717,8 @@ namespace Bookydou.Api.Migrations
             modelBuilder.Entity("Bookydou.Api.Entites.Livre", b =>
                 {
                     b.Navigation("CollectionLivres");
+
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("Bookydou.Api.Entites.Utilisateur", b =>

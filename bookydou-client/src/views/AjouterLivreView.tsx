@@ -5,10 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import FormulaireSaisieLivre from '../components/livres/FormulaireSaisieLivre'
 import PanneauRechercheLivre from '../components/livres/PanneauRechercheLivre'
+import PanneauSeriesLivres from '../components/livres/PanneauSeriesLivres'
 import SelecteurCollectionAjoutLivre from '../components/collections/SelecteurCollectionAjoutLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
 import { useRechercheAjoutLivre } from '../hooks/useRechercheAjoutLivre'
+import { useRechercheSeries } from '../hooks/useRechercheSeries'
 import {
   ajouterLivreDansCollection,
   creerOuAjouterLivreDansCollection,
@@ -23,7 +25,7 @@ import MainView from './MainView'
 type ModeAjoutLivre = 'recherche' | 'manuel'
 
 type LivreAjoute = {
-  titre: string
+  message: string
   collectionId: number
 }
 
@@ -43,6 +45,11 @@ function AjouterLivreView() {
   const [livreAjoute, setLivreAjoute] = useState<LivreAjoute | null>(null)
   const livreVenantDuScannerRef = useRef(false)
   const recherche = useRechercheAjoutLivre(modeAjout === 'recherche')
+  const rechercheSeries = useRechercheSeries(
+    modeAjout === 'recherche' ? recherche.termeRecherche : '',
+    collectionIdSelectionnee,
+    obtenirCollectionIdCible,
+  )
   const collectionIdAffiche = collectionIdSelectionnee?.toString() ?? null
 
   async function obtenirCollectionIdCible(): Promise<number | null> {
@@ -86,10 +93,11 @@ function AjouterLivreView() {
     }
 
     recherche.reinitialiserSaisie()
+    rechercheSeries.reinitialiser()
     recherche.setMessageSucces(null)
     setImageCouverture(null)
     setModeAjout('recherche')
-    setLivreAjoute({ titre, collectionId: collectionIdCible })
+    setLivreAjoute({ message: t('books.addedConfirmation', { titre }), collectionId: collectionIdCible })
 
     if (livreVenantDuScannerRef.current) {
       setScannerOuvert(true)
@@ -165,8 +173,37 @@ function AjouterLivreView() {
     setLivreAjoute(null)
     setModeAjout('recherche')
     recherche.changerTermeRecherche(isbn)
+    rechercheSeries.reinitialiser()
     await recherche.lancerRecherche(isbn)
   }
+
+  async function rechercher(terme: string) {
+    setLivreAjoute(null)
+    await Promise.all([recherche.lancerRecherche(terme), rechercheSeries.lancerRecherche(terme)])
+  }
+
+  async function ajouterTomesCoches() {
+    setLivreAjoute(null)
+    const ajout = await rechercheSeries.ajouterTomesCoches()
+    if (ajout) {
+      setLivreAjoute({ message: t('books.series.added', { count: ajout.nombre }), collectionId: ajout.collectionId })
+    }
+  }
+
+  // Une fiche sélectionnée affiche déjà le choix de la collection.
+  const aucuneFicheChoisie = !recherche.livreExistant && !recherche.suggestionSelectionnee
+  const seriesPrioritaires = modeAjout === 'recherche' && aucuneFicheChoisie
+    && (rechercheSeries.estEnCoursRecherche || rechercheSeries.series.length > 0)
+
+  // Dans une longue série, la confirmation s'affiche là où se trouvait le bouton d'ajout.
+  const confirmationAjout = livreAjoute ? (
+    <Alert color="forest" icon={<CircleCheck size={18} aria-hidden="true" />} radius="xl" variant="light" aria-live="polite">
+      {livreAjoute.message}{' '}
+      <Anchor component={Link} to={`/collections/${livreAjoute.collectionId}`} c="forest" fw={700}>
+        {t('books.viewCollection')}
+      </Anchor>
+    </Alert>
+  ) : null
 
   const selecteurCollection = (
     <SelecteurCollectionAjoutLivre
@@ -190,14 +227,7 @@ function AjouterLivreView() {
       <Stack className="espace-utilisateur-shell" gap="lg">
         <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
           <Stack gap="md">
-            {livreAjoute ? (
-              <Alert color="forest" icon={<CircleCheck size={18} aria-hidden="true" />} radius="xl" variant="light" aria-live="polite">
-                {t('books.addedConfirmation', { titre: livreAjoute.titre })}{' '}
-                <Anchor component={Link} to={`/collections/${livreAjoute.collectionId}`} c="forest" fw={700}>
-                  {t('books.viewCollection')}
-                </Anchor>
-              </Alert>
-            ) : null}
+            {seriesPrioritaires ? null : confirmationAjout}
 
             <SegmentedControl
               value={modeAjout}
@@ -223,6 +253,11 @@ function AjouterLivreView() {
                 livreExistant={recherche.livreExistant}
                 livreExistantInstantane={recherche.livreExistantInstantane}
                 onAjouterLivreExistant={ajouterLivreExistantALaCollection}
+                onChoisirSerie={(nom) => {
+                  livreVenantDuScannerRef.current = false
+                  recherche.changerTermeRecherche(nom)
+                  void rechercher(nom)
+                }}
                 onChoisirSuggestion={recherche.choisirSuggestion}
                 onCompleterManuellement={() => {
                   setModeAjout('manuel')
@@ -231,13 +266,25 @@ function AjouterLivreView() {
                 onIsbnDetecte={(isbn) => {
                   void traiterIsbnDetecte(isbn)
                 }}
-                onRecherche={() => recherche.lancerRecherche()}
+                onRecherche={() => rechercher(recherche.termeRecherche)}
                 onScannerOuvertChange={setScannerOuvert}
                 onTermeRechercheChange={(nouveauTerme) => {
                   livreVenantDuScannerRef.current = false
                   setLivreAjoute(null)
                   recherche.changerTermeRecherche(nouveauTerme)
+                  rechercheSeries.reinitialiser()
                 }}
+                panneauSeries={(
+                  <PanneauSeriesLivres
+                    confirmationAjout={confirmationAjout}
+                    onAjouter={() => {
+                      void ajouterTomesCoches()
+                    }}
+                    recherche={rechercheSeries}
+                    selecteurCollection={aucuneFicheChoisie ? selecteurCollection : null}
+                  />
+                )}
+                propositionsSeries={rechercheSeries.propositions}
                 scannerOuvert={scannerOuvert}
                 suggestionSelectionnee={recherche.suggestionSelectionnee}
                 suggestions={recherche.suggestions}
@@ -262,13 +309,13 @@ function AjouterLivreView() {
               </>
             )}
 
-            {recherche.messageErreur ? (
+            {recherche.messageErreur && !seriesPrioritaires ? (
               <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">
                 {recherche.messageErreur}
               </Alert>
             ) : null}
 
-            {recherche.messageSucces ? (
+            {recherche.messageSucces && !seriesPrioritaires ? (
               <div aria-live="polite">
                 <Text className="espace-utilisateur-succes">{recherche.messageSucces}</Text>
               </div>

@@ -9,9 +9,17 @@ on:
 permissions:
   contents: read
 
+# Un nouveau push sur une PR annule la vérification précédente, devenue inutile.
+# Sur main, rien n'est annulé : un déploiement commencé va toujours au bout.
+concurrency:
+  group: bookydou-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Chaque job a une durée maximale : par défaut, un job bloqué consommerait jusqu'à 6 heures de crédit.
 jobs:
   qualite-api:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-dotnet@v5
@@ -25,6 +33,7 @@ jobs:
 
   qualite-client:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: bookydou-client
@@ -36,6 +45,7 @@ jobs:
       - run: corepack enable && corepack prepare yarn@1.22.22 --activate
       - run: yarn install --frozen-lockfile
       - run: yarn lint
+      - run: yarn typecheck
       - name: Tests client
         run: yarn test
 
@@ -43,6 +53,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: [qualite-api, qualite-client]
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
       packages: write
@@ -68,6 +79,7 @@ jobs:
     if: vars.BOOKYDOU_DEPLOIEMENT_ACTIF == 'true'
     needs: images
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       packages: read
     concurrency:

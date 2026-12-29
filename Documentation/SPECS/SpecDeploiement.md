@@ -16,7 +16,7 @@ Un seul environnement est prévu à ce stade : la production. Aucune réinitiali
 - L'API est une application ASP.NET Core ciblant `.NET 10`.
 - Le client est une application React 19, TypeScript 7 et Vite 8, gérée avec Yarn 1.22.22.
 - L'API utilise EF Core et Pomelo pour MariaDB ; la version attendue du serveur est `11.4.2-mariadb`.
-- Les Dockerfiles, fichiers Docker Compose, Caddyfile et pipeline GitLab sont préparés localement. Ils ne sont pas encore installés sur le VPS.
+- Les Dockerfiles, fichiers Docker Compose et pipeline GitLab sont préparés localement. Ils ne sont pas encore installés sur le VPS.
 - Les fichiers suivis `appsettings.json` et `appsettings.Development.json` ne contiennent pas de valeur secrète renseignée.
 - Un fichier `.env` local du client est présent et correctement ignoré par Git. Son contenu n'est pas audité ni recopié.
 - Les tests client et API sont disponibles, mais restent facultatifs pendant le MVP afin de ne pas bloquer le déploiement.
@@ -63,7 +63,7 @@ Le réseau Docker externe `web` relie les projets sans publier de port applicati
 Navigateur
     │ HTTPS : 443
     ▼
-Caddy partagé (infrastructure)
+Caddy partagé (/opt/proxy, hors dépôt)
     ├── /api/*                  → bookydou-api:8080
     ├── /signin-google          → bookydou-api:8080
     ├── /signin-microsoft       → bookydou-api:8080
@@ -72,7 +72,7 @@ Caddy partagé (infrastructure)
                                       └── MariaDB Hostinger via TLS si disponible
 ```
 
-Le client est servi par Nginx dans son propre conteneur. Caddy reste le seul service à publier les ports `80` et `443`. L'API, le client et MariaDB ne publient aucun port vers Internet.
+Le client est servi par Nginx dans son propre conteneur. Caddy reste le seul service à publier les ports `80` et `443` ; il est commun à tous les sites du VPS et ne fait pas partie de ce dépôt (voir « Proxy Caddy du VPS »). L'API, le client et MariaDB ne publient aucun port vers Internet.
 
 Le premier domaine retenu est `bookydou.com`. Avant le démarrage de Caddy en production, son enregistrement DNS `A` doit viser `51.68.220.168`. Caddy obtiendra alors automatiquement le certificat TLS. `www.bookydou.com` n'est volontairement pas activé dans le premier Caddyfile : il pourra être ajouté avec une redirection vers le domaine racine après création de son enregistrement DNS.
 
@@ -103,14 +103,12 @@ Audit réalisé le 20 octobre 2026, sans modification du VPS :
 | `.dockerignore` | Exclut notamment `.env`, Git, dépendances locales, sorties de build et journaux des contextes Docker. |
 | `compose.yaml` | Décrit les services Bookydou et leur connexion au réseau externe `web`, sans secret. |
 | `.gitlab-ci.yml` | Contrôles, construction des images, publication au registre GitLab et déploiement automatique. |
-| `infrastructure/caddy/Caddyfile` | Routage HTTPS de `bookydou.com` vers le client, l'API et les retours OAuth. |
-| `infrastructure/caddy/compose.yaml` | Modèle de service Caddy partagé, relié au réseau Docker externe `web`. |
 | `infrastructure/migrations/appliquer-migrations.sh` | Sauvegarde de la base puis application des migrations manquantes, avant chaque démarrage de l'API. |
 | `infrastructure/deploiement/deployer-bookydou.sh` | Seule commande root autorisée au compte de déploiement : téléchargement des images, démarrage et contrôle de santé. |
 | `infrastructure/deploiement/*.exemple*` | Modèles sans secret de `appsettings.Production.json` et `client.env`. |
 | `Documentation/SPECS/SpecDeploiement.md` | Présente spécification, état de migration et procédure de bascule. |
 
-Depuis le 21 octobre 2026, `infrastructure/caddy/compose.yaml` reflète exactement le service présent sur le VPS (projet `infrastructure`, volumes `caddy_data` et `caddy_config`, montage `site`, `no-new-privileges`). Seul le Caddyfile est à remplacer lors de la bascule DNS.
+Depuis le 14 décembre 2026, la configuration de Caddy n'est plus dans ce dépôt : voir « Proxy Caddy du VPS ».
 
 Audit du 21 octobre 2026, en lecture seule avec la clé du pipeline : la connexion non interactive de `deploy-bookydou` fonctionne ; ce compte n'a ni accès au socket Docker ni droit sudo ; `/opt/webapp/bookydou/config/` est vide ; `bookydou.com` vise encore `216.198.79.1`.
 
@@ -208,7 +206,7 @@ En cas de problème après le changement DNS, le retour arrière consiste à ré
 Depuis Windows, à la racine du dépôt :
 
 ```sh
-scp compose.yaml infrastructure/deploiement/deployer-bookydou.sh infrastructure/caddy/Caddyfile ubuntu@51.68.220.168:/tmp/
+scp compose.yaml infrastructure/deploiement/deployer-bookydou.sh ubuntu@51.68.220.168:/tmp/
 ```
 
 Puis sur le VPS, connecté en `ubuntu` :
@@ -256,7 +254,28 @@ sudo docker compose -f /opt/webapp/bookydou/compose.yaml logs migrations
 sudo docker run --rm -v bookydou_sauvegardes_base_bookydou:/sauvegardes alpine ls -lh /sauvegardes
 ```
 
+## Proxy Caddy du VPS
+
+Depuis le 14 décembre 2026, Caddy est un projet Docker Compose indépendant, installé dans `/opt/proxy` et commun à tous les sites du VPS :
+
+- `/opt/proxy/compose.yaml` : le service Caddy, relié au réseau externe `web` ;
+- `/opt/proxy/Caddyfile` : charge tous les fichiers `sites/*.caddy` ;
+- `/opt/proxy/sites/bookydou.caddy` : routage de `bookydou.com` et `www.bookydou.com`.
+
+Le déploiement de Bookydou ne touche jamais à ce dossier. Le proxy joint l'API et le client par leurs alias `bookydou-api` et `bookydou-client` sur le réseau `web` : ces deux noms doivent être conservés dans `compose.yaml`.
+
+Après une modification du routage, connecté en `ubuntu` :
+
+```sh
+sudo docker exec proxy-caddy-1 caddy validate --config /etc/caddy/Caddyfile
+sudo docker exec proxy-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+```
+
+Les certificats sont conservés dans le volume `infrastructure_caddy_data`, créé par l'ancienne installation : ne pas le supprimer.
+
 ## Bascule Caddy et DNS
+
+Procédure réalisée le 21 octobre 2026, conservée pour historique. Le dossier `/opt/webapp/infrastructure/caddy` et le conteneur `infrastructure-caddy-1` cités ici ont été remplacés par `/opt/proxy` et `proxy-caddy-1`.
 
 1. Pousser sur `main`, puis vérifier que `test_connexion_vps` et `deploiement_production` réussissent. Le script confirme `/api/health` depuis le réseau Docker.
 2. Vérifier le client sans DNS : `docker exec infrastructure-caddy-1 wget -qO- http://bookydou-client/ | head`.

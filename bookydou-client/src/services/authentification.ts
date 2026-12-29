@@ -3,6 +3,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
   createUserWithEmailAndPassword,
+  deleteUser,
   onAuthStateChanged,
   setPersistence,
   signInWithEmailAndPassword,
@@ -33,11 +34,23 @@ async function lireUtilisateur(response: Response, messageParDefaut: string): Pr
   throw new ErreurAuthentificationApi(extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, messageParDefaut), response.status)
 }
 
+async function synchroniserUtilisateur(): Promise<UtilisateurConnecteDto> {
+  const response = await envoyerRequeteApi('/auth/synchroniser', { method: 'POST' })
+  return lireUtilisateur(response, 'Connexion impossible pour le moment.')
+}
+
 export async function connecterUtilisateur(email: string, motDePasse: string, seSouvenirDeMoi: boolean): Promise<UtilisateurConnecteDto> {
   try {
     await definirPersistance(seSouvenirDeMoi)
     await signInWithEmailAndPassword(authentificationFirebase, email, motDePasse)
-    return await recupererUtilisateurCourant()
+    try {
+      return await recupererUtilisateurCourant()
+    }
+    catch (erreur) {
+      // Identifiants valides mais compte Bookydou absent (inscription interrompue) : on le crée, comme avec Google.
+      if (!(erreur instanceof ErreurAuthentificationApi) || erreur.codeStatut !== 401) throw erreur
+      return await synchroniserUtilisateur()
+    }
   }
   catch (erreur) {
     if (erreur instanceof ErreurAuthentificationApi) throw erreur
@@ -48,10 +61,15 @@ export async function connecterUtilisateur(email: string, motDePasse: string, se
 export async function inscrireAvecFirebase(email: string, motDePasse: string, login: string, seSouvenirDeMoi: boolean): Promise<UtilisateurConnecteDto> {
   try {
     await definirPersistance(seSouvenirDeMoi)
-    await createUserWithEmailAndPassword(authentificationFirebase, email, motDePasse)
+    const { user: compteCree } = await createUserWithEmailAndPassword(authentificationFirebase, email, motDePasse)
     const response = await envoyerRequeteApi('/auth/inscription', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login }),
     })
+    if (response.status >= 400 && response.status < 500) {
+      // Inscription refusée (login déjà pris, par exemple) : sans ce retrait, l'e-mail resterait
+      // réservé et une nouvelle tentative échouerait toujours.
+      await deleteUser(compteCree).catch(() => undefined)
+    }
     return await lireUtilisateur(response, "L'inscription n'a pas pu être finalisée.")
   }
   catch (erreur) {
@@ -64,8 +82,7 @@ export async function connecterAvecGoogle(seSouvenirDeMoi: boolean): Promise<Uti
   try {
     await definirPersistance(seSouvenirDeMoi)
     await signInWithPopup(authentificationFirebase, new GoogleAuthProvider())
-    const response = await envoyerRequeteApi('/auth/synchroniser', { method: 'POST' })
-    return await lireUtilisateur(response, 'Connexion impossible pour le moment.')
+    return await synchroniserUtilisateur()
   }
   catch (erreur) {
     if (erreur instanceof ErreurAuthentificationApi) throw erreur
@@ -75,6 +92,20 @@ export async function connecterAvecGoogle(seSouvenirDeMoi: boolean): Promise<Uti
 
 export async function deconnecterUtilisateur(): Promise<void> {
   await signOut(authentificationFirebase)
+}
+
+// À appeler une fois le compte Bookydou supprimé : retire aussi l'identifiant de connexion.
+export async function supprimerIdentifiantConnexion(): Promise<void> {
+  const compte = authentificationFirebase.currentUser
+  if (!compte) return
+
+  try {
+    await deleteUser(compte)
+  }
+  catch {
+    // Firebase exige une connexion récente pour supprimer un identifiant : on ferme au moins la session.
+    await signOut(authentificationFirebase)
+  }
 }
 
 export async function recupererUtilisateurCourant(): Promise<UtilisateurConnecteDto> {

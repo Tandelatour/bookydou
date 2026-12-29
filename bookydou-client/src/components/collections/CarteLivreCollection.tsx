@@ -2,6 +2,7 @@ import { Paper, Text } from '@mantine/core'
 import { BookOpen } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
 import type { CollectionLivreDto } from '../../dto/collections/CollectionDto'
+import { useSourceImage } from '../../hooks/useSourceImage'
 import { obtenirCouleurCouvertureRemplacement } from '../../utils/couleurCouverture'
 
 type CarteLivreCollectionProps = {
@@ -11,8 +12,9 @@ type CarteLivreCollectionProps = {
 }
 
 function CarteLivreCollection({ livre, tailleCarte, onOuvrir }: CarteLivreCollectionProps) {
+  const source = useSourceImage(livre.imageUrl)
   const [imageIndisponible, setImageIndisponible] = useState(false)
-  const afficherImage = Boolean(livre.imageUrl) && !imageIndisponible
+  const afficherImage = source !== null && !imageIndisponible
 
   return (
     <Paper
@@ -32,7 +34,7 @@ function CarteLivreCollection({ livre, tailleCarte, onOuvrir }: CarteLivreCollec
       {afficherImage ? (
         <img
           className="collection-detail-carte-image"
-          src={livre.imageUrl ?? undefined}
+          src={source}
           alt=""
           loading="lazy"
           decoding="async"

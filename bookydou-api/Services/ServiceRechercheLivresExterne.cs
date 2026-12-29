@@ -11,6 +11,7 @@ public sealed class ServiceRechercheLivresExterne
 {
     private static readonly TimeSpan DelaiMaxRequeteExterne = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan DureeMemorisationResultats = TimeSpan.FromHours(12);
+    private static readonly TimeSpan DureeMemorisationResultatsPartiels = TimeSpan.FromMinutes(2);
     private const int ScoreFournisseurBnfTexte = 100;
     private static readonly JsonSerializerOptions OptionsJson = new()
     {
@@ -74,6 +75,20 @@ public sealed class ServiceRechercheLivresExterne
             diagnostics);
     }
 
+    // Éditions Google Books dont le titre contient le nom d'une série. Le booléen indique si Google Books a répondu.
+    public async Task<(IReadOnlyList<SuggestionLivreDto> Livres, bool EstComplet)> RechercherTomesGoogleBooksAsync(
+        string nomSerie,
+        CancellationToken cancellationToken)
+    {
+        if (!GoogleBooksEstConfigure())
+        {
+            return ([], true);
+        }
+
+        var resultat = await RecupererSuggestionsGoogleBooksAsync(nomSerie, nomSerie, false, 40, cancellationToken);
+        return (resultat.Suggestions.Select(suggestion => suggestion.Suggestion!).ToList(), resultat.EstInterrogeAvecSucces);
+    }
+
     // Interroge Open Library, Google Books et, pour une recherche complète par mots, la BnF, en parallèle.
     // Les réponses sont mémorisées quelques heures pour ne pas redemander la même recherche aux services extérieurs.
     private async Task<ResultatFournisseurs> RecupererSuggestionsFournisseursAsync(
@@ -127,10 +142,16 @@ public sealed class ServiceRechercheLivresExterne
             }
         }
 
+        // Une recherche abandonnée par le navigateur est incomplète : elle ne doit pas être mémorisée.
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resultatFournisseurs = new ResultatFournisseurs(suggestions, resultats, diagnosticsAdditionnels);
         if (resultatFournisseurs.AuMoinsUneSourceARepondu)
         {
-            _memoire.Set(cleMemoire, resultatFournisseurs, DureeMemorisationResultats);
+            // Si une source était en panne, on la réinterroge vite au lieu de garder un résultat partiel des heures.
+            _memoire.Set(cleMemoire, resultatFournisseurs, resultatFournisseurs.ToutesLesSourcesOntRepondu
+                ? DureeMemorisationResultats
+                : DureeMemorisationResultatsPartiels);
         }
 
         return resultatFournisseurs;
@@ -323,19 +344,9 @@ public sealed class ServiceRechercheLivresExterne
         public bool AuMoinsUneSourceARepondu =>
             Resultats.Any(resultat => resultat.EstInterrogeAvecSucces)
             || DiagnosticsAdditionnels.Any(diagnostic => diagnostic.EstInterrogeAvecSucces);
+
+        public bool ToutesLesSourcesOntRepondu =>
+            Resultats.All(resultat => resultat.EstInterrogeAvecSucces)
+            && DiagnosticsAdditionnels.All(diagnostic => diagnostic.EstInterrogeAvecSucces);
     }
 }
-
-public sealed record ResultatRechercheLivresExternes(
-    IReadOnlyList<SuggestionLivreDto> Suggestions,
-    bool EstConfiant,
-    IReadOnlyList<DiagnosticRechercheLivres> Diagnostics);
-
-public sealed record DiagnosticRechercheLivres(
-    string Fournisseur,
-    string? TermeRequete,
-    int? CodeStatutHttp,
-    bool EstInterrogeAvecSucces,
-    int NombreResultatsRecus,
-    int NombreSuggestionsConservees,
-    string? Motif);

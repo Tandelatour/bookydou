@@ -70,13 +70,14 @@ public sealed class CollectionsController : ControllerBase
             return NotFound(new { message = "Collection par défaut introuvable." });
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(
+        var collection = await _serviceAutorisationCollections.ChargerDetailAsync(
             utilisateur.CollectionParDefautId.Value,
+            User,
             cancellationToken);
 
         return collection is null
             ? NotFound(new { message = "Collection par défaut introuvable." })
-            : Ok(CollectionDetailDto.DepuisEntite(collection, utilisateur.UtilisateurId));
+            : Ok(collection);
     }
 
     [HttpGet("{collectionId:int}")]
@@ -89,14 +90,14 @@ public sealed class CollectionsController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
+        var collection = await _serviceAutorisationCollections.ChargerDetailAsync(collectionId, User, cancellationToken);
 
         if (collection is null)
         {
             return NotFound(new { message = "Collection introuvable." });
         }
 
-        return Ok(CollectionDetailDto.DepuisEntite(collection, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
+        return Ok(collection);
     }
 
     [HttpPost]
@@ -142,7 +143,7 @@ public sealed class CollectionsController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
         if (collection is null)
         {
@@ -180,7 +181,7 @@ public sealed class CollectionsController : ControllerBase
             return ConnexionRequise();
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
         if (collection is null)
         {
@@ -207,7 +208,7 @@ public sealed class CollectionsController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
         if (collection is null)
         {
@@ -244,7 +245,7 @@ public sealed class CollectionsController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
         if (collection is null)
         {
@@ -292,9 +293,7 @@ public sealed class CollectionsController : ControllerBase
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        var collectionRechargee = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
-
-        return Ok(CollectionDetailDto.DepuisEntite(collectionRechargee!, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
+        return Ok(await _serviceAutorisationCollections.ChargerDetailAsync(collectionId, User, cancellationToken));
     }
 
     [HttpPatch("{collectionId:int}/livres/{livreId:int}/lecture")]
@@ -332,9 +331,7 @@ public sealed class CollectionsController : ControllerBase
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
-
-        return Ok(CollectionDetailDto.DepuisEntite(collection!, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
+        return Ok(await _serviceAutorisationCollections.ChargerDetailAsync(collectionId, User, cancellationToken));
     }
 
     [HttpPost("{collectionId:int}/lecture/tout-lu")]
@@ -347,7 +344,7 @@ public sealed class CollectionsController : ControllerBase
             return ConfigurationInvalide();
         }
 
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
 
         if (collection is null)
         {
@@ -369,9 +366,7 @@ public sealed class CollectionsController : ControllerBase
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        var collectionRechargee = await ChargerCollectionUtilisateurAsync(collectionId, cancellationToken);
-
-        return Ok(CollectionDetailDto.DepuisEntite(collectionRechargee!, _serviceAutorisationCollections.ObtenirUtilisateurId(User)!.Value, await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(User, cancellationToken)));
+        return Ok(await _serviceAutorisationCollections.ChargerDetailAsync(collectionId, User, cancellationToken));
     }
 
     private bool VerifierConfiguration() => _baseDeDonneesOptions.EstComplete();
@@ -389,18 +384,11 @@ public sealed class CollectionsController : ControllerBase
         return Unauthorized(new { message = "Connexion requise." });
     }
 
-    private bool EstCollectionUtilisateur(Collection collection)
-    {
-        var utilisateurId = _serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User);
-        return utilisateurId.HasValue && collection.UtilisateurId == utilisateurId.Value;
-    }
-
     private Task<Collection?> ChargerCollectionUtilisateurAsync(
         int collectionId,
-        CancellationToken cancellationToken,
-        bool suivi = false)
+        CancellationToken cancellationToken)
     {
-        return _serviceAutorisationCollections.ChargerAsync(collectionId, User, cancellationToken, suivi);
+        return _serviceAutorisationCollections.ChargerAsync(collectionId, User, cancellationToken);
     }
 
     private bool EstCollectionParDefaut(Collection collection)

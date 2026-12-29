@@ -12,6 +12,8 @@ export type LivreDto = {
   note: number | null
   dateCreation: string
   dateModification: string | null
+  // Absent des données gardées sur l'appareil par une version précédente : la fiche est alors considérée modifiable.
+  peutModifier?: boolean
 }
 
 export type CreerLivreDto = {
@@ -32,13 +34,13 @@ export type CreerLivreApiDto = Omit<CreerLivreDto, 'isbn' | 'datePublication'> &
   datePublication: string | null
 }
 
-export type SuggestionLivreDto = Omit<CreerLivreDto, 'isbn'> & {
+export type SuggestionLivreDto = Omit<CreerLivreDto, 'isbn' | 'note'> & {
   isbn: string | null
   langue: string | null
   estAjoutable: boolean
 }
 
-export type ModifierLivreDto = Omit<CreerLivreDto, 'isbn'>
+export type ModifierLivreDto = Omit<CreerLivreDto, 'isbn' | 'note'>
 
 export type RechercheLivreDto = {
   terme: string
