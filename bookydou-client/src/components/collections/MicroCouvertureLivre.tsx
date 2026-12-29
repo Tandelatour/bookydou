@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useSourceImage } from '../../hooks/useSourceImage'
 import { obtenirCouleurCouvertureRemplacement } from '../../utils/couleurCouverture'
 
 type MicroCouvertureLivreProps = {
@@ -8,7 +9,9 @@ type MicroCouvertureLivreProps = {
 }
 
 function MicroCouvertureLivre({ livreId, imageUrl, titre }: MicroCouvertureLivreProps) {
-  if (!imageUrl) {
+  const source = useSourceImage(imageUrl)
+
+  if (!source) {
     return (
       <span
         className="collection-tableau-miniature-vide"
@@ -22,7 +25,7 @@ function MicroCouvertureLivre({ livreId, imageUrl, titre }: MicroCouvertureLivre
   return (
     <img
       className="collection-tableau-miniature"
-      src={imageUrl}
+      src={source}
       alt=""
       title={titre}
       loading="lazy"

@@ -38,7 +38,7 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
         await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
         var livreIdsUniques = NormaliserLivreIds(livreIds);
         var elementsARetirer = collection.CollectionLivres
@@ -64,7 +64,7 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
         await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
         var livreIdsUniques = NormaliserLivreIds(livreIds);
         var elementsAModifier = collection.CollectionLivres
@@ -101,7 +101,7 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: true);
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
         await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
         var isbnNormalise = ValidationIsbn.NormaliserFacultatif(demande.Isbn);
 
@@ -177,8 +177,7 @@ public sealed class ServiceLivresCollection
     private async Task<Collection> ChargerCollectionUtilisateurAsync(
         int collectionId,
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
-        CancellationToken cancellationToken,
-        bool suivi)
+        CancellationToken cancellationToken)
     {
         var utilisateurId = _serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(utilisateurConnecte);
 
@@ -187,11 +186,7 @@ public sealed class ServiceLivresCollection
             throw new ErreurLivresCollectionException("Connexion requise.", StatusCodes.Status401Unauthorized);
         }
 
-        var requete = suivi
-            ? _contexte.Collections.AsQueryable()
-            : _contexte.Collections.AsNoTracking();
-
-        var collection = await _serviceAutorisationCollections.ChargerAsync(collectionId, utilisateurConnecte, cancellationToken, suivi);
+        var collection = await _serviceAutorisationCollections.ChargerAsync(collectionId, utilisateurConnecte, cancellationToken);
 
         return collection
             ?? throw new ErreurLivresCollectionException("Collection introuvable.", StatusCodes.Status404NotFound);
@@ -202,11 +197,8 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
-        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken, suivi: false);
-        return CollectionDetailDto.DepuisEntite(
-            collection,
-            _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value,
-            await _serviceAutorisationCollections.ObtenirCollectionParDefautIdAsync(utilisateurConnecte, cancellationToken));
+        return await _serviceAutorisationCollections.ChargerDetailAsync(collectionId, utilisateurConnecte, cancellationToken)
+            ?? throw new ErreurLivresCollectionException("Collection introuvable.", StatusCodes.Status404NotFound);
     }
 
     private async Task VerifierEnrichissementAsync(int collectionId, System.Security.Claims.ClaimsPrincipal utilisateurConnecte, CancellationToken cancellationToken)

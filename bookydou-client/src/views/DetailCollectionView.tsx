@@ -1,7 +1,7 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { CircleAlert, Plus } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import GrilleLivresCollection from '../components/collections/GrilleLivresCollection'
@@ -12,11 +12,10 @@ import SelecteurCollectionEntete from '../components/collections/SelecteurCollec
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import ModalConfirmationCollection from '../components/collections/ModalConfirmationCollection'
 import IndicateurChargement from '../components/public/IndicateurChargement'
-import SelecteurAffichageLivresCollection, {
-  type ModeAffichageLivresCollection,
-} from '../components/collections/SelecteurAffichageLivresCollection'
+import SelecteurAffichageLivresCollection from '../components/collections/SelecteurAffichageLivresCollection'
 import type { CollectionDetailDto, CollectionDto } from '../dto/collections/CollectionDto'
 import type { ModifierLivreDto } from '../dto/livres/LivreDto'
+import { useModeAffichageLivres } from '../hooks/useModeAffichageLivres'
 import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
 import type { TailleTypographieTableau } from '../modeles/tableauLivresCollection'
 import {
@@ -28,7 +27,6 @@ import {
   retirerLivresDeCollection,
   supprimerCollection,
   quitterCollectionPartagee,
-  invaliderCacheCollections,
   obtenirCollectionEnCache,
   obtenirCollectionsEnCache,
 } from '../services/collections'
@@ -49,8 +47,7 @@ function DetailCollectionView() {
   const [collection, setCollection] = useState<CollectionDetailDto | null>(collectionInitiale)
   const [collections, setCollections] = useState<CollectionDto[]>(collectionsInitiales ?? [])
   const [chargement, setChargement] = useState(!collectionInitiale)
-  const [modeAffichage, setModeAffichage] = useState<ModeAffichageLivresCollection>('liste')
-  const modeAffichageInitialisePour = useRef<number | null>(null)
+  const [modeAffichage, setModeAffichage] = useModeAffichageLivres(utilisateur?.utilisateurId)
   const [livresFiltres, setLivresFiltres] = useState<CollectionDetailDto['livres']>(collectionInitiale?.livres ?? [])
   const [tailleTexteCollection, setTailleTexteCollection] = useState<TailleTypographieTableau>('normale')
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
@@ -59,26 +56,8 @@ function DetailCollectionView() {
   const [departOuvert, setDepartOuvert] = useState(false)
 
   useEffect(() => {
-    if (!utilisateur || modeAffichageInitialisePour.current === utilisateur.utilisateurId) {
-      return
-    }
+    let annule = false
 
-    const modeMemorise = localStorage.getItem(`bookydou.mode-affichage-livres.${utilisateur.utilisateurId}`)
-    if (modeMemorise === 'liste' || modeMemorise === 'cartesPetites' || modeMemorise === 'cartesMoyennes') {
-      setModeAffichage(modeMemorise)
-    }
-    modeAffichageInitialisePour.current = utilisateur.utilisateurId
-  }, [utilisateur])
-
-  useEffect(() => {
-    if (!utilisateur || modeAffichageInitialisePour.current !== utilisateur.utilisateurId) {
-      return
-    }
-
-    localStorage.setItem(`bookydou.mode-affichage-livres.${utilisateur.utilisateurId}`, modeAffichage)
-  }, [modeAffichage, utilisateur])
-
-  useEffect(() => {
     async function chargerCollection() {
       const collectionEnCache = obtenirCollectionEnCache(Number(collectionId))
       if (!collectionEnCache) setChargement(true)
@@ -89,12 +68,15 @@ function DetailCollectionView() {
           recupererCollection(Number(collectionId)),
           listerCollections(),
         ])
+        // Une autre collection a été ouverte entre-temps : cette réponse ne doit pas la remplacer.
+        if (annule) return
         setCollection(collectionChargee)
         if (utilisateur) localStorage.setItem(`bookydou.derniere-collection.${utilisateur.utilisateurId}`, String(collectionChargee.collectionId))
         setLivresFiltres(collectionChargee.livres)
         setCollections(collectionsChargees)
       }
       catch (erreur) {
+        if (annule) return
         if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
           await actualiserUtilisateurConnecte()
           return
@@ -107,11 +89,14 @@ function DetailCollectionView() {
         )
       }
       finally {
-        setChargement(false)
+        if (!annule) setChargement(false)
       }
     }
 
     void chargerCollection()
+    return () => {
+      annule = true
+    }
   }, [actualiserUtilisateurConnecte, collectionId, t, utilisateur])
 
   async function mettreLectureLivres(livreIds: number[], lu: boolean) {
@@ -195,6 +180,19 @@ function DetailCollectionView() {
           ? erreur.message
           : t('bookEdit.saveError'),
       )
+    }
+  }
+
+  // Après une suppression ou un départ, retour à la liste ; en cas d'échec, la raison est affichée.
+  async function quitterVue(operation: Promise<void>) {
+    try {
+      await operation
+      void navigate('/collections/gestion')
+    }
+    catch (erreur) {
+      setSuppressionOuverte(false)
+      setDepartOuvert(false)
+      setMessageErreur(erreur instanceof ErreurCollectionsApi ? erreur.message : t('collectionDetail.deleteError'))
     }
   }
 
@@ -325,7 +323,7 @@ function DetailCollectionView() {
               estCollectionParDefaut={collection.estParDefaut}
               suppressionEnCours={false}
               onFermer={() => setSuppressionOuverte(false)}
-              onConfirmer={() => void supprimerCollection(collection.collectionId).then(() => navigate('/collections/gestion'))}
+              onConfirmer={() => void quitterVue(supprimerCollection(collection.collectionId))}
             />
             <ModalConfirmationCollection
               ouverte={departOuvert}
@@ -333,7 +331,7 @@ function DetailCollectionView() {
               message={t('collectionMenu.leaveConfirm')}
               libelleConfirmation={t('collectionMenu.leave')}
               onFermer={() => setDepartOuvert(false)}
-              onConfirmer={() => void quitterCollectionPartagee(collection.collectionId).then(() => { invaliderCacheCollections(); navigate('/collections/gestion') })}
+              onConfirmer={() => void quitterVue(quitterCollectionPartagee(collection.collectionId))}
             />
 
           </>

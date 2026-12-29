@@ -11,6 +11,7 @@ public sealed class ServiceRechercheLivresExterne
 {
     private static readonly TimeSpan DelaiMaxRequeteExterne = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan DureeMemorisationResultats = TimeSpan.FromHours(12);
+    private static readonly TimeSpan DureeMemorisationResultatsPartiels = TimeSpan.FromMinutes(2);
     private const int ScoreFournisseurBnfTexte = 100;
     private static readonly JsonSerializerOptions OptionsJson = new()
     {
@@ -127,10 +128,16 @@ public sealed class ServiceRechercheLivresExterne
             }
         }
 
+        // Une recherche abandonnée par le navigateur est incomplète : elle ne doit pas être mémorisée.
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resultatFournisseurs = new ResultatFournisseurs(suggestions, resultats, diagnosticsAdditionnels);
         if (resultatFournisseurs.AuMoinsUneSourceARepondu)
         {
-            _memoire.Set(cleMemoire, resultatFournisseurs, DureeMemorisationResultats);
+            // Si une source était en panne, on la réinterroge vite au lieu de garder un résultat partiel des heures.
+            _memoire.Set(cleMemoire, resultatFournisseurs, resultatFournisseurs.ToutesLesSourcesOntRepondu
+                ? DureeMemorisationResultats
+                : DureeMemorisationResultatsPartiels);
         }
 
         return resultatFournisseurs;
@@ -323,6 +330,10 @@ public sealed class ServiceRechercheLivresExterne
         public bool AuMoinsUneSourceARepondu =>
             Resultats.Any(resultat => resultat.EstInterrogeAvecSucces)
             || DiagnosticsAdditionnels.Any(diagnostic => diagnostic.EstInterrogeAvecSucces);
+
+        public bool ToutesLesSourcesOntRepondu =>
+            Resultats.All(resultat => resultat.EstInterrogeAvecSucces)
+            && DiagnosticsAdditionnels.All(diagnostic => diagnostic.EstInterrogeAvecSucces);
     }
 }
 

@@ -10,6 +10,7 @@ import {
   useSessionUtilisateur,
   useUtilisateurConnecte,
 } from '../../hooks/useSessionUtilisateur'
+import { useSourceImage } from '../../hooks/useSourceImage'
 import { deconnecterUtilisateur } from '../../services/authentification'
 import { invaliderCacheCollections } from '../../services/collections'
 import { prechargerProfilView } from '../../utils/chargementVues'
@@ -30,7 +31,7 @@ function EnteteSite({ contenuMobile }: EnteteSiteProps) {
   const { definirUtilisateurConnecte, sessionChargee } = useSessionUtilisateur()
   const afficherActionsConnecte = sessionChargee && utilisateurConnecte !== null
   const afficherAjoutLivreGlobal = !/^\/collections\/\d+(\/|$)/.test(location.pathname)
-  const imageProfilUrl = utilisateurConnecte?.imageProfilUrl ?? null
+  const imageProfilUrl = useSourceImage(utilisateurConnecte?.imageProfilUrl)
   const logoUrl = themeActif === 'dark'
     ? '/imageSite/LogoBookydouBannerSombre.svg'
     : '/imageSite/LogoBookydouBanner.svg'
@@ -61,7 +62,6 @@ function EnteteSite({ contenuMobile }: EnteteSiteProps) {
       radius="xl"
       size={46}
       className="header-avatar"
-      imageProps={{ crossOrigin: 'use-credentials' }}
     >
       <span className="header-avatar-icone" aria-hidden="true">
         <User size={18} strokeWidth={2.1} />

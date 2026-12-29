@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSourceImage } from '../../hooks/useSourceImage'
 import { obtenirCouleurCouvertureRemplacement } from '../../utils/couleurCouverture'
 
 type CouvertureFicheLivreProps = {
@@ -12,16 +13,17 @@ type CouvertureFicheLivreProps = {
 // Sans image, la couverture reprend la couleur unie du livre dans la bibliothèque.
 function CouvertureFicheLivre({ livreId, titre, auteur, imageUrl }: CouvertureFicheLivreProps) {
   const { t } = useTranslation()
+  const source = useSourceImage(imageUrl)
   const [imageEnErreur, setImageEnErreur] = useState(false)
 
   useEffect(() => {
     setImageEnErreur(false)
   }, [imageUrl])
 
-  if (imageUrl && !imageEnErreur) {
+  if (source && !imageEnErreur) {
     return (
       <div className="fiche-livre-couverture">
-        <img src={imageUrl} alt={t('bookDetail.coverAlt', { titre })} decoding="async" onError={() => setImageEnErreur(true)} />
+        <img src={source} alt={t('bookDetail.coverAlt', { titre })} decoding="async" onError={() => setImageEnErreur(true)} />
       </div>
     )
   }

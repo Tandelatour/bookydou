@@ -2,6 +2,7 @@ import { Avatar, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@m
 import { PencilLine, ShieldCheck, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useSourceImage } from '../../hooks/useSourceImage'
 import type { UtilisateurDto } from '../../dto/utilisateurs/ProfilUtilisateurDto'
 
 type VueLectureProfilProps = {
@@ -18,19 +19,18 @@ function VueLectureProfil({
   estAdministrateur,
 }: VueLectureProfilProps) {
   const { t } = useTranslation()
-  const imageProfilUrl = profil.imageProfilUrl?.trim() ?? ''
+  const imageProfilUrl = useSourceImage(profil.imageProfilUrl)
 
   return (
     <div className="profil-page-grille">
       <Paper className="profil-panneau-identite" radius="xl" p="xl">
         <Stack align="center" gap="sm">
           <Avatar
-            src={imageProfilUrl || undefined}
+            src={imageProfilUrl}
             alt={profil.login}
             radius="xl"
             size={112}
             className="profil-avatar"
-            imageProps={{ crossOrigin: 'use-credentials' }}
           >
             {extraireInitiales(profil)}
           </Avatar>
@@ -72,7 +72,7 @@ function VueLectureProfil({
               <BlocInformationProfil etiquette={t('profile.fields.nom')} valeur={profil.nom} />
               <BlocInformationProfil
                 etiquette={t('profile.fields.imageProfil')}
-                valeur={imageProfilUrl || null}
+                valeur={imageProfilUrl}
                 texteLien={t('profile.imageAdded')}
                 occupeTouteLaLargeur
                 estLien

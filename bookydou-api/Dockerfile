@@ -18,7 +18,7 @@ FROM compilation AS compilation_migrations
 
 # dotnet-ef 9 cible .NET 8 : il est lancé sur le runtime .NET 10 de l'image SDK.
 ENV DOTNET_ROLL_FORWARD=Major
-RUN dotnet tool install --global dotnet-ef --version 9.0.0
+RUN dotnet tool install --global dotnet-ef --version 9.0.23
 RUN /root/.dotnet/tools/dotnet-ef migrations bundle \
     --project bookydou-api/Bookydou.Api.csproj \
     --configuration Release \

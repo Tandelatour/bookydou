@@ -9,6 +9,7 @@ import VueEditionProfil from '../components/profil/VueEditionProfil'
 import VueLectureProfil from '../components/profil/VueLectureProfil'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import type { ModifierUtilisateurDto, UtilisateurDto } from '../dto/utilisateurs/ProfilUtilisateurDto'
+import { invaliderCacheCollections } from '../services/collections'
 import {
   ErreurUtilisateursApi,
   mettreAJourProfilUtilisateur,
@@ -148,6 +149,7 @@ function ProfilView() {
 
     try {
       await supprimerCompteUtilisateur()
+      invaliderCacheCollections()
       definirUtilisateurConnecte(null)
       void navigate('/', { replace: true })
     }

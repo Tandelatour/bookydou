@@ -84,6 +84,7 @@ public sealed class AuthController : ControllerBase
             ? await CreerLoginDisponibleAsync(email, utilisateur?.UtilisateurId, cancellationToken)
             : loginDemande.Trim();
         var utilisateurIdExclu = utilisateur?.UtilisateurId ?? -1;
+        await _serviceCycleVieUtilisateur.LibererIdentifiantsComptesSupprimesAsync(email, login, utilisateurIdExclu, cancellationToken);
 
         if (await _contexte.Utilisateurs.AnyAsync(element => element.UtilisateurId != utilisateurIdExclu && (element.Email == email || element.Login == login), cancellationToken))
         {

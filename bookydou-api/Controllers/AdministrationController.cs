@@ -30,9 +30,10 @@ public sealed class AdministrationController : ControllerBase
             .AsNoTracking()
             .Where(livre => livre.DateSuppression == null);
 
-        var nombreUtilisateurs = utilisateursActifs.CountAsync(cancellationToken);
-        var nombreLivres = livresActifs.CountAsync(cancellationToken);
-        var derniersUtilisateurs = utilisateursActifs
+        // Un même contexte EF Core n'accepte qu'une requête à la fois : elles s'enchaînent.
+        var nombreUtilisateurs = await utilisateursActifs.CountAsync(cancellationToken);
+        var nombreLivres = await livresActifs.CountAsync(cancellationToken);
+        var derniersUtilisateurs = await utilisateursActifs
             .OrderByDescending(utilisateur => utilisateur.DateCreation)
             .ThenByDescending(utilisateur => utilisateur.UtilisateurId)
             .Take(NombreElementsRecents)
@@ -41,7 +42,7 @@ public sealed class AdministrationController : ControllerBase
                 utilisateur.Email,
                 utilisateur.DateCreation))
             .ToListAsync(cancellationToken);
-        var derniersLivres = livresActifs
+        var derniersLivres = await livresActifs
             .OrderByDescending(livre => livre.DateCreation)
             .ThenByDescending(livre => livre.LivreId)
             .Take(NombreElementsRecents)
@@ -52,12 +53,10 @@ public sealed class AdministrationController : ControllerBase
                 livre.DateCreation))
             .ToListAsync(cancellationToken);
 
-        await Task.WhenAll(nombreUtilisateurs, nombreLivres, derniersUtilisateurs, derniersLivres);
-
         return Ok(new TableauDeBordAdministrationDto(
-            nombreUtilisateurs.Result,
-            nombreLivres.Result,
-            derniersUtilisateurs.Result,
-            derniersLivres.Result));
+            nombreUtilisateurs,
+            nombreLivres,
+            derniersUtilisateurs,
+            derniersLivres));
     }
 }

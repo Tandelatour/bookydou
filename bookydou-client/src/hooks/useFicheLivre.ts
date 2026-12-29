@@ -5,7 +5,6 @@ import type { LivreDto, ModifierLivreDto } from '../dto/livres/LivreDto'
 import {
   ajouterLivreDansCollection,
   ErreurCollectionsApi,
-  invaliderCacheCollections,
   listerCollections,
   mettreEtatLectureCollection,
   obtenirCollectionEnCache,
@@ -118,8 +117,6 @@ export function useFicheLivre(livreId: number, collectionId: number | null) {
 
     try {
       setLivre(await modifierLivre(livreId, construireModificationNote(livre, note)))
-      // Les collections affichent aussi la note : elles se mettront à jour à leur prochaine ouverture.
-      invaliderCacheCollections()
     }
     catch (erreur) {
       setLivre(livrePrecedent)

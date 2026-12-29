@@ -1,4 +1,5 @@
 import { invaliderCacheRequetesApi } from './cacheRequetesApi'
+import { invaliderCacheCollections } from './collections'
 import type {
   CreerLivreApiDto,
   LivreDto,
@@ -34,6 +35,13 @@ export function invaliderCacheLivre(livreId: number): void {
   cacheLivres.delete(livreId)
   chargementsLivres.delete(livreId)
   invaliderCacheRequetesApi()
+}
+
+// La version renvoyée remplace l'ancienne : la fiche rouverte affiche la modification,
+// et les collections, qui montrent aussi ce livre, se rechargent à leur prochaine ouverture.
+function memoriserLivreModifie(livre: LivreDto): void {
+  cacheLivres.set(livre.livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+  invaliderCacheCollections()
 }
 
 function estErreurAnnulation(erreur: unknown) {
@@ -169,8 +177,7 @@ export async function modifierLivre(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
-    // La version renvoyée remplace l'ancienne : la fiche rouverte affiche la modification.
-    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    memoriserLivreModifie(livre)
     return livre
   }
 
@@ -203,6 +210,7 @@ export async function televerserImageCouverture(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
+    memoriserLivreModifie(livre)
     return livre
   }
 
