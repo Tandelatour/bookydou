@@ -23,6 +23,7 @@ const MentionsLegalesView = lazy(() => import('../views/MentionsLegalesView'))
 const MesCollectionsView = lazy(() => import('../views/MesCollectionsView'))
 const PlanDuSiteView = lazy(() => import('../views/PlanDuSiteView'))
 const ProfilView = lazy(chargerProfilView)
+const TicketsView = lazy(() => import('../views/TicketsView'))
 
 const elementErreurRoute = <ErreurRouteView />
 
@@ -89,6 +90,15 @@ const routeur = createBrowserRouter([
         element: (
           <RouteProtegee>
             <AdministrationView />
+          </RouteProtegee>
+        ),
+        errorElement: elementErreurRoute,
+      },
+      {
+        path: '/signaler',
+        element: (
+          <RouteProtegee>
+            <TicketsView />
           </RouteProtegee>
         ),
         errorElement: elementErreurRoute,

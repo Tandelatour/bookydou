@@ -25,6 +25,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
     public DbSet<NoteLivre> NotesLivres => Set<NoteLivre>();
     public DbSet<SerieMemorisee> SeriesMemorisees => Set<SerieMemorisee>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -375,5 +376,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
             entity.Property(serie => serie.Cle).HasMaxLength(255);
             entity.Property(serie => serie.Contenu).IsRequired();
         });
+
+        modelBuilder.ApplyConfiguration(new ConfigurationTicket());
     }
 }
