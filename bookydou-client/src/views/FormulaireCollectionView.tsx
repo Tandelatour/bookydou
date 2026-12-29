@@ -100,6 +100,7 @@ function FormulaireCollectionView() {
     <MainView
       banniere={
         <BannierePagePublique
+          compacteMobile
           sansCadre
           titre={modeEdition ? t('collectionForm.editTitle') : t('collectionForm.createTitle')}
           description={modeEdition ? t('collectionForm.editDescription') : t('collectionForm.createDescription')}
@@ -112,7 +113,7 @@ function FormulaireCollectionView() {
         {chargement ? <IndicateurChargement /> : (
           <form onSubmit={soumettre}>
             <Stack gap="md">
-              <Title order={2} className="espace-utilisateur-titre">
+              <Title order={2} className="espace-utilisateur-titre formulaire-titre-section">
                 {t('collectionForm.sectionTitle')}
               </Title>
               <TextInput
@@ -132,7 +133,9 @@ function FormulaireCollectionView() {
                   const valeur = event.currentTarget.value
                   setValeurs((precedentes) => ({ ...precedentes, description: valeur }))
                 }}
+                autosize
                 minRows={5}
+                maxRows={14}
                 radius="xl"
               />
               {messageErreur ? (

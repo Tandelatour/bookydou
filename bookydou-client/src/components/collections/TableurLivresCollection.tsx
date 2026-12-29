@@ -51,7 +51,7 @@ function TableurLivresCollection({
   const derniereLigneCochee = useRef<number | null>(null)
   const nombreSelectionnes = livres.filter((livre) => idsSelectionnes.has(livre.livreId)).length
   const toutSelectionne = livres.length > 0 && nombreSelectionnes === livres.length
-  const largeurColonneOutil = estAffichageMobile ? '2.25rem' : '2.75rem'
+  const largeurColonneOutil = estAffichageMobile ? '2.5rem' : '2.75rem'
   const largeursAppliquees = estAffichageMobile ? {} : largeurs
   const couvertureAjustee = largeursAppliquees.imageUrl !== undefined
 
@@ -79,7 +79,7 @@ function TableurLivresCollection({
       <Table
         className={`tableur-livres tableur-livres-texte-${tailleTypographie}${couvertureAjustee ? ' tableur-couverture-ajustee' : ''}`}
         style={estAffichageMobile ? undefined : { minWidth: calculerLargeurMinimaleTableau(colonnes, largeursAppliquees, largeurColonneOutil) }}
-        stickyHeader
+        stickyHeader={!estAffichageMobile}
         layout="fixed"
         withColumnBorders={!estAffichageMobile}
         highlightOnHover
@@ -134,7 +134,13 @@ function TableurLivresCollection({
                   onMenuContextuel(livre, evenement.clientX, evenement.clientY)
                 }}
               >
-                <Table.Td className="tableur-colonne-selection">
+                <Table.Td
+                  className="tableur-colonne-selection"
+                  onClick={(evenement) => {
+                    // Toute la cellule coche le livre : la case seule est trop petite pour le doigt.
+                    if (!(evenement.target instanceof HTMLInputElement)) cocherLivre(ligne, !selectionne, evenement.shiftKey)
+                  }}
+                >
                   <Checkbox
                     size="xs"
                     color="forest"
@@ -161,7 +167,7 @@ function TableurLivresCollection({
                 <Table.Td className="tableur-colonne-actions">
                   <Menu withinPortal position="bottom-end" shadow="md">
                     <Menu.Target>
-                      <ActionIcon size="sm" variant="subtle" color="gray" aria-label={t('collectionDetail.rowActions')}>
+                      <ActionIcon size={estAffichageMobile ? 40 : 'sm'} variant="subtle" color="gray" aria-label={t('collectionDetail.rowActions')}>
                         <MoreHorizontal size={16} aria-hidden="true" />
                       </ActionIcon>
                     </Menu.Target>

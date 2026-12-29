@@ -1,5 +1,5 @@
 import { Group, Stack, Text, TextInput } from '@mantine/core'
-import { useHotkeys, useMediaQuery } from '@mantine/hooks'
+import { useHotkeys } from '@mantine/hooks'
 import { Search } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import type { CollectionDto, CollectionLivreDto } from '../../dto/collections/CollectionDto'
 import type { ModifierLivreDto } from '../../dto/livres/LivreDto'
 import { useActionsLivreCollection } from '../../hooks/useActionsLivreCollection'
+import { useAffichageMobile } from '../../hooks/useAffichageMobile'
 import { useColonnesTableurLivres } from '../../hooks/useColonnesTableurLivres'
 import { useEtatLocal } from '../../hooks/useEtatLocal'
 import { useLargeursColonnesTableur } from '../../hooks/useLargeursColonnesTableur'
@@ -32,6 +33,7 @@ import {
   trierLivres,
 } from '../../utils/tableauLivresCollection'
 import BarreSelectionLivresCollection from './BarreSelectionLivresCollection'
+import BarreSelectionMobile from './BarreSelectionMobile'
 import FiltresActifsLivresCollection from './FiltresActifsLivresCollection'
 import FiltresLivresCollection from './FiltresLivresCollection'
 import MenuContextuelLivre from './MenuContextuelLivre'
@@ -78,7 +80,7 @@ function ListeLivresCollection({
 }: ListeLivresCollectionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const estAffichageMobile = useMediaQuery('(max-width: 48rem)')
+  const estAffichageMobile = useAffichageMobile()
   const rechercheRef = useRef<HTMLInputElement>(null)
   const [recherche, setRecherche] = useEtatLocal(`${clePreferencesTableau}-recherche-${collectionId}`, '')
   const [filtresBruts, setFiltres] = useEtatLocal<FiltresTableau>(`${clePreferencesTableau}-filtres-${collectionId}`, filtresInitiaux)
@@ -210,6 +212,17 @@ function ListeLivresCollection({
     largeursColonnes.reinitialiser()
   }
 
+  const proprietesBarreSelection = {
+    nombreSelectionnes: livreIdsSelectionnes.length,
+    peutModifier,
+    peutModifierFiche: premierLivreModifiable !== undefined,
+    actionEnCours,
+    onModifier: modifierSelection,
+    onMarquerLecture: marquerSelectionComme,
+    onAjouterACollection: () => setModalAjoutOuverte(true),
+    onRetirer: retirerLivresSelectionnes,
+  }
+
   return (
     <Stack gap="xs" className="collection-tableau-zone">
       <div className="collection-tableau-toolbar">
@@ -226,7 +239,13 @@ function ListeLivresCollection({
             radius="md"
           />
 
-          <FiltresLivresCollection filtres={filtres} options={options} onFiltresChange={setFiltres} compact={!estAffichageMobile} />
+          <FiltresLivresCollection
+            filtres={filtres}
+            options={options}
+            estAffichageMobile={estAffichageMobile}
+            nombreResultats={livresTries.length}
+            onFiltresChange={setFiltres}
+          />
 
           {afficherTableau ? (
             <MenuColonnesTableauCollection
@@ -255,16 +274,9 @@ function ListeLivresCollection({
         </Group>
 
         {livreIdsSelectionnes.length > 0 ? (
-          <BarreSelectionLivresCollection
-            nombreSelectionnes={livreIdsSelectionnes.length}
-            peutModifier={peutModifier}
-            peutModifierFiche={premierLivreModifiable !== undefined}
-            actionEnCours={actionEnCours}
-            onModifier={modifierSelection}
-            onMarquerLecture={marquerSelectionComme}
-            onAjouterACollection={() => setModalAjoutOuverte(true)}
-            onRetirer={retirerLivresSelectionnes}
-          />
+          estAffichageMobile
+            ? <BarreSelectionMobile {...proprietesBarreSelection} onAnnuler={() => setIdsSelectionnes(new Set())} />
+            : <BarreSelectionLivresCollection {...proprietesBarreSelection} />
         ) : null}
 
         {aDesFiltresActifs(filtres) ? <FiltresActifsLivresCollection filtres={filtres} onFiltresChange={setFiltres} /> : null}

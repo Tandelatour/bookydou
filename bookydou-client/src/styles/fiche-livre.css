@@ -220,30 +220,29 @@
   fill: var(--gold);
 }
 
-/* Panneaux qui montent du bas de l'écran (actions, résumé complet). */
-.panneau-bas-contenu {
-  max-height: 85dvh;
-  border-radius: 1.25rem 1.25rem 0 0;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.panneau-bas-titre {
-  font-family: var(--accent);
-  font-weight: 700;
-}
-
-.panneau-bas-action {
-  font-family: var(--accent);
-}
-
 @media (max-width: 48rem) {
   .main-view-contenu.fiche-livre-main {
     padding-top: 1.1rem;
   }
 
+  /* Sur un écran étroit, les étoiles se resserrent au lieu d'élargir la page. */
+  .fiche-livre {
+    width: 100%;
+    min-width: 0;
+  }
+
   .fiche-livre-entete {
     display: flex;
     gap: 1rem;
+  }
+
+  .fiche-livre-identite {
+    min-width: 0;
+  }
+
+  .fiche-livre-note-mobile .note-livre-etoile {
+    flex: 0 1 2.75rem;
+    min-width: 0;
   }
 
   .fiche-livre-entete .fiche-livre-couverture {

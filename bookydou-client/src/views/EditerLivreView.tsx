@@ -114,6 +114,7 @@ function EditerLivreView() {
     <MainView
       banniere={
         <BannierePagePublique
+          compacteMobile
           sansCadre
           titre={t('bookEdit.title')}
           description={t('bookEdit.description')}
@@ -130,7 +131,7 @@ function EditerLivreView() {
         ) : (
           <form onSubmit={soumettre}>
             <Stack gap="md">
-              <Title order={2} className="espace-utilisateur-titre">
+              <Title order={2} className="espace-utilisateur-titre formulaire-titre-section">
                 {t('bookEdit.sectionTitle')}
               </Title>
               <TextInput
@@ -214,7 +215,9 @@ function EditerLivreView() {
                   const valeur = event.currentTarget.value
                   setValeurs((precedentes) => ({ ...precedentes, description: valeur }))
                 }}
+                autosize
                 minRows={5}
+                maxRows={14}
                 radius="xl"
               />
               {messageErreur ? (

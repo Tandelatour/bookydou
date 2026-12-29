@@ -7,12 +7,14 @@ import type { CollectionDetailDto, CollectionDto } from '../../dto/collections/C
 type MenuCollectionProps = {
   collection: Pick<CollectionDto | CollectionDetailDto, 'collectionId' | 'nom' | 'role'>
   collections: CollectionDto[]
+  // Inutile sur téléphone : le nom de la collection, dans l'en-tête, ouvre déjà cette liste.
+  afficherChangementCollection: boolean
   onPartager: () => void
   onSupprimer: () => void
   onQuitter: () => void
 }
 
-function MenuCollection({ collection, collections, onPartager, onSupprimer, onQuitter }: MenuCollectionProps) {
+function MenuCollection({ collection, collections, afficherChangementCollection, onPartager, onSupprimer, onQuitter }: MenuCollectionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -25,14 +27,18 @@ function MenuCollection({ collection, collections, onPartager, onSupprimer, onQu
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label>{t('collectionMenu.title')}</Menu.Label>
-        <Menu.Label>{t('collectionMenu.changeCollection')}</Menu.Label>
-        {collections.filter(element => element.collectionId !== collection.collectionId).map(element => (
-          <Menu.Item key={element.collectionId} onClick={() => navigate(`/collections/${element.collectionId}`)}>
-            {element.nom}
-          </Menu.Item>
-        ))}
-        {collections.length === 1 ? <Menu.Item disabled>{t('collectionMenu.noOtherCollection')}</Menu.Item> : null}
-        <Menu.Divider />
+        {afficherChangementCollection ? (
+          <>
+            <Menu.Label>{t('collectionMenu.changeCollection')}</Menu.Label>
+            {collections.filter(element => element.collectionId !== collection.collectionId).map(element => (
+              <Menu.Item key={element.collectionId} onClick={() => navigate(`/collections/${element.collectionId}`)}>
+                {element.nom}
+              </Menu.Item>
+            ))}
+            {collections.length === 1 ? <Menu.Item disabled>{t('collectionMenu.noOtherCollection')}</Menu.Item> : null}
+            <Menu.Divider />
+          </>
+        ) : null}
         {collection.role === 'Gestion' ? (
           <>
             <Menu.Item leftSection={<Share2 size={16} />} onClick={onPartager}>{t('collectionMenu.share')}</Menu.Item>

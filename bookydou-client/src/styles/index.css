@@ -161,6 +161,21 @@ body {
   :root {
     font-size: clamp(100%, 4.25vw, 112.5%);
   }
+
+  /* Le défilement doit se replacer d'un coup quand on revient à une collection. */
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Sous 16 px, l'iPhone agrandit toute la page dès qu'on touche un champ. */
+  .mantine-Input-input {
+    min-height: 2.75rem;
+    font-size: max(16px, 1rem);
+  }
+
+  .mantine-Button-root:not([data-size='xs'], .menu-collection-bouton) {
+    min-height: 2.75rem;
+  }
 }
 
 a {

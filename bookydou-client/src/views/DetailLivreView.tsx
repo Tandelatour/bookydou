@@ -1,5 +1,5 @@
 import { Alert, Text } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
+import { useAffichageMobile } from '../hooks/useAffichageMobile'
 import { ChevronLeft, CircleAlert, CircleCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +24,7 @@ function DetailLivreView() {
   const { livreId } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const estAffichageMobile = useMediaQuery('(max-width: 48rem)') ?? false
+  const estAffichageMobile = useAffichageMobile()
   const collectionId = Number(searchParams.get('collectionId')) || null
   const fiche = useFicheLivre(Number(livreId), collectionId)
   const { livre, collection, lu } = fiche
