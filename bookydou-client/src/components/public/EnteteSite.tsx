@@ -1,5 +1,5 @@
 import { ActionIcon, Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
-import { BookOpen, LogOut, User, UserRound } from 'lucide-react'
+import { BookOpen, LogOut, MessageSquarePlus, User, UserRound } from 'lucide-react'
 import { useMediaQuery } from '@mantine/hooks'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -176,6 +176,15 @@ function EnteteSite({ contenuMobile }: EnteteSiteProps) {
                         {t('header.collections')}
                       </Menu.Item>
                       <PanneauInvitations />
+                      <Menu.Item
+                        component={Link}
+                        to="/signaler"
+                        state={{ pageOrigine: location.pathname }}
+                        className="header-menu-item"
+                        leftSection={<MessageSquarePlus size={17} aria-hidden="true" />}
+                      >
+                        {t('tickets.menu')}
+                      </Menu.Item>
                     </div>
                     <Menu.Divider />
                     <div className="menu-profil-informations">

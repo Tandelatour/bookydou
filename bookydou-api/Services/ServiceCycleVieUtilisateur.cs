@@ -45,6 +45,11 @@ public sealed class ServiceCycleVieUtilisateur
             .ToListAsync(cancellationToken);
         _contexte.NotesLivres.RemoveRange(notes);
 
+        var tickets = await _contexte.Tickets
+            .Where(ticket => ticket.UtilisateurId == utilisateur.UtilisateurId)
+            .ToListAsync(cancellationToken);
+        _contexte.Tickets.RemoveRange(tickets);
+
         var invitationsEnAttente = await _contexte.InvitationsCollections
             .Where(invitation => invitation.Statut == StatutInvitationCollection.EnAttente
                 && (invitation.UtilisateurInviteurId == utilisateur.UtilisateurId

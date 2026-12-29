@@ -313,7 +313,7 @@
                                      {
                                          "titre":  "Data concerned",
                                          "paragraphes":  [
-                                                            "BookyDou may process information linked to the account, sign-in, profile, collections, books and reading statuses."
+                                                            "BookyDou may process information linked to the account, sign-in, profile, collections, books, reading statuses and the problems or ideas you send us."
                                                         ]
                                      },
                                      {
@@ -517,10 +517,44 @@
                                            "confirm":  "Confirm new password"
                                        }
                 },
+    "tickets": {
+        "menu": "Report or suggest",
+        "title": "Report a problem or suggest an idea",
+        "typeLabel": "Message type",
+        "types": {
+            "1": "Problem",
+            "2": "Idea"
+        },
+        "statuses": {
+            "1": "New",
+            "2": "In progress",
+            "3": "Done",
+            "4": "Declined"
+        },
+        "titleLabel": "Title",
+        "descriptionLabel": "Description",
+        "problemHelp": "Tell us what you were doing and what happened.",
+        "pageAttached": "The page you were viewing will be attached to your message.",
+        "send": "Send",
+        "sent": "Your message has been sent.",
+        "sendError": "Your message could not be sent. Please try again in a moment.",
+        "mine": "My messages",
+        "mineEmpty": "You have not sent anything yet.",
+        "loadError": "Messages could not be displayed.",
+        "statusError": "The status could not be changed.",
+        "adminTitle": "Tickets",
+        "adminFilter": "Tickets to display",
+        "adminOpen": "To do",
+        "adminClosed": "Closed",
+        "adminEmpty": "No tickets to display.",
+        "adminStatus": "Status of ticket “{{titre}}”",
+        "adminPage": "Page: {{page}}",
+        "adminTruncated": "Showing the {{affiches}} most recent tickets out of {{total}}."
+    },
     "administration": {
         "eyebrow": "Private area",
         "title": "Administration",
-        "description": "Track the latest accounts and books added to Bookydou.",
+        "description": "Track tickets, the latest accounts and the latest books added to Bookydou.",
         "accessDenied": "Your account is not authorized to access this page.",
         "loadError": "Unable to load administration.",
         "totalUsers": "Active users",

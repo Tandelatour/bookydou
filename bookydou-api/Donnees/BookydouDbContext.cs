@@ -24,6 +24,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<InstallationPwa> InstallationsPwa => Set<InstallationPwa>();
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
     public DbSet<NoteLivre> NotesLivres => Set<NoteLivre>();
+    public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -366,5 +367,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
                 .HasForeignKey(note => note.UtilisateurId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.ApplyConfiguration(new ConfigurationTicket());
     }
 }

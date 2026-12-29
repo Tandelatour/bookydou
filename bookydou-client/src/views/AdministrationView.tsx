@@ -3,6 +3,7 @@ import { CircleAlert, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableauDeBordAdministrationDto } from '../dto/administration/TableauDeBordAdministrationDto'
+import PanneauTicketsAdministration from '../components/administration/PanneauTicketsAdministration'
 import IndicateurChargement from '../components/public/IndicateurChargement'
 import { ErreurAdministrationApi, recupererTableauDeBordAdministration } from '../services/administration'
 import '../styles/espace-utilisateur.css'
@@ -71,6 +72,7 @@ function AdministrationView() {
               <CarteIndicateur libelle={t('administration.totalBooks')} valeur={tableauDeBord.nombreLivres} />
             </SimpleGrid>
 
+            <PanneauTicketsAdministration formatterDate={formatterDate} />
             <ListeUtilisateurs utilisateurs={tableauDeBord.derniersUtilisateurs} formatterDate={formatterDate} />
             <ListeLivres livres={tableauDeBord.derniersLivres} formatterDate={formatterDate} />
           </>

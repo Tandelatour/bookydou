@@ -35,6 +35,7 @@ Le reste a faire se concentre surtout sur :
 ### Administration privée
 
 - [ ] Consultation des utilisateurs et livres récents réservée aux UID Firebase configurés (implémentée, validation fonctionnelle à effectuer).
+- [ ] Tickets : depuis le menu du compte, « Signaler ou proposer » permet à une personne connectée d'envoyer un problème ou une idée et de suivre le statut de ses messages ; l'administration liste les tickets à traiter ou clos et permet de changer leur statut (Nouveau, En cours, Terminé, Refusé) ; vingt envois au plus par personne sur vingt-quatre heures ; les tickets sont supprimés avec le compte. Migration `AjouterTickets` (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
 
 ### Livres
 

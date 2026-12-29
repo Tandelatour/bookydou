@@ -401,6 +401,52 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("NotesLivres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.Ticket", b =>
+                {
+                    b.Property<int>("TicketId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("TicketId"));
+
+                    b.Property<DateTime>("DateCreation")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DateModification")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("varchar(4000)");
+
+                    b.Property<string>("Page")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Statut")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UtilisateurId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TicketId");
+
+                    b.HasIndex("Statut");
+
+                    b.HasIndex("UtilisateurId");
+
+                    b.ToTable("Tickets", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Utilisateur", b =>
                 {
                     b.Property<int>("UtilisateurId")
@@ -651,6 +697,17 @@ namespace Bookydou.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Livre");
+
+                    b.Navigation("Utilisateur");
+                });
+
+            modelBuilder.Entity("Bookydou.Api.Entites.Ticket", b =>
+                {
+                    b.HasOne("Bookydou.Api.Entites.Utilisateur", "Utilisateur")
+                        .WithMany()
+                        .HasForeignKey("UtilisateurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Utilisateur");
                 });
