@@ -1,7 +1,9 @@
+using Bookydou.Api.Configuration;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Bookydou.Api.Controllers;
 
@@ -26,6 +28,7 @@ public sealed class SeriesController : ControllerBase
         return Ok(AssistantNomsSeries.Proposer(AssistantTitreSerie.RetirerNumeroTome(terme ?? string.Empty), NombreMaxPropositions));
     }
 
+    [EnableRateLimiting(LimitationRequetes.RechercheSeries)]
     [HttpPost("recherche")]
     public async Task<ActionResult<ResultatRechercheSeriesDto>> RechercherAsync(
         [FromBody] RechercheSeriesDto demande,

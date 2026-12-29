@@ -1,7 +1,9 @@
+using Bookydou.Api.Configuration;
 using Bookydou.Api.Donnees;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Entites;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bookydou.Api.Controllers;
@@ -17,6 +19,7 @@ public sealed class InstallationsPwaController : ControllerBase
         _contexte = contexte;
     }
 
+    [EnableRateLimiting(LimitationRequetes.InstallationPwa)]
     [HttpPost]
     public async Task<IActionResult> EnregistrerAsync(
         [FromBody] EnregistrerInstallationPwaDto demande,

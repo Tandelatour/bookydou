@@ -6,6 +6,7 @@ using Bookydou.Api.Services;
 using Bookydou.Api.Validations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -192,6 +193,7 @@ public sealed class LivresController : ControllerBase
         return Ok(await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
     }
 
+    [EnableRateLimiting(LimitationRequetes.RechercheLivres)]
     [HttpPost("recherche")]
     [HttpPost("recherche-isbn")]
     public async Task<ActionResult<ResultatRechercheLivreDto>> RechercherAsync(

@@ -6,6 +6,7 @@ using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -35,12 +36,14 @@ public sealed class AuthController : ControllerBase
     }
 
     [Authorize]
+    [EnableRateLimiting(LimitationRequetes.CreationCompte)]
     [HttpPost("inscription")]
     public Task<ActionResult<UtilisateurConnecteDto>> FinaliserInscriptionAsync(
         [FromBody] FinaliserInscriptionFirebaseDto demande, CancellationToken cancellationToken) =>
         SynchroniserCompteAsync(demande.Login, cancellationToken);
 
     [Authorize]
+    [EnableRateLimiting(LimitationRequetes.CreationCompte)]
     [HttpPost("synchroniser")]
     public Task<ActionResult<UtilisateurConnecteDto>> SynchroniserCompteAsync(CancellationToken cancellationToken) =>
         SynchroniserCompteAsync(null, cancellationToken);

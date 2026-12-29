@@ -6,6 +6,7 @@ using Bookydou.Api.Services;
 using Bookydou.Api.Validations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -90,6 +91,7 @@ public sealed class UtilisateursController : ControllerBase
     [Authorize]
     [RequestFormLimits(MultipartBodyLengthLimit = AssistantImageProfilUtilisateur.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
     [RequestSizeLimit(AssistantImageProfilUtilisateur.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
+    [EnableRateLimiting(LimitationRequetes.EnvoiImage)]
     [HttpPost("moi/image")]
     public async Task<ActionResult<UtilisateurDto>> UploadCurrentProfileImageAsync(
         [FromForm] TeleverserImageProfilDto demande,

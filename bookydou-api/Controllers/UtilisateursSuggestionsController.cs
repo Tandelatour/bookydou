@@ -5,6 +5,7 @@ using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -29,6 +30,7 @@ public sealed class UtilisateursSuggestionsController : ControllerBase
         _autorisation = autorisation;
     }
 
+    [EnableRateLimiting(LimitationRequetes.SuggestionUtilisateurs)]
     [HttpGet("suggestions")]
     public async Task<ActionResult<IReadOnlyList<UtilisateurSuggestionDto>>> RechercherAsync(
         [FromQuery] string? prefixe,
