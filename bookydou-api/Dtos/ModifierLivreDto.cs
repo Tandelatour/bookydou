@@ -12,6 +12,7 @@ public sealed class ModifierLivreDto
     [StringLength(255, MinimumLength = 1, ErrorMessage = "L'auteur est invalide.")]
     public string AuteurTexte { get; init; } = string.Empty;
 
+    [StringLength(20000, ErrorMessage = "La description ne doit pas dépasser 20 000 caractères.")]
     public string? Description { get; init; }
 
     [StringLength(255, ErrorMessage = "L'éditeur ne doit pas dépasser 255 caractères.")]

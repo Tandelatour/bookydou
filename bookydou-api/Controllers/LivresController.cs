@@ -75,6 +75,11 @@ public sealed class LivresController : ControllerBase
             return ConfigurationInvalide();
         }
 
+        if (_serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User) is not int utilisateurId)
+        {
+            return Unauthorized(new { message = "Connexion requise." });
+        }
+
         var isbnNormalise = ValidationIsbn.NormaliserFacultatif(demande.Isbn);
 
         if (isbnNormalise is not null && !ValidationIsbn.EstValide(isbnNormalise))
@@ -106,11 +111,7 @@ public sealed class LivresController : ControllerBase
         };
 
         _contexte.Livres.Add(livre);
-        if (_serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User) is int utilisateurId)
-        {
-            await _serviceFichesLivres.PreparerNoteAjoutAsync(livre, utilisateurId, demande.Note, cancellationToken);
-        }
-
+        await _serviceFichesLivres.PreparerNoteAjoutAsync(livre, utilisateurId, demande.Note, cancellationToken);
         await _contexte.SaveChangesAsync(cancellationToken);
 
         return Created($"/livres/{livre.LivreId}", await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
