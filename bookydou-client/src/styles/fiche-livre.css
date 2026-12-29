@@ -1,4 +1,4 @@
-/* Fiche d'un livre : compacte sur téléphone (tout tient sur un écran), deux colonnes sur ordinateur. */
+/* Fiche d'un livre : compacte sur téléphone (couverture, lecture et note d'abord), deux colonnes sur ordinateur. */
 .fiche-livre {
   display: flex;
   flex-direction: column;
@@ -84,19 +84,6 @@
   margin: 0;
   color: var(--muted);
   font-size: 1.05rem;
-}
-
-.fiche-livre-edition,
-.fiche-livre-isbn {
-  margin: 0;
-  font-family: var(--accent);
-  font-size: 0.95rem;
-  line-height: 1.35;
-}
-
-.fiche-livre-isbn {
-  color: var(--muted);
-  font-size: 0.88rem;
 }
 
 .fiche-livre-section {
@@ -220,6 +207,59 @@
   fill: var(--gold);
 }
 
+.fiche-livre-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--border);
+}
+
+.fiche-livre-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.95rem 1.1rem;
+  background: var(--surface-strong);
+}
+
+.fiche-livre-detail dt {
+  color: var(--muted);
+  font-family: var(--accent);
+  font-size: 0.95rem;
+}
+
+.fiche-livre-detail dd {
+  margin: 0;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.fiche-livre-collection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.fiche-livre-pastille {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--green-deep);
+  font-family: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
 @media (max-width: 48rem) {
   .main-view-contenu.fiche-livre-main {
     padding-top: 1.1rem;
@@ -246,7 +286,7 @@
   }
 
   .fiche-livre-entete .fiche-livre-couverture {
-    width: 7.75rem;
+    width: 9rem;
   }
 
   .fiche-livre-note-mobile {
@@ -326,58 +366,5 @@
 
   .fiche-livre-colonne-infos .fiche-livre-sous-titre {
     font-size: 1.85rem;
-  }
-
-  .fiche-livre-details {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--border);
-  }
-
-  .fiche-livre-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.95rem 1.1rem;
-    background: var(--surface-strong);
-  }
-
-  .fiche-livre-detail dt {
-    color: var(--muted);
-    font-family: var(--accent);
-    font-size: 0.95rem;
-  }
-
-  .fiche-livre-detail dd {
-    margin: 0;
-    font-size: 1.05rem;
-    overflow-wrap: anywhere;
-  }
-
-  .fiche-livre-collection {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .fiche-livre-pastille {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.25rem;
-    padding: 0 0.9rem;
-    border-radius: var(--radius-pill);
-    background: var(--accent-soft);
-    color: var(--green-deep);
-    font-family: var(--accent);
-    font-weight: 700;
-    text-decoration: none;
   }
 }

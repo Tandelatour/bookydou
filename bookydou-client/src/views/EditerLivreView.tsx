@@ -1,237 +1,60 @@
-import { Alert, Button, FileInput, Paper, Stack, TextInput, Textarea, Title } from '@mantine/core'
+import { Alert, Paper } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import FormulaireEditionLivre from '../components/livres/FormulaireEditionLivre'
+import EnteteFormulaireMobile from '../components/navigation/EnteteFormulaireMobile'
 import BannierePagePublique from '../components/public/BannierePagePublique'
-import type { ModifierLivreDto } from '../dto/livres/LivreDto'
-import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import IndicateurChargement from '../components/public/IndicateurChargement'
-import { ErreurLivresApi, modifierLivre, recupererLivre, televerserImageCouverture } from '../services/livres'
+import ModalSortieSansEnregistrer from '../components/public/ModalSortieSansEnregistrer'
+import { useAffichageMobile } from '../hooks/useAffichageMobile'
+import { useConfirmationSortie } from '../hooks/useConfirmationSortie'
+import { useEditionLivre } from '../hooks/useEditionLivre'
 import '../styles/espace-utilisateur.css'
+import '../styles/fiche-livre.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
-
-const valeursInitiales: ModifierLivreDto = {
-  titre: '',
-  auteurTexte: '',
-  description: '',
-  editeur: '',
-  editionNom: '',
-  tome: '',
-  imageUrl: '',
-  datePublication: '',
-}
 
 function EditerLivreView() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { livreId } = useParams()
-  const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
-  const [valeurs, setValeurs] = useState<ModifierLivreDto>(valeursInitiales)
-  const [ficheModifiable, setFicheModifiable] = useState(true)
-  const [chargement, setChargement] = useState(true)
-  const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
-  const [messageErreur, setMessageErreur] = useState<string | null>(null)
-  const [imageCouverture, setImageCouverture] = useState<File | null>(null)
+  const [searchParams] = useSearchParams()
+  const estAffichageMobile = useAffichageMobile()
+  const collectionId = Number(searchParams.get('collectionId')) || null
+  const lienFiche = `/livres/${livreId}${collectionId ? `?collectionId=${collectionId}` : ''}`
+  const edition = useEditionLivre(Number(livreId), collectionId)
+  const sortie = useConfirmationSortie(edition.modificationsEnAttente)
 
-  useEffect(() => {
-    async function chargerLivre() {
-      setChargement(true)
-      setMessageErreur(null)
-
-      try {
-        const livre = await recupererLivre(Number(livreId))
-        setFicheModifiable(livre.peutModifier !== false)
-        setValeurs({
-          titre: livre.titre,
-          auteurTexte: livre.auteurTexte,
-          description: livre.description ?? '',
-          editeur: livre.editeur ?? '',
-          editionNom: livre.editionNom ?? '',
-          tome: livre.tome ?? '',
-          imageUrl: livre.imageUrl ?? '',
-          datePublication: livre.datePublication ?? '',
-        })
-      }
-      catch (erreur) {
-        if (erreur instanceof ErreurLivresApi && erreur.codeStatut === 401) {
-          await actualiserUtilisateurConnecte()
-          return
-        }
-
-        setMessageErreur(
-          erreur instanceof ErreurLivresApi
-            ? erreur.message
-            : t('bookEdit.loadError'),
-        )
-      }
-      finally {
-        setChargement(false)
-      }
-    }
-
-    void chargerLivre()
-  }, [actualiserUtilisateurConnecte, livreId, t])
-
-  async function soumettre(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setEstEnCoursSoumission(true)
-    setMessageErreur(null)
-
-    try {
-      let livre = await modifierLivre(Number(livreId), {
-        ...valeurs,
-        titre: valeurs.titre.trim(),
-        auteurTexte: valeurs.auteurTexte.trim(),
-        description: valeurs.description.trim(),
-        editeur: valeurs.editeur.trim(),
-        editionNom: valeurs.editionNom.trim(),
-        tome: valeurs.tome.trim(),
-        imageUrl: valeurs.imageUrl.trim(),
-        datePublication: valeurs.datePublication.trim(),
-      })
-
-      if (imageCouverture) {
-        livre = await televerserImageCouverture(livre.livreId, imageCouverture)
-      }
-
-      void navigate(`/livres/${livre.livreId}`, { replace: true })
-    }
-    catch (erreur) {
-      setMessageErreur(
-        erreur instanceof ErreurLivresApi
-          ? erreur.message
-          : t('bookEdit.saveError'),
-      )
-    }
-    finally {
-      setEstEnCoursSoumission(false)
-    }
+  async function enregistrer() {
+    if (!await edition.enregistrer()) return
+    sortie.autoriserSortie()
+    void navigate(lienFiche, { replace: true })
   }
 
   return (
     <MainView
-      banniere={
+      banniere={estAffichageMobile ? null : (
         <BannierePagePublique
-          compacteMobile
           sansCadre
           titre={t('bookEdit.title')}
           description={t('bookEdit.description')}
         />
-      }
+      )}
       tailleContenu="lg"
-      classeContenu="page-publique-main"
+      classeContenu="page-publique-main formulaire-main"
+      contenuEnteteMobile={estAffichageMobile ? <EnteteFormulaireMobile titre={t('bookEdit.title')} lienRetour={lienFiche} /> : null}
     >
       <Paper className="espace-utilisateur-carte espace-utilisateur-carte-form" radius="xl" p="xl">
-        {chargement ? <IndicateurChargement /> : !ficheModifiable ? (
+        {edition.chargement ? <IndicateurChargement /> : !edition.ficheModifiable ? (
           <Alert color="gray" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">
             {t('bookDetail.notEditable')}
           </Alert>
         ) : (
-          <form onSubmit={soumettre}>
-            <Stack gap="md">
-              <Title order={2} className="espace-utilisateur-titre formulaire-titre-section">
-                {t('bookEdit.sectionTitle')}
-              </Title>
-              <TextInput
-                label={t('books.fields.titre')}
-                value={valeurs.titre}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, titre: valeur }))
-                }}
-                radius="xl"
-                required
-              />
-              <TextInput
-                label={t('books.fields.auteurTexte')}
-                value={valeurs.auteurTexte}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, auteurTexte: valeur }))
-                }}
-                radius="xl"
-                required
-              />
-              <TextInput
-                label={t('books.fields.editeur')}
-                value={valeurs.editeur}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, editeur: valeur }))
-                }}
-                radius="xl"
-              />
-              <TextInput
-                label={t('books.fields.editionNom')}
-                value={valeurs.editionNom}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, editionNom: valeur }))
-                }}
-                radius="xl"
-              />
-              <TextInput
-                label={t('books.fields.tome')}
-                value={valeurs.tome}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, tome: valeur }))
-                }}
-                radius="xl"
-              />
-              <TextInput
-                label={t('books.fields.imageUrl')}
-                value={valeurs.imageUrl}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, imageUrl: valeur }))
-                }}
-                radius="xl"
-              />
-              <FileInput
-                label={t('books.fields.imageUpload')}
-                placeholder={t('books.fields.imageUploadPlaceholder')}
-                accept="image/jpeg,image/png,image/webp"
-                clearable
-                value={imageCouverture}
-                onChange={setImageCouverture}
-                radius="xl"
-              />
-              <TextInput
-                label={t('books.fields.datePublication')}
-                value={valeurs.datePublication}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, datePublication: valeur }))
-                }}
-                radius="xl"
-              />
-              <Textarea
-                label={t('books.fields.description')}
-                value={valeurs.description}
-                onChange={(event) => {
-                  const valeur = event.currentTarget.value
-                  setValeurs((precedentes) => ({ ...precedentes, description: valeur }))
-                }}
-                autosize
-                minRows={5}
-                maxRows={14}
-                radius="xl"
-              />
-              {messageErreur ? (
-                <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">
-                  {messageErreur}
-                </Alert>
-              ) : null}
-              <Button type="submit" radius="xl" color="forest" loading={estEnCoursSoumission}>
-                {t('bookEdit.save')}
-              </Button>
-            </Stack>
-          </form>
+          <FormulaireEditionLivre livreId={Number(livreId)} edition={edition} onEnregistrer={() => void enregistrer()} />
         )}
       </Paper>
+      <ModalSortieSansEnregistrer ouverte={sortie.confirmationOuverte} onQuitter={sortie.quitter} onRester={sortie.rester} />
     </MainView>
   )
 }

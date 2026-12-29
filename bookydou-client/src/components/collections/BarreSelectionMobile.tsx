@@ -1,10 +1,11 @@
-import { ActionIcon, Portal, Text, UnstyledButton } from '@mantine/core'
+import { ActionIcon, Button, Portal, Text, UnstyledButton } from '@mantine/core'
 import { BookCheck, BookOpen, FolderPlus, Pencil, Trash2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { BarreSelectionLivresCollectionProps } from './BarreSelectionLivresCollection'
 
 type BarreSelectionMobileProps = BarreSelectionLivresCollectionProps & {
   onAnnuler: () => void
+  onToutSelectionner: () => void
 }
 
 // Sur téléphone, les actions prennent la place de la barre basse : elles restent sous le pouce,
@@ -19,6 +20,7 @@ function BarreSelectionMobile({
   onAjouterACollection,
   onRetirer,
   onAnnuler,
+  onToutSelectionner,
 }: BarreSelectionMobileProps) {
   const { t } = useTranslation()
   const actions = [
@@ -34,9 +36,12 @@ function BarreSelectionMobile({
       <div className="barre-selection-mobile" role="toolbar" aria-label={t('collectionDetail.actions')}>
         <div className="barre-selection-mobile-entete">
           <Text className="collection-tableau-selection-texte" aria-live="polite">
-            {t(nombreSelectionnes > 1 ? 'collectionDetail.selectedBooksCountMany' : 'collectionDetail.selectedBooksCountOne', { count: nombreSelectionnes })}
+            {nombreSelectionnes === 0 ? t('collectionDetail.selectPrompt') : t(nombreSelectionnes > 1 ? 'collectionDetail.selectedBooksCountMany' : 'collectionDetail.selectedBooksCountOne', { count: nombreSelectionnes })}
           </Text>
-          <ActionIcon variant="subtle" color="forest" radius="xl" size={40} aria-label={t('collectionDetail.cancelSelection')} onClick={onAnnuler}>
+          <Button variant="subtle" color="forest" size="compact-md" className="barre-selection-mobile-tout" onClick={onToutSelectionner}>
+            {t('collectionDetail.selectAll')}
+          </Button>
+          <ActionIcon variant="subtle" color="forest" radius="xl" size={44} aria-label={t('collectionDetail.cancelSelection')} onClick={onAnnuler}>
             <X size={20} aria-hidden="true" />
           </ActionIcon>
         </div>
@@ -46,7 +51,7 @@ function BarreSelectionMobile({
               key={cle}
               className={`barre-selection-mobile-action${cle === 'retirer' ? ' barre-selection-mobile-action-retrait' : ''}`}
               aria-label={description}
-              disabled={actionEnCours !== null}
+              disabled={actionEnCours !== null || nombreSelectionnes === 0}
               onClick={action}
             >
               <Icone size={20} aria-hidden="true" />

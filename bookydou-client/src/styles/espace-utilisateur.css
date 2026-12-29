@@ -1947,7 +1947,24 @@
 
 /* Téléphone : cartes de collection resserrées, ouvertes d'un appui n'importe où. */
 @media (max-width: 48rem) {
-  .collection-carte { min-height: 0; }
+  .collection-carte {
+    min-height: 0;
+    background: var(--surface-elevated) !important;
+  }
+
+  .collection-carte::after { display: none; }
+
+  .collection-carte-metrique {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0 0.6rem 0 0;
+    background: transparent;
+  }
+
+  .collection-carte-metrique-libelle { font-size: 0.9rem; }
+  .formulaire-titre-section { display: none; }
   .collection-carte-contenu { gap: 0.45rem; }
   .collection-carte-description-vide { display: none; }
   .collection-carte-titre { max-width: 100%; }
@@ -1974,7 +1991,6 @@
     padding: 0 !important;
   }
 
-  .formulaire-titre-section { display: none; }
   .administration-indicateur { min-height: 0; }
 }
 
@@ -2021,3 +2037,245 @@
 .barre-selection-mobile-action:active { background: var(--accent-soft); }
 .barre-selection-mobile-action:disabled { opacity: 0.5; }
 .barre-selection-mobile-action-retrait { color: var(--mantine-color-red-text); }
+.barre-selection-mobile-tout { margin-left: auto; }
+
+/* Bibliothèque sur téléphone : des livres plutôt qu'un tableau. */
+.bibliotheque-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+@media (max-width: 48rem) {
+  /* La recherche doit pouvoir rester accrochée au-dessus des cartes, affichées à côté de cette zone. */
+  .collection-tableau-outils-communs,
+  .collection-tableau-outils-communs > .bibliotheque-mobile { display: contents; }
+
+  .espace-utilisateur-shell-tableau { gap: 0.35rem; }
+  .collection-detail-main { padding-top: 0; }
+}
+
+.bibliotheque-recherche-mobile {
+  position: sticky;
+  z-index: 15;
+  top: calc(max(44px, 2.75rem) + 8px + max(8px, env(safe-area-inset-top)));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: -12px;
+  padding: 0.4rem 12px;
+  background: var(--page-bg);
+  transition: top 220ms ease;
+}
+
+/* En-tête masqué au défilement : la recherche prend sa place. */
+.app-shell:has(.site-header-masque) .bibliotheque-recherche-mobile {
+  top: 0;
+  padding-top: max(0.4rem, env(safe-area-inset-top));
+}
+
+.bibliotheque-recherche-mobile .mantine-TextInput-root { flex: 1 1 auto; min-width: 0; }
+
+.bibliotheque-choix-mobile {
+  display: flex;
+  align-items: center;
+}
+
+.bibliotheque-choix-mobile .filtres-rapides { margin-right: auto; }
+
+.filtres-rapides {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.filtre-rapide {
+  min-height: 2.75rem;
+  padding-inline: 0.95rem;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-family: var(--accent);
+  font-size: 1rem;
+  text-align: center;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.filtre-rapide-actif {
+  background: var(--accent-soft);
+  color: var(--green-deep);
+  font-weight: 700;
+}
+
+.liste-livres-mobile {
+  --taille-titre-livre: 1.12rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-livres-mobile-texte-grande { --taille-titre-livre: 1.28rem; }
+.liste-livres-mobile-texte-tres-grande { --taille-titre-livre: 1.45rem; }
+
+.ligne-livre {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: 0.75rem;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: background-color 180ms ease;
+  user-select: none;
+}
+
+.ligne-livre:active,
+.ligne-livre-selectionnee { background: var(--accent-soft); }
+
+.ligne-livre-couverture :is(.collection-tableau-miniature, .collection-tableau-miniature-vide) {
+  width: 3.4rem;
+  height: 5.1rem;
+  border: 0;
+  border-radius: 0.3rem;
+  box-shadow: 0 2px 6px rgba(22, 59, 69, 0.16);
+}
+
+.ligne-livre-textes {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ligne-livre-titre {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--accent);
+  font-size: var(--taille-titre-livre);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ligne-livre-auteur {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(var(--taille-titre-livre) * 0.86);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ligne-livre-lu {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--green-deep);
+  font-family: var(--accent);
+  font-size: 0.92rem;
+}
+
+.ligne-livre-coche {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.ligne-livre-selectionnee .ligne-livre-coche {
+  border-color: var(--mantine-color-forest-filled);
+  background: var(--mantine-color-forest-filled);
+}
+
+.panneau-filtres-libelle {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--accent);
+}
+
+.panneau-filtres-avances {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--green-deep);
+  font-family: var(--accent);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.panneau-filtres-avances svg { transition: transform 180ms ease; }
+.panneau-filtres-avances .chevron-ouvert { transform: rotate(180deg); }
+
+/* Modification d'un livre ou d'une collection. */
+.edition-livre-couverture {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.edition-livre-couverture .fiche-livre-couverture { width: 6rem; }
+.edition-livre-couverture .fiche-livre-couverture-titre { font-size: 1rem; }
+
+.edition-livre-couverture-textes {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.edition-livre-titre {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.formulaire-sections .mantine-Accordion-control { padding-inline: 0.2rem; }
+.formulaire-sections .mantine-Accordion-content { padding-inline: 0; }
+
+.formulaire-fixe-actions {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 48rem) {
+  .main-view-contenu.formulaire-main {
+    padding-top: 0.75rem;
+    padding-bottom: 0;
+  }
+
+  .formulaire-main > .espace-utilisateur-carte-form {
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+  }
+
+  .formulaire-fixe {
+    display: flex;
+    min-height: calc(100svh - 5.25rem - env(safe-area-inset-top));
+    flex-direction: column;
+  }
+
+  /* L'enregistrement reste sous le pouce, à la place de la barre basse. */
+  .formulaire-fixe-actions {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    margin: auto -12px 0;
+    padding: 0.75rem 12px max(0.75rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--page-bg);
+  }
+
+  .formulaire-fixe .mantine-Accordion-root { margin-bottom: 1rem; }
+}

@@ -3,8 +3,12 @@ import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
+import EnteteFormulaireMobile from '../components/navigation/EnteteFormulaireMobile'
 import BannierePagePublique from '../components/public/BannierePagePublique'
+import ModalSortieSansEnregistrer from '../components/public/ModalSortieSansEnregistrer'
 import type { CreerCollectionDto } from '../dto/collections/CollectionDto'
+import { useAffichageMobile } from '../hooks/useAffichageMobile'
+import { useConfirmationSortie } from '../hooks/useConfirmationSortie'
 import { useSessionUtilisateur } from '../hooks/useSessionUtilisateur'
 import IndicateurChargement from '../components/public/IndicateurChargement'
 import {
@@ -30,6 +34,10 @@ function FormulaireCollectionView() {
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
 
+  const [valeursEnregistrees, setValeursEnregistrees] = useState(valeurs)
+  const estAffichageMobile = useAffichageMobile()
+  const sortie = useConfirmationSortie(valeurs.nom !== valeursEnregistrees.nom || valeurs.description !== valeursEnregistrees.description)
+
   const modeEdition = Boolean(collectionId)
 
   useEffect(() => {
@@ -43,10 +51,9 @@ function FormulaireCollectionView() {
 
       try {
         const collection = await recupererCollection(Number(collectionId))
-        setValeurs({
-          nom: collection.nom,
-          description: collection.description ?? '',
-        })
+        const valeursChargees = { nom: collection.nom, description: collection.description ?? '' }
+        setValeurs(valeursChargees)
+        setValeursEnregistrees(valeursChargees)
       }
       catch (erreur) {
         if (erreur instanceof ErreurCollectionsApi && erreur.codeStatut === 401) {
@@ -82,6 +89,7 @@ function FormulaireCollectionView() {
         ? await modifierCollection(Number(collectionId), donnees)
         : await creerCollection(donnees)
 
+      sortie.autoriserSortie()
       void navigate(`/collections/${collection.collectionId}`, { replace: true })
     }
     catch (erreur) {
@@ -98,20 +106,25 @@ function FormulaireCollectionView() {
 
   return (
     <MainView
-      banniere={
+      banniere={estAffichageMobile ? null : (
         <BannierePagePublique
-          compacteMobile
           sansCadre
           titre={modeEdition ? t('collectionForm.editTitle') : t('collectionForm.createTitle')}
           description={modeEdition ? t('collectionForm.editDescription') : t('collectionForm.createDescription')}
         />
-      }
+      )}
       tailleContenu="md"
-      classeContenu="page-publique-main"
+      classeContenu="page-publique-main formulaire-main"
+      contenuEnteteMobile={estAffichageMobile ? (
+        <EnteteFormulaireMobile
+          titre={modeEdition ? t('collectionForm.editTitle') : t('collectionForm.createTitle')}
+          lienRetour={collectionId ? `/collections/${collectionId}` : '/collections/gestion'}
+        />
+      ) : null}
     >
       <Paper className="espace-utilisateur-carte espace-utilisateur-carte-form" radius="xl" p="xl">
         {chargement ? <IndicateurChargement /> : (
-          <form onSubmit={soumettre}>
+          <form onSubmit={soumettre} className="formulaire-fixe">
             <Stack gap="md">
               <Title order={2} className="espace-utilisateur-titre formulaire-titre-section">
                 {t('collectionForm.sectionTitle')}
@@ -138,18 +151,21 @@ function FormulaireCollectionView() {
                 maxRows={14}
                 radius="xl"
               />
+            </Stack>
+            <div className="formulaire-fixe-actions">
               {messageErreur ? (
                 <Alert color="red" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">
                   {messageErreur}
                 </Alert>
               ) : null}
-              <Button type="submit" radius="xl" color="forest" loading={estEnCoursSoumission}>
+              <Button type="submit" radius="xl" color="forest" fullWidth loading={estEnCoursSoumission}>
                 {modeEdition ? t('collectionForm.editAction') : t('collectionForm.createAction')}
               </Button>
-            </Stack>
+            </div>
           </form>
         )}
       </Paper>
+      <ModalSortieSansEnregistrer ouverte={sortie.confirmationOuverte} onQuitter={sortie.quitter} onRester={sortie.rester} />
     </MainView>
   )
 }

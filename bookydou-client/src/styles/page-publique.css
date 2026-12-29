@@ -548,18 +548,3 @@
 .page-publique-banniere-contenu {
   padding-block: clamp(8px, 2vw, 18px);
 }
-
-/* L'en-tête nomme déjà l'écran : sur téléphone, le titre d'un formulaire laisse la place aux champs. */
-@media (max-width: 48rem) {
-  .page-publique-banniere-compacte .page-publique-titre {
-    font-size: 1.9rem;
-  }
-
-  .page-publique-banniere-compacte .page-publique-description {
-    display: none;
-  }
-
-  .page-publique-banniere-compacte .page-publique-banniere-contenu {
-    padding-block: 0;
-  }
-}

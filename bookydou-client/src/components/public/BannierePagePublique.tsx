@@ -1,22 +1,19 @@
 import { Paper, Stack, Text, Title } from '@mantine/core'
 
 type BannierePagePubliqueProps = {
-  // Titre réduit sur téléphone, pour les formulaires : les champs apparaissent plus haut.
-  compacteMobile?: boolean
   description?: string
   sansCadre?: boolean
   titre: string
 }
 
 function BannierePagePublique({
-  compacteMobile = false,
   description,
   sansCadre = false,
   titre,
 }: BannierePagePubliqueProps) {
   return (
     <Paper
-      className={`page-publique-banniere${sansCadre ? ' page-publique-banniere-sans-cadre' : ''}${compacteMobile ? ' page-publique-banniere-compacte' : ''}`}
+      className={`page-publique-banniere${sansCadre ? ' page-publique-banniere-sans-cadre' : ''}`}
       radius="xl"
       shadow={sansCadre ? undefined : 'sm'}
       withBorder={false}

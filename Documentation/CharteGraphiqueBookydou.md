@@ -56,6 +56,18 @@ Attention: `Marcellus` et `EB Garamond` sont des polices d'interface, pas la pol
 | Vert d’accent | `#6F9B4E` |
 | Texte principal | `#163B45` |
 
+### Palette sur téléphone
+
+Sur téléphone, l’en-tête est crème et le jaune-vert est réservé au logo et aux petits accents.
+
+| Usage | Couleur |
+| --- | --- |
+| Fond et en-tête | `#F8F8F0` |
+| Surface | `#FFFFFF` |
+| Action principale | `#526D3E` |
+| Sélection et élément actif | `#E3E9D8` |
+| Texte principal | `#26392D` |
+
 ## Typographie
 
 Ces polices concernent l'interface, pas le mot-symbole du logo.
@@ -93,7 +105,7 @@ Le melange du fond clair, du vert naturel et du jaune-vert donne une ambiance de
 
 ### Header
 
-- utiliser `#CFCF5A` comme couleur principale de bannière
+- utiliser `#CFCF5A` comme couleur principale de bannière sur ordinateur ; sur téléphone, l’en-tête est crème (`#F8F8F0`)
 - garder un contraste fort pour le logo et les actions principales
 - éviter les effets trop sombres ou trop modernes qui cassent l’esprit éditorial
 

@@ -38,9 +38,7 @@ function DetailLivreView() {
   const peutRetirer = collection !== null && collection.role !== 'Lecture'
   const ficheModifiable = livre?.peutModifier !== false
   const annee = extraireAnneePublication(livre?.datePublication)
-  const tome = livre?.tome ? t('bookDetail.tomeValue', { tome: livre.tome }) : null
   // Les champs vides ne sont jamais affichés.
-  const ligneEdition = [livre?.editeur, livre?.editionNom, tome, annee].filter(Boolean).join(' · ')
   const details = livre ? [
     { libelle: t('bookDetail.publisher'), valeur: livre.editeur },
     { libelle: t('bookDetail.edition'), valeur: livre.editionNom },
@@ -83,6 +81,25 @@ function DetailLivreView() {
   const interrupteur = lu !== null ? <InterrupteurLecture lu={lu} onChange={valeur => void fiche.changerLecture(valeur)} /> : null
   const note = livre ? <NoteLivre note={livre.note} onNoter={valeur => void fiche.noter(valeur)} /> : null
   const resume = livre?.description ? <ResumeLivre description={livre.description} tronquer={estAffichageMobile} /> : null
+  const sectionDetails = details.length > 0 ? (
+    <section className="fiche-livre-section">
+      <h2 className="fiche-livre-sous-titre">{t('bookDetail.details')}</h2>
+      <dl className="fiche-livre-details">
+        {details.map(detail => (
+          <div key={detail.libelle} className="fiche-livre-detail">
+            <dt>{detail.libelle}</dt>
+            <dd>{detail.valeur}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ) : null
+  const sectionCollection = collection ? (
+    <div className="fiche-livre-collection">
+      <span className="fiche-livre-libelle">{t('bookDetail.inCollection')}</span>
+      <Link to={lienRetour} className="fiche-livre-pastille">{collection.nom}</Link>
+    </div>
+  ) : null
 
   return (
     <MainView
@@ -110,13 +127,13 @@ function DetailLivreView() {
               <div className="fiche-livre-identite">
                 <h1 className="fiche-livre-titre">{livre.titre}</h1>
                 <p className="fiche-livre-auteur">{livre.auteurTexte}</p>
-                {ligneEdition ? <p className="fiche-livre-edition">{ligneEdition}</p> : null}
-                {livre.isbn ? <p className="fiche-livre-isbn">{t('bookDetail.isbnValue', { isbn: livre.isbn })}</p> : null}
                 <div className="fiche-livre-note-mobile">{note}</div>
               </div>
             </section>
             {interrupteur}
             {resume}
+            {sectionDetails}
+            {sectionCollection}
           </>
         ) : null}
 
@@ -143,25 +160,8 @@ function DetailLivreView() {
                   {actions}
                 </div>
                 {resume}
-                {details.length > 0 ? (
-                  <section className="fiche-livre-section">
-                    <h2 className="fiche-livre-sous-titre">{t('bookDetail.details')}</h2>
-                    <dl className="fiche-livre-details">
-                      {details.map(detail => (
-                        <div key={detail.libelle} className="fiche-livre-detail">
-                          <dt>{detail.libelle}</dt>
-                          <dd>{detail.valeur}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </section>
-                ) : null}
-                {collection ? (
-                  <div className="fiche-livre-collection">
-                    <span className="fiche-livre-libelle">{t('bookDetail.inCollection')}</span>
-                    <Link to={lienRetour} className="fiche-livre-pastille">{collection.nom}</Link>
-                  </div>
-                ) : null}
+                {sectionDetails}
+                {sectionCollection}
               </div>
             </div>
           </>

@@ -178,6 +178,29 @@ body {
   }
 }
 
+/* Téléphone : fond crème continu et vert foncé pour les actions ; le vert citron n'est plus qu'un accent. */
+@media (max-width: 48rem) {
+  html:root[data-mantine-color-scheme='light'] {
+    --page-bg-top: #f8f8f0;
+    --page-bg-bottom: #f8f8f0;
+    --nav-bg: #f8f8f0;
+    --surface-elevated: #fff;
+    --green-action: #526d3e;
+    --green-deep: #46603a;
+    --ink: #26392d;
+    --accent-soft: #e3e9d8;
+    --mantine-color-forest-9: #526d3e;
+    --ambient-gold: transparent;
+    --ambient-green: transparent;
+  }
+
+  html:root[data-mantine-color-scheme='dark'] {
+    --nav-bg: #101918;
+    --ambient-gold: transparent;
+    --ambient-green: transparent;
+  }
+}
+
 a {
   color: inherit;
   text-decoration: none;

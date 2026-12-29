@@ -19,7 +19,10 @@ function NavigationMobile() {
   const utilisateurConnecte = useUtilisateurConnecte()
   const { sessionChargee } = useSessionUtilisateur()
 
-  if (!sessionChargee || !utilisateurConnecte) return null
+  // Pendant une saisie, la place revient au bouton d'enregistrement.
+  const estFormulaire = /\/modifier$|^\/collections\/nouvelle$/.test(location.pathname)
+
+  if (!sessionChargee || !utilisateurConnecte || estFormulaire) return null
 
   const elements: ElementNavigation[] = [
     { chemin: '/accueil-utilisateur', libelle: t('header.mobileLibrary'), ariaLabel: t('header.mobileLibraryAriaLabel'), icone: Library },

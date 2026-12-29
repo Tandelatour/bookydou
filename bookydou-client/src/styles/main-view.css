@@ -814,3 +814,72 @@
     transition: none;
   }
 }
+
+/* En-tête discret sur téléphone : le logo garde seul le vert citron. */
+@media (max-width: 48rem) {
+  .site-header { border-bottom: 0; }
+  .header-inner { padding-right: 1rem; padding-left: 1rem; }
+  .header-inner > .mantine-Flex-root { flex-wrap: nowrap !important; gap: 0.5rem !important; }
+  .header-contexte-mobile ~ .header-actions,
+  .header-titre-mobile ~ .header-actions { flex: none; }
+
+  /* L'en-tête porte déjà ce titre : il reste lu par les lecteurs d'écran. */
+  .main-view-contenu h1.espace-utilisateur-titre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .site-header .brand {
+    min-height: 0;
+    padding: 0.3rem;
+    border-radius: 0.6rem;
+    background: #cfcf5a;
+  }
+
+  .site-header .header-avatar {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  .site-header .header-avatar .mantine-Avatar-placeholder {
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent-soft);
+  }
+
+  .selecteur-collection-entete-nom,
+  .header-titre-mobile,
+  .entete-formulaire-titre {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 400;
+  }
+
+  .entete-formulaire-titre {
+    overflow: hidden;
+    margin: 0;
+    color: var(--ink);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .entete-formulaire-retour {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    color: var(--green-deep);
+  }
+
+  .app-shell :where(.espace-utilisateur-titre, .page-publique-titre) { font-family: var(--display); }
+  html:root[data-mantine-color-scheme='light'] .app-shell :is(.espace-utilisateur-titre, .page-publique-titre) { color: var(--ink); }
+}
