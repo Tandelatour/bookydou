@@ -815,9 +815,8 @@
   }
 }
 
-/* En-tête discret sur téléphone : le logo garde seul le vert citron. */
+/* Bandeau compact sur téléphone, dans la couleur de Bookydou. */
 @media (max-width: 48rem) {
-  .site-header { border-bottom: 0; }
   .header-inner { padding-right: 1rem; padding-left: 1rem; }
   .header-inner > .mantine-Flex-root { flex-wrap: nowrap !important; gap: 0.5rem !important; }
   .header-contexte-mobile ~ .header-actions,
@@ -832,12 +831,7 @@
     clip-path: inset(50%);
   }
 
-  .site-header .brand {
-    min-height: 0;
-    padding: 0.3rem;
-    border-radius: 0.6rem;
-    background: #cfcf5a;
-  }
+  html:root[data-mantine-color-scheme='light'] .site-header :is(.selecteur-collection-entete-compteur, .selecteur-collection-entete-chevron, .entete-formulaire-retour, .menu-collection-bouton) { color: var(--ink); }
 
   .site-header .header-avatar {
     width: 44px;
@@ -851,7 +845,7 @@
   .site-header .header-avatar .mantine-Avatar-placeholder {
     border: 0;
     border-radius: 50%;
-    background: var(--accent-soft);
+    background: var(--paper);
   }
 
   .selecteur-collection-entete-nom,

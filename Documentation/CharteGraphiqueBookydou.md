@@ -58,11 +58,12 @@ Attention: `Marcellus` et `EB Garamond` sont des polices d'interface, pas la pol
 
 ### Palette sur téléphone
 
-Sur téléphone, l’en-tête est crème et le jaune-vert est réservé au logo et aux petits accents.
+Sur téléphone, le bandeau du haut garde le jaune-vert `#CFCF5A` de Bookydou, en version compacte ; le reste de l’écran est crème.
 
 | Usage | Couleur |
 | --- | --- |
-| Fond et en-tête | `#F8F8F0` |
+| Bandeau du haut | `#CFCF5A` |
+| Fond | `#F8F8F0` |
 | Surface | `#FFFFFF` |
 | Action principale | `#526D3E` |
 | Sélection et élément actif | `#E3E9D8` |
@@ -105,7 +106,7 @@ Le melange du fond clair, du vert naturel et du jaune-vert donne une ambiance de
 
 ### Header
 
-- utiliser `#CFCF5A` comme couleur principale de bannière sur ordinateur ; sur téléphone, l’en-tête est crème (`#F8F8F0`)
+- utiliser `#CFCF5A` comme couleur principale de bannière
 - garder un contraste fort pour le logo et les actions principales
 - éviter les effets trop sombres ou trop modernes qui cassent l’esprit éditorial
 
