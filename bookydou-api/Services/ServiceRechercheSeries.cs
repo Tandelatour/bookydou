@@ -12,10 +12,12 @@ public sealed class ServiceRechercheSeries
 {
     private static readonly TimeSpan DureeMemorisation = TimeSpan.FromDays(3);
     private static readonly TimeSpan DureeMemorisationEchec = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan DelaiVerificationSaisie = TimeSpan.FromSeconds(2);
     private const int LongueurMinimumTitreTome = 6;
 
     private readonly BookydouDbContext _contexte;
     private readonly IMemoryCache _memoire;
+    private readonly ServiceMemoireSeries _memoireSeries;
     private readonly ServiceAutorisationCollections _serviceAutorisationCollections;
     private readonly ServiceRechercheSeriesBnf _serviceRechercheSeriesBnf;
     private readonly ServiceRechercheLivresExterne _serviceRechercheLivresExterne;
@@ -24,6 +26,7 @@ public sealed class ServiceRechercheSeries
     public ServiceRechercheSeries(
         BookydouDbContext contexte,
         IMemoryCache memoire,
+        ServiceMemoireSeries memoireSeries,
         ServiceAutorisationCollections serviceAutorisationCollections,
         ServiceRechercheSeriesBnf serviceRechercheSeriesBnf,
         ServiceRechercheLivresExterne serviceRechercheLivresExterne,
@@ -31,6 +34,7 @@ public sealed class ServiceRechercheSeries
     {
         _contexte = contexte;
         _memoire = memoire;
+        _memoireSeries = memoireSeries;
         _serviceAutorisationCollections = serviceAutorisationCollections;
         _serviceRechercheSeriesBnf = serviceRechercheSeriesBnf;
         _serviceRechercheLivresExterne = serviceRechercheLivresExterne;
@@ -49,14 +53,22 @@ public sealed class ServiceRechercheSeries
         // Les deux orthographes sont cherchées en même temps ; celle saisie l'emporte si une série porte exactement ce nom.
         var tacheSaisie = TrouverSeriesAsync(nom, cancellationToken);
         var tacheCorrigee = nomCorrige is null ? null : TrouverSeriesAsync(nomCorrige, cancellationToken);
-        var resultat = await tacheSaisie;
         var resultatCorrige = tacheCorrigee is null ? null : await tacheCorrigee;
+        if (resultatCorrige is { EstComplet: true, Series.Count: > 0 })
+        {
+            // La série corrigée est connue : elle s'affiche sans attendre, et l'orthographe saisie se vérifie à la demande suivante.
+            await Task.WhenAny(tacheSaisie, Task.Delay(DelaiVerificationSaisie, cancellationToken));
+        }
+
+        var resultat = resultatCorrige is not { EstComplet: true, Series.Count: > 0 } || tacheSaisie.IsCompleted
+            ? await tacheSaisie
+            : new ResultatSeries([], null, false);
         var cleSaisie = AssistantTitreSerie.ConstruireCle(nom);
         var porteCeNom = resultat.Series.Any(serie => serie.Cle == cleSaisie);
         var utiliseCorrection = !porteCeNom && resultatCorrige?.Series.Count > 0;
         if (utiliseCorrection)
         {
-            resultat = resultatCorrige!;
+            resultat = resultatCorrige! with { EstComplet = resultatCorrige.EstComplet && resultat.EstComplet };
         }
         else if (resultat.NomDevine is not null)
         {
@@ -80,14 +92,41 @@ public sealed class ServiceRechercheSeries
                     tome.Livre)).ToList())).ToList());
     }
 
+    // Renvoie vrai quand la série est entièrement en mémoire.
+    public async Task<bool> PreparerAsync(string nom, CancellationToken cancellationToken)
+    {
+        return (await TrouverSeriesAsync(nom, cancellationToken)).EstComplet;
+    }
+
     private async Task<ResultatSeries> TrouverSeriesAsync(string nom, CancellationToken cancellationToken)
     {
-        var cleMemoire = $"recherche-series:{OutilsRechercheTexteLivres.NormaliserTexte(nom)}";
+        var cle = AssistantTitreSerie.ConstruireCle(nom);
+        var cleMemoire = $"recherche-series:{cle}";
         if (_memoire.TryGetValue(cleMemoire, out ResultatSeries? resultatMemorise) && resultatMemorise is not null)
         {
             return resultatMemorise;
         }
 
+        var serieRetrouvee = await _memoireSeries.LireAsync(cle, cancellationToken);
+        if (serieRetrouvee is { EstAncienne: false })
+        {
+            return _memoire.Set(cleMemoire, serieRetrouvee.Resultat, DureeMemorisation);
+        }
+
+        var resultat = await InterrogerCataloguesAsync(nom, cancellationToken);
+        if (!resultat.EstComplet)
+        {
+            // Une ancienne liste complète vaut mieux qu'une liste trouée.
+            return serieRetrouvee?.Resultat ?? resultat;
+        }
+
+        await _memoireSeries.EnregistrerAsync(cle, resultat, cancellationToken);
+        return _memoire.Set(cleMemoire, resultat, DureeMemorisation);
+    }
+
+    private async Task<ResultatSeries> InterrogerCataloguesAsync(string nom, CancellationToken cancellationToken)
+    {
+        var cleMemoire = OutilsRechercheTexteLivres.NormaliserTexte(nom);
         var tacheGoogleBooks = RechercherGoogleBooksAsync(nom, cancellationToken);
         var tacheOpenLibrary = MemoriserSiCompletAsync(
             $"series-openlibrary:{cleMemoire}",
@@ -119,11 +158,10 @@ public sealed class ServiceRechercheSeries
             .Concat(googleBooks)
             .ToList();
         var estComplet = apercuBnf.EstComplet && resultats.All(resultat => resultat.EstComplet);
-        var series = new ResultatSeries(
+        return new ResultatSeries(
             AssistantRegroupementSeries.Regrouper(editions, nom),
             AssistantRegroupementSeries.DevinerNomSerie(editions, nom),
             estComplet);
-        return estComplet ? _memoire.Set(cleMemoire, series, DureeMemorisation) : series;
     }
 
     // Une recherche partielle est relancée peu après : ce qui a déjà répondu n'est pas redemandé.
@@ -205,8 +243,6 @@ public sealed class ServiceRechercheSeries
     {
         return livre.TitreCompact.Length >= LongueurMinimumTitreTome && tome.TitresCompacts.Contains(livre.TitreCompact);
     }
-
-    private sealed record ResultatSeries(IReadOnlyList<SerieRegroupee> Series, string? NomDevine, bool EstComplet);
 
     private sealed record LivrePresent(int LivreId, string? Isbn, string CleSerie, int? Numero, string TitreCompact);
 }

@@ -1,16 +1,17 @@
-import { Button, Checkbox, Paper } from '@mantine/core'
+import { Button, Paper } from '@mantine/core'
 import { ChevronDown } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SerieLivresDto, TomeSerieDto } from '../../dto/livres/SerieLivresDto'
 import { construireCleTome } from '../../hooks/useRechercheSeries'
-import { extraireAnneePublication } from '../../utils/livres'
-import CouvertureLivre from './CouvertureLivre'
+import LigneTomeSerie from './LigneTomeSerie'
 
 type SerieAvecTomesProps = {
   clesCochees: ReadonlySet<string>
+  clesEnAjout: ReadonlySet<string>
   estOuverteInitialement: boolean
   estPartielle: boolean
+  onAjouterTome: (serie: SerieLivresDto, tome: TomeSerieDto) => void
   onCocherTomes: (serie: SerieLivresDto, tomes: TomeSerieDto[], cocher: boolean) => void
   serie: SerieLivresDto
 }
@@ -30,7 +31,15 @@ function trouverNumerosAbsents(tomes: TomeSerieDto[]): number[] {
   return absents
 }
 
-function SerieAvecTomes({ clesCochees, estOuverteInitialement, estPartielle, onCocherTomes, serie }: SerieAvecTomesProps) {
+function SerieAvecTomes({
+  clesCochees,
+  clesEnAjout,
+  estOuverteInitialement,
+  estPartielle,
+  onAjouterTome,
+  onCocherTomes,
+  serie,
+}: SerieAvecTomesProps) {
   const { t } = useTranslation()
   const [estOuverte, setEstOuverte] = useState(estOuverteInitialement)
   const identifiantListe = useId()
@@ -72,32 +81,22 @@ function SerieAvecTomes({ clesCochees, estOuverteInitialement, estPartielle, onC
         ) : null}
       </div>
 
+      {estOuverte && tomesManquants.length > 0 ? (
+        <p className="serie-livres-astuce">{t('books.series.swipeHint')}</p>
+      ) : null}
       {estOuverte ? (
         <ul id={identifiantListe} className="serie-livres-tomes">
           {serie.tomes.map((tome) => {
-            const estPresent = tome.livreIdDansCollection !== null
-            const details = [tome.livre.editeur, extraireAnneePublication(tome.livre.datePublication)].filter(Boolean).join(' · ')
-
+            const cle = construireCleTome(serie, tome)
             return (
-              <li key={tome.numero}>
-                <label className={`serie-livres-tome${estPresent ? ' serie-livres-tome-present' : ''}`}>
-                  <Checkbox
-                    color="forest"
-                    size="md"
-                    checked={estPresent || clesCochees.has(construireCleTome(serie, tome))}
-                    disabled={estPresent}
-                    onChange={(event) => onCocherTomes(serie, [tome], event.currentTarget.checked)}
-                  />
-                  <CouvertureLivre format="compact" imageUrl={tome.livre.imageUrl} titre={t('bookDetail.tomeValue', { tome: tome.numero })} />
-                  <span className="serie-livres-tome-corps">
-                    <span className="serie-livres-tome-numero">{t('bookDetail.tomeValue', { tome: tome.numero })}</span>
-                    {tome.titre ? <span className="serie-livres-tome-titre">{tome.titre}</span> : null}
-                    <span className="serie-livres-tome-details">
-                      {estPresent ? t('books.series.alreadyOwned') : details}
-                    </span>
-                  </span>
-                </label>
-              </li>
+              <LigneTomeSerie
+                key={tome.numero}
+                estCoche={clesCochees.has(cle)}
+                estEnAjout={clesEnAjout.has(cle)}
+                onAjouter={() => onAjouterTome(serie, tome)}
+                onCocher={(cocher) => onCocherTomes(serie, [tome], cocher)}
+                tome={tome}
+              />
             )
           })}
         </ul>

@@ -113,6 +113,12 @@ builder.Services.AddScoped<ServiceLivresCollection>();
 builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddScoped<ServiceRechercheLivresLocale>();
 builder.Services.AddScoped<ServiceRechercheSeries>();
+builder.Services.AddSingleton<ServiceMemoireSeries>();
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHostedService<PreparationSeriesPopulaires>();
+}
+
 builder.Services.AddMemoryCache();
 // La BnF refuse les demandes dont le logiciel ne se présente pas, et Open Library les limite davantage.
 static void ConfigurerClientCatalogue(HttpClient httpClient, int delaiSecondes)

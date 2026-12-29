@@ -1848,7 +1848,50 @@
   list-style: none;
 }
 
+.serie-livres-ligne {
+  position: relative;
+  overflow: clip;
+}
+
+/* Fond vert découvert en glissant la ligne vers la droite. */
+.serie-livres-glissement {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  padding-left: 1.75rem;
+  background: color-mix(in srgb, var(--green) 45%, var(--panel-bg-soft));
+  color: #fff;
+}
+
+.serie-livres-ligne:has(.serie-livres-tome-glisse) .serie-livres-glissement {
+  display: flex;
+}
+
+.serie-livres-glissement-pret .serie-livres-glissement {
+  background: var(--green);
+}
+
+/* L'astuce ne concerne que les écrans tactiles. */
+.serie-livres-astuce {
+  display: none;
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+@media (pointer: coarse) {
+  .serie-livres-astuce {
+    display: block;
+  }
+}
+
 .serie-livres-tome {
+  position: relative;
+  touch-action: pan-y;
+  transition: transform 180ms ease;
   display: flex;
   align-items: center;
   gap: 0.85rem;
@@ -1859,6 +1902,12 @@
 
 .serie-livres-tome:has(input:checked) {
   background: color-mix(in srgb, var(--green) 9%, transparent);
+}
+
+.serie-livres-tome.serie-livres-tome-glisse {
+  background: var(--menu-bg);
+  transition: none;
+  user-select: none;
 }
 
 .serie-livres-tome-present {

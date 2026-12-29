@@ -789,6 +789,13 @@
                     "added_other": "{{count}} volumes were added.",
                     "completing": "The BnF catalogue is slow: more volumes are on their way, nothing to do on your side...",
       "partial": "A catalogue is not responding: the list may be incomplete. Try the search again in a moment.",
+      "adding": "Adding...",
+      "swipeHint": "Swipe a volume to the right to add it right away, or check several.",
+      "tomeAdded": "Volume {{numero}} added.",
+      "undo": "Undo",
+      "undoError": "The addition could not be undone.",
+      "showMore_one": "See 1 other series",
+      "showMore_other": "See {{count}} other series",
       "missingNumbers_one": "Volume not found in the catalogues: {{numeros}}",
       "missingNumbers_other": "Volumes not found in the catalogues: {{numeros}}",
       "refreshError": "The volumes in this collection could not be checked."

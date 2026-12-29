@@ -21,7 +21,8 @@ function ListeResultatsRechercheLivre({
   suggestions,
 }: ListeResultatsRechercheLivreProps) {
   const { t } = useTranslation()
-  const [nombreAffiches, setNombreAffiches] = useState(NOMBRE_RESULTATS_INITIAL)
+  const nombreInitial = compterResultatsInitiaux(suggestions)
+  const [nombreAffiches, setNombreAffiches] = useState(nombreInitial)
   const [suggestionsAffichees, setSuggestionsAffichees] = useState(suggestions)
   const suggestionSelectionneeCle = suggestionSelectionnee
     ? construireCleSuggestion(suggestionSelectionnee)
@@ -30,7 +31,7 @@ function ListeResultatsRechercheLivre({
   // Une nouvelle recherche repart des meilleurs résultats seulement.
   if (suggestionsAffichees !== suggestions) {
     setSuggestionsAffichees(suggestions)
-    setNombreAffiches(NOMBRE_RESULTATS_INITIAL)
+    setNombreAffiches(nombreInitial)
   }
 
   const nombreRestants = suggestions.length - nombreAffiches
@@ -40,7 +41,7 @@ function ListeResultatsRechercheLivre({
       <Group justify="space-between" gap="xs" className="ajout-livre-entete-liste-resultats">
         <Text className="ajout-livre-sous-titre">{t('books.suggestionsTitle')}</Text>
         <Badge radius="xl" variant="light" color="forest" className="ajout-livre-badge">
-          {t('books.searchResultCount', { count: suggestions.length })}
+          {t('books.searchResultCount', { count: Math.min(suggestions.length, Math.max(nombreAffiches, compterPrincipales(suggestions))) })}
         </Badge>
       </Group>
 
@@ -101,6 +102,15 @@ function ListeResultatsRechercheLivre({
       ) : null}
     </Stack>
   )
+}
+
+// Les livres peu connus arrivent en fin de liste et n'apparaissent qu'à la demande.
+function compterPrincipales(suggestions: SuggestionLivreDto[]) {
+  return suggestions.filter((suggestion) => !suggestion.estSecondaire).length
+}
+
+function compterResultatsInitiaux(suggestions: SuggestionLivreDto[]) {
+  return Math.min(NOMBRE_RESULTATS_INITIAL, compterPrincipales(suggestions) || NOMBRE_RESULTATS_INITIAL)
 }
 
 function construireCleSuggestion(suggestion: SuggestionLivreDto) {

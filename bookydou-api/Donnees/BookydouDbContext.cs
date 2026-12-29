@@ -24,6 +24,7 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<InstallationPwa> InstallationsPwa => Set<InstallationPwa>();
     public DbSet<LectureCollectionLivre> LecturesCollectionLivres => Set<LectureCollectionLivre>();
     public DbSet<NoteLivre> NotesLivres => Set<NoteLivre>();
+    public DbSet<SerieMemorisee> SeriesMemorisees => Set<SerieMemorisee>();
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -365,6 +366,14 @@ public sealed class BookydouDbContext : DbContext, IDataProtectionKeyContext
                 .WithMany()
                 .HasForeignKey(note => note.UtilisateurId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SerieMemorisee>(entity =>
+        {
+            entity.ToTable("SeriesMemorisees");
+            entity.HasKey(serie => serie.Cle);
+            entity.Property(serie => serie.Cle).HasMaxLength(255);
+            entity.Property(serie => serie.Contenu).IsRequired();
         });
     }
 }

@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Bookydou.Api.Configuration;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Validations;
@@ -9,16 +8,12 @@ namespace Bookydou.Api.Services;
 
 public sealed class ServiceRechercheLivresExterne
 {
-    private static readonly TimeSpan DelaiMaxRequeteExterne = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan DelaiAttenteBnfFacultative = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan DureeMemorisationResultats = TimeSpan.FromHours(12);
     private static readonly TimeSpan DureeMemorisationResultatsPartiels = TimeSpan.FromMinutes(2);
     private const int ScoreFournisseurBnfTexte = 100;
-    private static readonly JsonSerializerOptions OptionsJson = new()
-    {
-        PropertyNameCaseInsensitive = true,
-    };
 
-    private readonly HttpClient _httpClient;
+    private readonly ClientJsonExterne _client;
     private readonly ServiceRechercheLivresBnf _serviceRechercheLivresBnf;
     private readonly IMemoryCache _memoire;
     private readonly FournisseurLivresOptions _options;
@@ -29,7 +24,7 @@ public sealed class ServiceRechercheLivresExterne
         IMemoryCache memoire,
         IOptions<FournisseurLivresOptions> options)
     {
-        _httpClient = httpClient;
+        _client = new ClientJsonExterne(httpClient);
         _serviceRechercheLivresBnf = serviceRechercheLivresBnf;
         _memoire = memoire;
         _options = options.Value;
@@ -59,6 +54,11 @@ public sealed class ServiceRechercheLivresExterne
             nombreMax,
             _options.LanguePrioritaire,
             out var estConfiant);
+        if (estAutocompletion)
+        {
+            suggestionsClassees.RemoveAll(suggestion => suggestion.EstSecondaire);
+        }
+
         if (suggestionsClassees.Count > 0)
         {
             return new ResultatRechercheLivresExternes(suggestionsClassees, estConfiant, diagnostics);
@@ -125,7 +125,14 @@ public sealed class ServiceRechercheLivresExterne
         var suggestions = resultats.SelectMany(resultat => resultat.Suggestions).ToList();
         var diagnosticsAdditionnels = new List<DiagnosticRechercheLivres>();
 
-        if (tacheBnf is not null)
+        // La BnF est lente : quand un livre connu est déjà trouvé, elle ne fait plus attendre l'affichage.
+        var livreConnuTrouve = AssistantNotorieteLivres.ContientLivreConnu(suggestions, terme);
+        if (tacheBnf is not null && livreConnuTrouve)
+        {
+            await Task.WhenAny(tacheBnf, Task.Delay(DelaiAttenteBnfFacultative, cancellationToken));
+        }
+
+        if (tacheBnf is not null && (!livreConnuTrouve || tacheBnf.IsCompleted))
         {
             var resultatBnf = await tacheBnf;
             diagnosticsAdditionnels.Add(resultatBnf.Diagnostic);
@@ -169,14 +176,7 @@ public sealed class ServiceRechercheLivresExterne
         string termeRequete, string termeRecherche, bool estRechercheParIsbn, int nombreMax, CancellationToken cancellationToken)
     {
         var urlGoogleBooks = ConstruireUrlRechercheGoogleBooks(termeRequete, estRechercheParIsbn, nombreMax);
-        var corps = await RecupererReponseJsonAsync<GoogleBooksResponse>(urlGoogleBooks, cancellationToken);
-
-        // Google Books renvoie régulièrement des pannes passagères (500, 503) : une seconde tentative suffit souvent.
-        if (corps.CodeStatutHttp is 500 or 503)
-        {
-            await Task.Delay(TimeSpan.FromMilliseconds(400), cancellationToken);
-            corps = await RecupererReponseJsonAsync<GoogleBooksResponse>(urlGoogleBooks, cancellationToken);
-        }
+        var corps = await _client.RecupererAsync<GoogleBooksResponse>(urlGoogleBooks, cancellationToken);
 
         if (corps.CodeStatutHttp.HasValue || corps.Corps?.Items is null)
         {
@@ -220,10 +220,20 @@ public sealed class ServiceRechercheLivresExterne
     private async Task<ResultatRechercheExterne> RecupererSuggestionsOpenLibraryAsync(
         string termeRequete, string termeRecherche, bool estRechercheParIsbn, int nombreMax, CancellationToken cancellationToken)
     {
-        var corps = await RecupererReponseJsonAsync<OpenLibrarySearchResponse>(
-            ConstruireUrlRechercheOpenLibrary(termeRequete, estRechercheParIsbn, nombreMax), cancellationToken);
+        var tacheEditions = estRechercheParIsbn || termeRequete != termeRecherche
+            ? Task.FromResult(new ResultatReponseJson<OpenLibrarySearchResponse>(null, null))
+            : _client.RecupererAsync<OpenLibrarySearchResponse>(
+                AssistantRequetesOpenLibrary.ConstruireUrlEditionsFrancaises(termeRequete, nombreMax), cancellationToken);
+        var corps = await _client.RecupererAsync<OpenLibrarySearchResponse>(
+            AssistantRequetesOpenLibrary.ConstruireUrlRecherche(termeRequete, estRechercheParIsbn, nombreMax), cancellationToken);
+        var editions = (await tacheEditions).Corps?.Docs ?? [];
+        var documents = editions
+            .Select(AssistantRequetesOpenLibrary.ChoisirEditionFrancaise)
+            .Concat(corps.Corps?.Docs ?? [])
+            .DistinctBy(document => document.Cle ?? document.Title)
+            .ToList();
 
-        if (corps.CodeStatutHttp.HasValue || corps.Corps?.Docs is null)
+        if (documents.Count == 0 && (corps.CodeStatutHttp.HasValue || corps.Corps?.Docs is null))
         {
             return new ResultatRechercheExterne(
                 "OpenLibrary",
@@ -234,7 +244,7 @@ public sealed class ServiceRechercheLivresExterne
                 0);
         }
 
-        var suggestions = corps.Corps.Docs
+        var suggestions = documents
             .Where(document => !estRechercheParIsbn
                 || AssistantDocumentOpenLibrary.ContientIsbnExact(document, termeRecherche))
             .Select(document => new
@@ -245,7 +255,9 @@ public sealed class ServiceRechercheLivresExterne
             .Where(resultat => resultat.Score > 0)
             .Select(resultat => new SuggestionAvecScore(
                 AssistantDocumentOpenLibrary.MapperLivre(termeRecherche, estRechercheParIsbn, resultat.Document),
-                resultat.Score))
+                resultat.Score,
+                AssistantNotorieteLivres.Calculer(
+                    resultat.Document.NombreEditions, resultat.Document.NombreLecteurs, resultat.Document.NombreNotes)))
             .Where(resultat => resultat.Suggestion is not null)
             .Select(resultat => resultat with { Suggestion = resultat.Suggestion! })
             .Take(nombreMax)
@@ -257,42 +269,7 @@ public sealed class ServiceRechercheLivresExterne
             suggestions,
             null,
             true,
-            corps.Corps.Docs.Count);
-    }
-
-    private async Task<ResultatReponseJson<T>> RecupererReponseJsonAsync<T>(string url, CancellationToken cancellationToken)
-    {
-        using var delaiRequeteExterne = new CancellationTokenSource(DelaiMaxRequeteExterne);
-        using var annulationRequete = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, delaiRequeteExterne.Token);
-
-        try
-        {
-            using var response = await _httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, annulationRequete.Token);
-            if (!response.IsSuccessStatusCode)
-            {
-                return new ResultatReponseJson<T>(default, (int)response.StatusCode);
-            }
-
-            await using var flux = await response.Content.ReadAsStreamAsync(annulationRequete.Token);
-            var corps = await JsonSerializer.DeserializeAsync<T>(flux, OptionsJson, annulationRequete.Token);
-            return new ResultatReponseJson<T>(corps, null);
-        }
-        catch (HttpRequestException)
-        {
-            return new ResultatReponseJson<T>(default, 503);
-        }
-        catch (OperationCanceledException) when (delaiRequeteExterne.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
-        {
-            return new ResultatReponseJson<T>(default, 504);
-        }
-        catch (OperationCanceledException)
-        {
-            return new ResultatReponseJson<T>(default, 499);
-        }
-        catch (JsonException)
-        {
-            return new ResultatReponseJson<T>(default, 502);
-        }
+            documents.Count);
     }
 
     private string ConstruireUrlRechercheGoogleBooks(string termeRecherche, bool estRechercheParIsbn, int nombreMax)
@@ -320,21 +297,12 @@ public sealed class ServiceRechercheLivresExterne
         return $"{baseUrl}/volumes?{string.Join("&", parametres)}";
     }
 
-    private static string ConstruireUrlRechercheOpenLibrary(string termeRecherche, bool estRechercheParIsbn, int nombreMax)
-    {
-        var q = estRechercheParIsbn ? $"isbn:{ValidationIsbn.Normaliser(termeRecherche)}" : termeRecherche;
-        var limite = Math.Clamp(nombreMax * 2, 10, 100);
-        const string champsRecherche = "title,author_name,cover_i,first_publish_year,isbn,publisher,series_name,language";
-        return $"https://openlibrary.org/search.json?q={Uri.EscapeDataString(q)}&limit={limite}&fields={Uri.EscapeDataString(champsRecherche)}";
-    }
-
     private bool GoogleBooksEstConfigure()
     {
         return !string.IsNullOrWhiteSpace(_options.ApiKey)
             && !string.IsNullOrWhiteSpace(_options.BaseUrl);
     }
 
-    private sealed record ResultatReponseJson<T>(T? Corps, int? CodeStatutHttp);
 
     private sealed record ResultatFournisseurs(
         IReadOnlyList<SuggestionAvecScore> Suggestions,

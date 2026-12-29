@@ -337,5 +337,5 @@ internal sealed record TomeRegroupe(
     int Numero,
     string? Titre,
     SuggestionLivreDto Livre,
-    IReadOnlySet<string> Isbns,
-    IReadOnlySet<string> TitresCompacts);
+    HashSet<string> Isbns,
+    HashSet<string> TitresCompacts);
