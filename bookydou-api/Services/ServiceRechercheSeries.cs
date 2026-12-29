@@ -11,7 +11,7 @@ namespace Bookydou.Api.Services;
 public sealed class ServiceRechercheSeries
 {
     private static readonly TimeSpan DureeMemorisation = TimeSpan.FromDays(3);
-    private static readonly TimeSpan DureeMemorisationPartielle = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan DureeMemorisationEchec = TimeSpan.FromMinutes(10);
     private const int LongueurMinimumTitreTome = 6;
 
     private readonly BookydouDbContext _contexte;
@@ -88,8 +88,10 @@ public sealed class ServiceRechercheSeries
             return resultatMemorise;
         }
 
-        var tacheGoogleBooks = _serviceRechercheLivresExterne.RechercherTomesGoogleBooksAsync(nom, cancellationToken);
-        var tacheOpenLibrary = _serviceRechercheSeriesOpenLibrary.RechercherTomesAsync(nom, cancellationToken);
+        var tacheGoogleBooks = RechercherGoogleBooksAsync(nom, cancellationToken);
+        var tacheOpenLibrary = MemoriserSiCompletAsync(
+            $"series-openlibrary:{cleMemoire}",
+            () => _serviceRechercheSeriesOpenLibrary.RechercherTomesAsync(nom, cancellationToken));
         var apercuBnf = await _serviceRechercheSeriesBnf.RechercherApercuAsync(nom, cancellationToken);
 
         // Les auteurs reconnus dans l'aperçu permettent de chercher tous les tomes sans attendre les autres sources.
@@ -105,22 +107,50 @@ public sealed class ServiceRechercheSeries
             : _serviceRechercheSeriesBnf.RechercherTomesAsync(nom, auteurs, cancellationToken);
         var tacheComplement = auteurs.Length == 0
             ? Task.FromResult(new ResultatTomes([], true))
-            : _serviceRechercheSeriesOpenLibrary.RechercherParAuteursAsync(nom, auteurs, cancellationToken);
+            : MemoriserSiCompletAsync(
+                $"series-openlibrary:{string.Join(' ', auteurs)}:{cleMemoire}",
+                () => _serviceRechercheSeriesOpenLibrary.RechercherParAuteursAsync(nom, auteurs, cancellationToken));
         var resultats = await Task.WhenAll(tacheOpenLibrary, tacheTomesBnf, tacheComplement);
         var googleBooks = await tacheGoogleBooks;
         cancellationToken.ThrowIfCancellationRequested();
 
         var editions = resultats.Prepend(apercuBnf)
             .SelectMany(resultat => resultat.Editions)
-            .Concat(googleBooks.Livres.Select(livre => new EditionCatalogue(livre)))
+            .Concat(googleBooks)
             .ToList();
-        var estComplet = apercuBnf.EstComplet && resultats.All(resultat => resultat.EstComplet) && googleBooks.EstComplet;
+        var estComplet = apercuBnf.EstComplet && resultats.All(resultat => resultat.EstComplet);
         var series = new ResultatSeries(
             AssistantRegroupementSeries.Regrouper(editions, nom),
             AssistantRegroupementSeries.DevinerNomSerie(editions, nom),
             estComplet);
-        _memoire.Set(cleMemoire, series, estComplet ? DureeMemorisation : DureeMemorisationPartielle);
-        return series;
+        return estComplet ? _memoire.Set(cleMemoire, series, DureeMemorisation) : series;
+    }
+
+    // Une recherche partielle est relancée peu après : ce qui a déjà répondu n'est pas redemandé.
+    private async Task<ResultatTomes> MemoriserSiCompletAsync(string cleMemoire, Func<Task<ResultatTomes>> rechercher)
+    {
+        if (_memoire.TryGetValue(cleMemoire, out ResultatTomes? resultatMemorise) && resultatMemorise is not null)
+        {
+            return resultatMemorise;
+        }
+
+        var resultat = await rechercher();
+        return resultat.EstComplet ? _memoire.Set(cleMemoire, resultat, DureeMemorisation) : resultat;
+    }
+
+    // Google Books ne fait que compléter : son quota gratuit est vite épuisé, et son absence ne rend pas la liste partielle.
+    private async Task<IReadOnlyList<EditionCatalogue>> RechercherGoogleBooksAsync(string nom, CancellationToken cancellationToken)
+    {
+        var cleMemoire = $"series-googlebooks:{OutilsRechercheTexteLivres.NormaliserTexte(nom)}";
+        if (_memoire.TryGetValue(cleMemoire, out IReadOnlyList<EditionCatalogue>? editionsMemorisees) && editionsMemorisees is not null)
+        {
+            return editionsMemorisees;
+        }
+
+        var (livres, aRepondu) = await _serviceRechercheLivresExterne.RechercherTomesGoogleBooksAsync(nom, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        IReadOnlyList<EditionCatalogue> editions = livres.Select(livre => new EditionCatalogue(livre)).ToList();
+        return _memoire.Set(cleMemoire, editions, aRepondu ? DureeMemorisation : DureeMemorisationEchec);
     }
 
     private async Task<IReadOnlyList<LivrePresent>> ChargerLivresPresentsAsync(

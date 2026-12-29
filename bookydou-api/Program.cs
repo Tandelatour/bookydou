@@ -122,7 +122,7 @@ static void ConfigurerClientCatalogue(HttpClient httpClient, int delaiSecondes)
 }
 
 builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient => ConfigurerClientCatalogue(httpClient, 15));
-builder.Services.AddHttpClient<ServiceRechercheSeriesBnf>(httpClient => ConfigurerClientCatalogue(httpClient, 20));
+builder.Services.AddHttpClient<ServiceRechercheSeriesBnf>(httpClient => ConfigurerClientCatalogue(httpClient, 80));
 builder.Services.AddHttpClient<ServiceRechercheSeriesOpenLibrary>(httpClient => ConfigurerClientCatalogue(httpClient, 15));
 builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient => ConfigurerClientCatalogue(httpClient, 15));
 builder.Services.Configure<BaseDeDonneesOptions>(

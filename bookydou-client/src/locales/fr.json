@@ -756,7 +756,7 @@
       "addAction_other": "Ajouter {{count}} tomes",
       "added_one": "1 tome a été ajouté.",
       "added_other": "{{count}} tomes ont été ajoutés.",
-      "completing": "D'autres tomes arrivent...",
+      "completing": "Le catalogue de la BnF est lent : d'autres tomes arrivent, sans rien faire de votre côté...",
       "partial": "Un catalogue ne répond pas : la liste est peut-être incomplète. Relancez la recherche dans un moment.",
       "missingNumbers_one": "Tome non trouvé dans les catalogues : {{numeros}}",
       "missingNumbers_other": "Tomes non trouvés dans les catalogues : {{numeros}}",

@@ -37,6 +37,7 @@ function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteu
         ) : null}
         {recherche.estPartiel ? (
           <Text className="espace-utilisateur-meta" role="status">
+            {recherche.estEnCoursComplement ? <Loader size="xs" color="forest" mr="xs" /> : null}
             {t(recherche.estEnCoursComplement ? 'books.series.completing' : 'books.series.partial')}
           </Text>
         ) : null}
@@ -49,6 +50,7 @@ function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteu
           key={serie.nom}
           clesCochees={recherche.clesCochees}
           estOuverteInitialement={index === 0}
+          estPartielle={recherche.estPartiel}
           onCocherTomes={recherche.cocherTomes}
           serie={serie}
         />

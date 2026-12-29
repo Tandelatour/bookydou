@@ -8,6 +8,8 @@ import { convertirSuggestionEnLivre, preparerLivrePourApi } from '../utils/livre
 
 const DELAI_PROPOSITIONS_MS = 150
 const LONGUEUR_MINIMALE_PROPOSITIONS = 3
+const NOMBRE_MAX_COMPLEMENTS = 8
+const DELAI_COMPLEMENT_MS = 2000
 
 export function construireCleTome(serie: SerieLivresDto, tome: TomeSerieDto): string {
   return `${serie.nom}|${tome.numero}`
@@ -72,21 +74,32 @@ export function useRechercheSeries(
     }
   }
 
-  // Un catalogue lent n'a pas répondu à temps : les tomes trouvés sont déjà affichés, une seconde demande ajoute les autres.
+  // Un catalogue lent n'a pas répondu à temps : les tomes trouvés sont déjà affichés, les suivants s'ajoutent à leur arrivée.
   async function completerRecherche(terme: string, identifiant: number) {
+    const estActuelle = () => identifiantRechercheRef.current === identifiant
     setEstEnCoursComplement(true)
     try {
-      const collectionIdCourante = rechercheCouranteRef.current?.collectionId ?? null
-      const resultatComplet = await rechercherSeries({ terme, collectionId: collectionIdCourante })
-      if (identifiantRechercheRef.current === identifiant && rechercheCouranteRef.current?.collectionId === collectionIdCourante) {
-        setResultat(resultatComplet)
+      for (let essai = 0; essai < NOMBRE_MAX_COMPLEMENTS && estActuelle(); essai += 1) {
+        await new Promise((resoudre) => window.setTimeout(resoudre, DELAI_COMPLEMENT_MS))
+        if (!estActuelle()) {
+          return
+        }
+
+        const collectionIdCourante = rechercheCouranteRef.current?.collectionId ?? null
+        const resultatComplete = await rechercherSeries({ terme, collectionId: collectionIdCourante })
+        if (estActuelle() && rechercheCouranteRef.current?.collectionId === collectionIdCourante) {
+          setResultat(resultatComplete)
+          if (!resultatComplete.estPartiel) {
+            return
+          }
+        }
       }
     }
     catch {
       // Les premiers résultats restent affichés, avec la mention qu'ils sont peut-être incomplets.
     }
     finally {
-      if (identifiantRechercheRef.current === identifiant) {
+      if (estActuelle()) {
         setEstEnCoursComplement(false)
       }
     }

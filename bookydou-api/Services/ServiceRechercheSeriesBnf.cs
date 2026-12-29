@@ -12,7 +12,11 @@ namespace Bookydou.Api.Services;
 // de la série et le numéro du tome, même quand le titre de l'album ne les dit pas (« Génie civil » est le tome 9 de « Léonard »).
 public sealed class ServiceRechercheSeriesBnf
 {
-    private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(15);
+    // La BnF met parfois plus de trente secondes à répondre : la demande continue en arrière-plan après l'attente du lecteur,
+    // et la recherche suivante trouve la réponse prête.
+    private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(75);
+    private static readonly TimeSpan DelaiAttente = TimeSpan.FromSeconds(8);
+    private static readonly SemaphoreSlim DemandesSimultanees = new(6);
     private static readonly TimeSpan DureeMemorisation = TimeSpan.FromHours(12);
     // La BnF met plus de temps à répondre quand on lui demande beaucoup de notices : mieux vaut de petites pages en parallèle.
     private const int NombreNoticesParPage = 40;
@@ -90,29 +94,53 @@ public sealed class ServiceRechercheSeriesBnf
         return new ResultatTomes(editions, true);
     }
 
-    // Renvoie null si la BnF n'a pas répondu. Chaque page reçue est gardée : une nouvelle tentative ne redemande que les autres.
+    // Renvoie null si la BnF n'a pas encore répondu. Une page déjà reçue ou en route n'est jamais redemandée.
     private async Task<PageNotices?> InterrogerAsync(string requete, int premiereNotice, CancellationToken cancellationToken)
     {
         var cleMemoire = $"series-bnf:{premiereNotice}:{requete}";
-        if (_memoire.TryGetValue(cleMemoire, out PageNotices? pageMemorisee))
+        Task<PageNotices?> demande;
+        lock (DemandesSimultanees)
         {
-            return pageMemorisee;
+            if (!_memoire.TryGetValue(cleMemoire, out Task<PageNotices?>? demandeEnCours) || demandeEnCours is null
+                || (demandeEnCours.IsCompletedSuccessfully && demandeEnCours.Result is null))
+            {
+                demandeEnCours = TelechargerAsync(requete, premiereNotice);
+                _memoire.Set(cleMemoire, demandeEnCours, DureeMemorisation);
+            }
+
+            demande = demandeEnCours;
         }
 
-        using var annulation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        annulation.CancelAfter(DelaiMaxRequete);
         try
         {
+            return await demande.WaitAsync(DelaiAttente, cancellationToken);
+        }
+        catch (TimeoutException)
+        {
+            return null;
+        }
+    }
+
+    // Volontairement indépendant de la requête du navigateur : la page servira même si celui-ci n'attend plus.
+    private async Task<PageNotices?> TelechargerAsync(string requete, int premiereNotice)
+    {
+        await DemandesSimultanees.WaitAsync();
+        try
+        {
+            using var annulation = new CancellationTokenSource(DelaiMaxRequete);
             var url = $"https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&query={Uri.EscapeDataString(requete)}"
                 + $"&startRecord={premiereNotice}&maximumRecords={NombreNoticesParPage}&recordSchema=unimarcxchange";
             await using var flux = await _httpClient.GetStreamAsync(url, annulation.Token);
             var reponse = await XDocument.LoadAsync(flux, LoadOptions.None, annulation.Token);
-            return _memoire.Set(cleMemoire, new PageNotices(LireEditions(reponse), LireNombreNotices(reponse)), DureeMemorisation);
+            return new PageNotices(LireEditions(reponse), LireNombreNotices(reponse));
         }
         catch (Exception erreur) when (erreur is HttpRequestException or IOException or XmlException or OperationCanceledException)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             return null;
+        }
+        finally
+        {
+            DemandesSimultanees.Release();
         }
     }
 

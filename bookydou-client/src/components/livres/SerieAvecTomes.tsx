@@ -10,6 +10,7 @@ import CouvertureLivre from './CouvertureLivre'
 type SerieAvecTomesProps = {
   clesCochees: ReadonlySet<string>
   estOuverteInitialement: boolean
+  estPartielle: boolean
   onCocherTomes: (serie: SerieLivresDto, tomes: TomeSerieDto[], cocher: boolean) => void
   serie: SerieLivresDto
 }
@@ -29,12 +30,12 @@ function trouverNumerosAbsents(tomes: TomeSerieDto[]): number[] {
   return absents
 }
 
-function SerieAvecTomes({ clesCochees, estOuverteInitialement, onCocherTomes, serie }: SerieAvecTomesProps) {
+function SerieAvecTomes({ clesCochees, estOuverteInitialement, estPartielle, onCocherTomes, serie }: SerieAvecTomesProps) {
   const { t } = useTranslation()
   const [estOuverte, setEstOuverte] = useState(estOuverteInitialement)
   const identifiantListe = useId()
   const tomesManquants = serie.tomes.filter((tome) => tome.livreIdDansCollection === null)
-  const numerosAbsents = trouverNumerosAbsents(serie.tomes)
+  const numerosAbsents = estPartielle ? [] : trouverNumerosAbsents(serie.tomes)
   const nombrePresents = serie.tomes.length - tomesManquants.length
   const tousCoches = tomesManquants.length > 0
     && tomesManquants.every((tome) => clesCochees.has(construireCleTome(serie, tome)))
