@@ -488,6 +488,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: end;
+  container-type: inline-size;
 }
 
 .ajout-livre-zone-saisie {
@@ -1760,4 +1761,154 @@
   .collection-detail-carte-titre
 ) {
   color: #c5e39a;
+}
+
+/* Séries trouvées par la recherche : une liste de tomes à cocher par série. */
+.series-livres-chargement {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.serie-livres {
+  overflow: clip;
+  border-color: var(--border);
+  background: var(--panel-bg-soft);
+}
+
+.serie-livres-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.serie-livres-bouton {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.serie-livres-bouton svg {
+  flex: 0 0 auto;
+  transition: transform 180ms ease;
+}
+
+.serie-livres-bouton .serie-livres-chevron-ouvert {
+  transform: rotate(180deg);
+}
+
+.serie-livres-nom,
+.serie-livres-compte {
+  display: block;
+}
+
+.serie-livres-nom {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.serie-livres-compte,
+.serie-livres-tome-details {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.serie-livres-tout-cocher {
+  flex: 0 0 auto;
+}
+
+.serie-livres-tomes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.serie-livres-tome {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 100%;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+.serie-livres-tome:has(input:checked) {
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+}
+
+.serie-livres-tome-present {
+  cursor: default;
+}
+
+.serie-livres-tome .couverture-livre {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  border-radius: 0.35rem;
+  box-shadow: none;
+}
+
+.serie-livres-tome .couverture-livre-vide {
+  padding: 0.2rem;
+}
+
+.serie-livres-tome .couverture-livre-placeholder {
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.serie-livres-tome-corps {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.serie-livres-tome-numero {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.serie-livres-tome-titre {
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+/* Le bouton d'ajout reste visible pendant qu'on parcourt une longue série. */
+.series-livres-barre-ajout {
+  position: sticky;
+  z-index: 10;
+  bottom: 1rem;
+}
+
+@media (max-width: 48rem) {
+  .series-livres-barre-ajout {
+    bottom: calc(5.9rem + env(safe-area-inset-bottom));
+  }
+
+  /* Les propositions prennent toute la largeur du formulaire, sinon les titres sont coupés. */
+  .ajout-livre-menu-suggestions {
+    right: auto;
+    width: 100cqw;
+  }
+}
+
+.series-livres-barre-ajout .mantine-Alert-root {
+  background: var(--menu-bg);
 }

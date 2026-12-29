@@ -73,12 +73,13 @@ export function filtrerLivres(livres: CollectionLivreDto[], recherche: string, f
 }
 
 export function trierLivres(livres: CollectionLivreDto[], tri: TriTableau) {
+  // Les nombres sont comparés comme des nombres : le tome 2 passe avant le tome 10.
   return [...livres].sort((premier, second) => {
     const premiereValeur = valeurTri(premier, tri.columnAccessor)
     const secondeValeur = valeurTri(second, tri.columnAccessor)
     const comparaison = typeof premiereValeur === 'number' && typeof secondeValeur === 'number'
       ? premiereValeur - secondeValeur
-      : String(premiereValeur).localeCompare(String(secondeValeur), 'fr', { sensitivity: 'base' })
+      : String(premiereValeur).localeCompare(String(secondeValeur), 'fr', { numeric: true, sensitivity: 'base' })
 
     return tri.direction === 'asc' ? comparaison : -comparaison
   })

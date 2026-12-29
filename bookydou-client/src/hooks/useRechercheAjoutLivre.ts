@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CreerLivreDto, LivreDto, ResultatRechercheLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
 import { ErreurLivresApi, rechercherLivre } from '../services/livres'
 import { estIsbnValide } from '../utils/isbn'
+import { convertirSuggestionEnLivre } from '../utils/livres'
 import { useSessionUtilisateur } from './useSessionUtilisateur'
 
 export const valeursInitialesLivre: CreerLivreDto = {
@@ -41,17 +42,7 @@ export function useRechercheAjoutLivre(rechercheInstantaneeActive: boolean) {
 
   function appliquerSuggestion(suggestion: SuggestionLivreDto) {
     setSuggestionSelectionnee(suggestion)
-    setValeurs({
-      ...suggestion,
-      isbn: suggestion.isbn ?? '',
-      description: suggestion.description ?? '',
-      editeur: suggestion.editeur ?? '',
-      editionNom: suggestion.editionNom ?? '',
-      tome: suggestion.tome ?? '',
-      imageUrl: suggestion.imageUrl ?? '',
-      datePublication: suggestion.datePublication ?? '',
-      note: null,
-    })
+    setValeurs(convertirSuggestionEnLivre(suggestion))
   }
 
   function reinitialiserSuggestionsInstantanees() {

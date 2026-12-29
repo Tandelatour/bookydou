@@ -153,6 +153,73 @@ public sealed class ServiceLivresCollection
         return await RechargerCollectionAsync(collectionId, utilisateurConnecte, cancellationToken);
     }
 
+    // Ajoute plusieurs tomes en une seule fois. Ceux déjà présents sont ignorés, pour qu'un double envoi ne gêne pas.
+    public async Task<CollectionDetailDto> AjouterLivresAsync(
+        int collectionId,
+        IReadOnlyList<CreerLivreDto> demandes,
+        System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
+        CancellationToken cancellationToken)
+    {
+        var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
+        await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
+        var demandesUniques = demandes
+            .Select(demande => (Isbn: ValidationIsbn.NormaliserFacultatif(demande.Isbn), Demande: demande))
+            .DistinctBy(element => element.Isbn ?? $"{element.Demande.Titre.Trim()}|{element.Demande.Tome}")
+            .ToList();
+
+        if (demandesUniques.Any(element => element.Isbn is not null && !ValidationIsbn.EstValide(element.Isbn)))
+        {
+            throw new ErreurLivresCollectionException("Veuillez entrer un ISBN valide.", StatusCodes.Status400BadRequest);
+        }
+
+        var isbns = demandesUniques.Select(element => element.Isbn).OfType<string>().ToList();
+        var livresConnus = await _contexte.Livres
+            .Where(livre => livre.Isbn != null && isbns.Contains(livre.Isbn) && livre.DateSuppression == null)
+            .Select(livre => new { Isbn = livre.Isbn!, livre.LivreId })
+            .ToDictionaryAsync(livre => livre.Isbn, livre => livre.LivreId, StringComparer.Ordinal, cancellationToken);
+        var livreIdsPresents = collection.CollectionLivres.Select(element => element.LivreId).ToHashSet();
+        var titresPresentsSansIsbn = await _contexte.CollectionLivres
+            .Where(element => element.CollectionId == collectionId && element.Livre.Isbn == null)
+            .Select(element => element.Livre.Titre)
+            .ToListAsync(cancellationToken);
+        var utilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value;
+
+        foreach (var (isbn, demande) in demandesUniques)
+        {
+            if (isbn is null && titresPresentsSansIsbn.Contains(demande.Titre.Trim(), StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var collectionLivre = new CollectionLivre { CollectionId = collectionId, DateCreation = DateTime.UtcNow };
+            if (isbn is not null && livresConnus.TryGetValue(isbn, out var livreId))
+            {
+                if (!livreIdsPresents.Add(livreId))
+                {
+                    continue;
+                }
+
+                collectionLivre.LivreId = livreId;
+            }
+            else
+            {
+                collectionLivre.Livre = await CreerLivreAsync(isbn, demande, cancellationToken);
+            }
+
+            collection.CollectionLivres.Add(collectionLivre);
+            _contexte.LecturesCollectionLivres.Add(new LectureCollectionLivre
+            {
+                CollectionLivre = collectionLivre,
+                UtilisateurId = utilisateurId,
+            });
+        }
+
+        collection.DateModification = DateTime.UtcNow;
+        await _contexte.SaveChangesAsync(cancellationToken);
+
+        return await RechargerCollectionAsync(collectionId, utilisateurConnecte, cancellationToken);
+    }
+
     private async Task<Livre> CreerLivreAsync(
         string? isbnNormalise,
         CreerLivreDto demande,
@@ -223,9 +290,9 @@ public sealed class ServiceLivresCollection
         }
 
         var nomNormalise = nomEdition.Trim();
-        var edition = await _contexte.Editions.SingleOrDefaultAsync(
-            element => element.Nom == nomNormalise,
-            cancellationToken);
+        // Lors d'un ajout groupé, l'édition peut avoir été créée par un livre précédent sans être encore enregistrée.
+        var edition = _contexte.Editions.Local.FirstOrDefault(element => element.Nom == nomNormalise)
+            ?? await _contexte.Editions.SingleOrDefaultAsync(element => element.Nom == nomNormalise, cancellationToken);
 
         if (edition is not null)
         {

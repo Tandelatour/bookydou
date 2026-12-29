@@ -75,6 +75,20 @@ public sealed class ServiceRechercheLivresExterne
             diagnostics);
     }
 
+    // Éditions Google Books dont le titre contient le nom d'une série. Le booléen indique si Google Books a répondu.
+    public async Task<(IReadOnlyList<SuggestionLivreDto> Livres, bool EstComplet)> RechercherTomesGoogleBooksAsync(
+        string nomSerie,
+        CancellationToken cancellationToken)
+    {
+        if (!GoogleBooksEstConfigure())
+        {
+            return ([], true);
+        }
+
+        var resultat = await RecupererSuggestionsGoogleBooksAsync(nomSerie, nomSerie, false, 40, cancellationToken);
+        return (resultat.Suggestions.Select(suggestion => suggestion.Suggestion!).ToList(), resultat.EstInterrogeAvecSucces);
+    }
+
     // Interroge Open Library, Google Books et, pour une recherche complète par mots, la BnF, en parallèle.
     // Les réponses sont mémorisées quelques heures pour ne pas redemander la même recherche aux services extérieurs.
     private async Task<ResultatFournisseurs> RecupererSuggestionsFournisseursAsync(
@@ -336,17 +350,3 @@ public sealed class ServiceRechercheLivresExterne
             && DiagnosticsAdditionnels.All(diagnostic => diagnostic.EstInterrogeAvecSucces);
     }
 }
-
-public sealed record ResultatRechercheLivresExternes(
-    IReadOnlyList<SuggestionLivreDto> Suggestions,
-    bool EstConfiant,
-    IReadOnlyList<DiagnosticRechercheLivres> Diagnostics);
-
-public sealed record DiagnosticRechercheLivres(
-    string Fournisseur,
-    string? TermeRequete,
-    int? CodeStatutHttp,
-    bool EstInterrogeAvecSucces,
-    int NombreResultatsRecus,
-    int NombreSuggestionsConservees,
-    string? Motif);
