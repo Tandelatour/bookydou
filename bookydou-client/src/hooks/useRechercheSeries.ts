@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ResultatRechercheSeriesDto, SerieLivresDto, TomeSerieDto } from '../dto/livres/SerieLivresDto'
-import { ajouterLivresDansCollection } from '../services/collections'
+import { ajouterLivresDansCollection, retirerLivreDeCollection } from '../services/collections'
 import { proposerSeries, rechercherSeries } from '../services/series'
 import { estIsbnValide } from '../utils/isbn'
 import { convertirSuggestionEnLivre, preparerLivrePourApi } from '../utils/livres'
 
 const DELAI_PROPOSITIONS_MS = 150
 const LONGUEUR_MINIMALE_PROPOSITIONS = 3
+const NOMBRE_MAX_COMPLEMENTS = 8
+const DELAI_COMPLEMENT_MS = 2000
 
 export function construireCleTome(serie: SerieLivresDto, tome: TomeSerieDto): string {
   return `${serie.nom}|${tome.numero}`
@@ -23,10 +25,12 @@ export function useRechercheSeries(
   const [resultat, setResultat] = useState<ResultatRechercheSeriesDto | null>(null)
   const [propositions, setPropositions] = useState<string[]>([])
   const [clesCochees, setClesCochees] = useState<ReadonlySet<string>>(new Set())
+  const [clesEnAjout, setClesEnAjout] = useState<ReadonlySet<string>>(new Set())
   const [estEnCoursRecherche, setEstEnCoursRecherche] = useState(false)
   const [estEnCoursComplement, setEstEnCoursComplement] = useState(false)
   const [estEnCoursAjout, setEstEnCoursAjout] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
+  const fileAjoutsRef = useRef<Promise<unknown>>(Promise.resolve())
   const identifiantRechercheRef = useRef(0)
   const rechercheCouranteRef = useRef<{ terme: string, collectionId: number | null } | null>(null)
 
@@ -72,21 +76,32 @@ export function useRechercheSeries(
     }
   }
 
-  // Un catalogue lent n'a pas répondu à temps : les tomes trouvés sont déjà affichés, une seconde demande ajoute les autres.
+  // Un catalogue lent n'a pas répondu à temps : les tomes trouvés sont déjà affichés, les suivants s'ajoutent à leur arrivée.
   async function completerRecherche(terme: string, identifiant: number) {
+    const estActuelle = () => identifiantRechercheRef.current === identifiant
     setEstEnCoursComplement(true)
     try {
-      const collectionIdCourante = rechercheCouranteRef.current?.collectionId ?? null
-      const resultatComplet = await rechercherSeries({ terme, collectionId: collectionIdCourante })
-      if (identifiantRechercheRef.current === identifiant && rechercheCouranteRef.current?.collectionId === collectionIdCourante) {
-        setResultat(resultatComplet)
+      for (let essai = 0; essai < NOMBRE_MAX_COMPLEMENTS && estActuelle(); essai += 1) {
+        await new Promise((resoudre) => window.setTimeout(resoudre, DELAI_COMPLEMENT_MS))
+        if (!estActuelle()) {
+          return
+        }
+
+        const collectionIdCourante = rechercheCouranteRef.current?.collectionId ?? null
+        const resultatComplete = await rechercherSeries({ terme, collectionId: collectionIdCourante })
+        if (estActuelle() && rechercheCouranteRef.current?.collectionId === collectionIdCourante) {
+          setResultat(resultatComplete)
+          if (!resultatComplete.estPartiel) {
+            return
+          }
+        }
       }
     }
     catch {
       // Les premiers résultats restent affichés, avec la mention qu'ils sont peut-être incomplets.
     }
     finally {
-      if (identifiantRechercheRef.current === identifiant) {
+      if (estActuelle()) {
         setEstEnCoursComplement(false)
       }
     }
@@ -158,14 +173,86 @@ export function useRechercheSeries(
     tome.livreIdDansCollection === null && clesCochees.has(construireCleTome(serie, tome))
   )))
 
+  async function enregistrerTomes(collectionIdCible: number, tomes: TomeSerieDto[]) {
+    await ajouterLivresDansCollection(
+      collectionIdCible,
+      tomes.map((tome) => preparerLivrePourApi(convertirSuggestionEnLivre(tome.livre))),
+    )
+  }
+
+  // La collection vient de changer : si la relecture échoue, l'ajout ou le retrait reste réussi.
+  async function relireSeries(collectionIdCible: number): Promise<SerieLivresDto[]> {
+    const recherche = rechercheCouranteRef.current
+    const identifiant = identifiantRechercheRef.current
+    if (!recherche) {
+      return []
+    }
+
+    const resultatActualise = await rechercherSeries({ terme: recherche.terme, collectionId: collectionIdCible }).catch(() => null)
+    if (identifiantRechercheRef.current === identifiant) {
+      if (resultatActualise) {
+        setResultat(resultatActualise)
+      }
+      else {
+        reinitialiser()
+      }
+    }
+    return resultatActualise?.series ?? []
+  }
+
+  // Ajout immédiat d'un tome glissé. Plusieurs lignes peuvent être glissées à la suite : elles sont traitées dans l'ordre.
+  // livreId permet d'annuler ; il est null si le tome n'a pas pu être relu.
+  function ajouterTome(serie: SerieLivresDto, tome: TomeSerieDto): Promise<{ collectionId: number, livreId: number | null } | null> {
+    const cle = construireCleTome(serie, tome)
+    setClesEnAjout((cles) => new Set(cles).add(cle))
+    setMessageErreur(null)
+
+    const ajout = fileAjoutsRef.current.then(async () => {
+      try {
+        const collectionIdCible = await obtenirCollectionIdCible()
+        if (collectionIdCible === null) {
+          setMessageErreur(t('books.addToCollectionError'))
+          return null
+        }
+
+        await enregistrerTomes(collectionIdCible, [tome])
+        cocherTomes(serie, [tome], false)
+        const seriesRelues = await relireSeries(collectionIdCible)
+        const tomeRelu = seriesRelues.find((element) => element.nom === serie.nom)?.tomes
+          .find((element) => element.numero === tome.numero)
+        return { collectionId: collectionIdCible, livreId: tomeRelu?.livreIdDansCollection ?? null }
+      }
+      catch (erreur) {
+        setMessageErreur(erreur instanceof Error ? erreur.message : t('books.addToCollectionError'))
+        return null
+      }
+      finally {
+        setClesEnAjout((cles) => new Set([...cles].filter((element) => element !== cle)))
+      }
+    })
+    fileAjoutsRef.current = ajout
+    return ajout
+  }
+
+  async function retirerTome(collectionIdCible: number, livreId: number): Promise<boolean> {
+    setMessageErreur(null)
+    try {
+      await retirerLivreDeCollection(collectionIdCible, livreId)
+      await relireSeries(collectionIdCible)
+      return true
+    }
+    catch (erreur) {
+      setMessageErreur(erreur instanceof Error ? erreur.message : t('books.series.undoError'))
+      return false
+    }
+  }
+
   // Renvoie le nombre de livres ajoutés et leur collection, ou null si l'ajout n'a pas abouti.
   async function ajouterTomesCoches(): Promise<{ nombre: number, collectionId: number } | null> {
     if (estEnCoursAjout || tomesAAjouter.length === 0) {
       return null
     }
 
-    const recherche = rechercheCouranteRef.current
-    const identifiant = identifiantRechercheRef.current
     setEstEnCoursAjout(true)
     setMessageErreur(null)
 
@@ -177,24 +264,9 @@ export function useRechercheSeries(
       }
 
       const nombre = tomesAAjouter.length
-      await ajouterLivresDansCollection(
-        collectionIdCible,
-        tomesAAjouter.map((tome) => preparerLivrePourApi(convertirSuggestionEnLivre(tome.livre))),
-      )
+      await enregistrerTomes(collectionIdCible, tomesAAjouter)
       setClesCochees(new Set())
-
-      // Les livres sont ajoutés : si la relecture échoue, l'ajout reste réussi.
-      if (recherche) {
-        const resultatActualise = await rechercherSeries({ terme: recherche.terme, collectionId: collectionIdCible }).catch(() => null)
-        if (identifiantRechercheRef.current === identifiant) {
-          if (resultatActualise) {
-            setResultat(resultatActualise)
-          }
-          else {
-            reinitialiser()
-          }
-        }
-      }
+      await relireSeries(collectionIdCible)
 
       return { nombre, collectionId: collectionIdCible }
     }
@@ -214,6 +286,7 @@ export function useRechercheSeries(
     termeCorrige: resultat?.termeCorrige ?? null,
     propositions,
     clesCochees,
+    clesEnAjout,
     nombreTomesAAjouter: tomesAAjouter.length,
     estEnCoursRecherche,
     estEnCoursAjout,
@@ -221,6 +294,8 @@ export function useRechercheSeries(
     lancerRecherche,
     reinitialiser,
     cocherTomes,
+    ajouterTome,
+    retirerTome,
     ajouterTomesCoches,
   }
 }

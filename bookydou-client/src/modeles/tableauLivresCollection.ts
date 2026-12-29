@@ -65,9 +65,6 @@ export const triInitial: TriTableau = { columnAccessor: 'titre', direction: 'asc
 
 export const colonnesMasqueesParDefaut = ['isbn', 'note', 'genres', 'dateAjoutCollection']
 
-// Sur téléphone, le tableau ne garde que l'essentiel pour une lecture rapide.
-export const colonnesMobile = ['imageUrl', 'titre', 'lu']
-
 export const filtresInitiaux: FiltresTableau = {
   auteurs: [],
   editions: [],

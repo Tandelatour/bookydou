@@ -1,44 +1,31 @@
 import { Group, Stack, Text, TextInput } from '@mantine/core'
-import { useHotkeys, useMediaQuery } from '@mantine/hooks'
+import { useHotkeys } from '@mantine/hooks'
 import { Search } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { CollectionDto, CollectionLivreDto } from '../../dto/collections/CollectionDto'
 import type { ModifierLivreDto } from '../../dto/livres/LivreDto'
 import { useActionsLivreCollection } from '../../hooks/useActionsLivreCollection'
+import { useAffichageMobile } from '../../hooks/useAffichageMobile'
 import { useColonnesTableurLivres } from '../../hooks/useColonnesTableurLivres'
-import { useEtatLocal } from '../../hooks/useEtatLocal'
 import { useLargeursColonnesTableur } from '../../hooks/useLargeursColonnesTableur'
+import { usePreferencesListeLivres } from '../../hooks/usePreferencesListeLivres'
 import { useVisibiliteColonnesTableur } from '../../hooks/useVisibiliteColonnesTableur'
-import {
-  clePreferencesTableau,
-  colonnesMobile,
-  filtresInitiaux,
-  triInitial,
-  type ChampEditable,
-  type FiltresTableau,
-  type TailleTypographieTableau,
-  type TriTableau,
-} from '../../modeles/tableauLivresCollection'
+import type { ChampEditable, TailleTypographieTableau } from '../../modeles/tableauLivresCollection'
 import { telechargerCsv } from '../../utils/exportCsv'
-import {
-  aDesFiltresActifs,
-  construireOptions,
-  filtrerLivres,
-  construireLignesCsvLivres,
-  construireModificationLivre,
-  normaliserFiltresTableau,
-  trierLivres,
-} from '../../utils/tableauLivresCollection'
+import { aDesFiltresActifs, construireLignesCsvLivres, construireModificationLivre } from '../../utils/tableauLivresCollection'
+import BarreOutilsMobile from './BarreOutilsMobile'
 import BarreSelectionLivresCollection from './BarreSelectionLivresCollection'
+import BarreSelectionMobile from './BarreSelectionMobile'
 import FiltresActifsLivresCollection from './FiltresActifsLivresCollection'
 import FiltresLivresCollection from './FiltresLivresCollection'
+import ListeLivresMobile from './ListeLivresMobile'
 import MenuContextuelLivre from './MenuContextuelLivre'
 import MenuColonnesTableauCollection from './MenuColonnesTableauCollection'
 import MenuOptionsTableauCollection from './MenuOptionsTableauCollection'
-import ModalAjoutLivresCollection from './ModalAjoutLivresCollection'
-import ModalConfirmationCollection from './ModalConfirmationCollection'
+import ModalesActionsLivres from './ModalesActionsLivres'
+import PanneauFiltresMobile from './PanneauFiltresMobile'
 import TableurLivresCollection from './TableurLivresCollection'
 
 type ListeLivresCollectionProps = {
@@ -78,25 +65,18 @@ function ListeLivresCollection({
 }: ListeLivresCollectionProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const estAffichageMobile = useMediaQuery('(max-width: 48rem)')
+  const estAffichageMobile = useAffichageMobile()
   const rechercheRef = useRef<HTMLInputElement>(null)
-  const [recherche, setRecherche] = useEtatLocal(`${clePreferencesTableau}-recherche-${collectionId}`, '')
-  const [filtresBruts, setFiltres] = useEtatLocal<FiltresTableau>(`${clePreferencesTableau}-filtres-${collectionId}`, filtresInitiaux)
-  const [tri, setTri] = useEtatLocal<TriTableau>(`${clePreferencesTableau}-tri-${collectionId}`, triInitial)
-  const [tailleTypographie, setTailleTypographie] = useEtatLocal<TailleTypographieTableau>(
-    `${clePreferencesTableau}-taille-typographie`,
-    'normale',
-  )
+  const {
+    recherche, setRecherche, filtres, setFiltres, tri, setTri, tailleTypographie, setTailleTypographie,
+    options, livresTries, reinitialiserPreferences,
+  } = usePreferencesListeLivres(collectionId, livres)
   const [idsSelectionnes, setIdsSelectionnes] = useState<ReadonlySet<number>>(new Set())
+  const [modeSelection, setModeSelection] = useState(false)
   const [actionEnCours, setActionEnCours] = useState<string | null>(null)
   const [modalAjoutOuverte, setModalAjoutOuverte] = useState(false)
   const [livreIdsARetirer, setLivreIdsARetirer] = useState<number[]>([])
   const [menuContextuel, setMenuContextuel] = useState<{ livre: CollectionLivreDto, x: number, y: number } | null>(null)
-
-  const filtres = useMemo(() => normaliserFiltresTableau(filtresBruts), [filtresBruts])
-  const options = useMemo(() => construireOptions(livres), [livres])
-  const livresFiltres = useMemo(() => filtrerLivres(livres, recherche, filtres), [filtres, livres, recherche])
-  const livresTries = useMemo(() => trierLivres(livresFiltres, tri), [livresFiltres, tri])
 
   useHotkeys([
     ['mod+K', () => rechercheRef.current?.focus()],
@@ -115,7 +95,6 @@ function ListeLivresCollection({
 
   const livreIdsSelectionnes = livres.filter((livre) => idsSelectionnes.has(livre.livreId)).map((livre) => livre.livreId)
   const premierLivreModifiable = livres.find((livre) => idsSelectionnes.has(livre.livreId) && livre.peutModifier !== false)
-  const livresSontFiltres = livresTries.length !== livres.length
 
   const changerLectureLivre = (livre: CollectionLivreDto, lu: boolean) => {
     void executerAction('lecture', () => onLectureMasseChange([livre.livreId], lu))
@@ -129,22 +108,23 @@ function ListeLivresCollection({
     onRetirer: (livre) => setLivreIdsARetirer([livre.livreId]),
   })
 
-  const colonnes = useColonnesTableurLivres({ estAffichageMobile, onOuvrirLivre: ouvrirLivre, onLectureChange: changerLectureLivre })
+  const colonnes = useColonnesTableurLivres({ onOuvrirLivre: ouvrirLivre, onLectureChange: changerLectureLivre })
   const visibiliteColonnes = useVisibiliteColonnesTableur(collectionId, colonnes)
   const largeursColonnes = useLargeursColonnesTableur()
-  const colonnesAffichees = estAffichageMobile
-    ? colonnes.filter((colonne) => colonnesMobile.includes(colonne.cle))
-    : visibiliteColonnes.colonnesVisibles
-
   async function executerAction(nomAction: string, action: () => Promise<void>) {
     setActionEnCours(nomAction)
     try {
       await action()
-      setIdsSelectionnes(new Set())
+      quitterSelection()
     }
     finally {
       setActionEnCours(null)
     }
+  }
+
+  function quitterSelection() {
+    setIdsSelectionnes(new Set())
+    setModeSelection(false)
   }
 
   async function confirmerRetrait() {
@@ -178,23 +158,15 @@ function ListeLivresCollection({
   }
 
   function modifierSelection() {
-    if (premierLivreModifiable) {
-      modifierLivre(premierLivreModifiable)
-    }
+    if (premierLivreModifiable) modifierLivre(premierLivreModifiable)
   }
 
   function marquerSelectionComme(lu: boolean) {
-    if (livreIdsSelectionnes.length === 0) {
-      return
-    }
-
     void executerAction('lecture', () => onLectureMasseChange(livreIdsSelectionnes, lu))
   }
 
   function retirerLivresSelectionnes() {
-    if (livreIdsSelectionnes.length > 0) {
-      setLivreIdsARetirer(livreIdsSelectionnes)
-    }
+    setLivreIdsARetirer(livreIdsSelectionnes)
   }
 
   function exporterCsv() {
@@ -202,12 +174,96 @@ function ListeLivresCollection({
   }
 
   function reinitialiserAffichage() {
-    setRecherche('')
-    setFiltres(filtresInitiaux)
-    setTri(triInitial)
-    setTailleTypographie('normale')
+    reinitialiserPreferences()
     visibiliteColonnes.reinitialiser()
     largeursColonnes.reinitialiser()
+  }
+
+  const proprietesBarreSelection = {
+    nombreSelectionnes: livreIdsSelectionnes.length,
+    peutModifier,
+    peutModifierFiche: premierLivreModifiable !== undefined,
+    actionEnCours,
+    onModifier: modifierSelection,
+    onMarquerLecture: marquerSelectionComme,
+    onAjouterACollection: () => setModalAjoutOuverte(true),
+    onRetirer: retirerLivresSelectionnes,
+  }
+
+  const compteurFiltres = livresTries.length === livres.length ? null : (
+    <Text className="collection-tableau-compteur">
+      {t('collectionDetail.resultsCountFiltered', { filtered: livresTries.length, total: livres.length })}
+    </Text>
+  )
+  const menuOptions = (
+    <MenuOptionsTableauCollection
+      choixAffichageMenu={choixAffichageMenu}
+      onSelectionner={estAffichageMobile && afficherTableau ? () => setModeSelection(true) : undefined}
+      tailleTypographie={tailleTypographie}
+      onTailleTypographieChange={setTailleTypographie}
+      onExporterCsv={exporterCsv}
+      onReinitialiserAffichage={reinitialiserAffichage}
+    />
+  )
+  const modales = (
+    <ModalesActionsLivres
+      ajout={{
+        ouverte: modalAjoutOuverte,
+        collectionIdCourante: collectionId,
+        collections,
+        ajoutEnCours: actionEnCours === 'ajout-collection',
+        onFermer: () => setModalAjoutOuverte(false),
+        onConfirmer: ajouterSelectionACollection,
+      }}
+      nombreLivresARetirer={livreIdsARetirer.length}
+      retraitEnCours={actionEnCours === 'retrait'}
+      onAnnulerRetrait={() => setLivreIdsARetirer([])}
+      onConfirmerRetrait={() => void confirmerRetrait()}
+    />
+  )
+
+  if (estAffichageMobile) {
+    const filtresHorsLecture = { ...filtres, lecture: null }
+
+    return (
+      <div className="collection-tableau-zone bibliotheque-mobile">
+        <BarreOutilsMobile
+          recherche={recherche}
+          filtres={filtres}
+          tri={tri}
+          boutonFiltres={<PanneauFiltresMobile filtres={filtres} options={options} nombreResultats={livresTries.length} onFiltresChange={setFiltres} />}
+          menuOptions={menuOptions}
+          onRechercheChange={setRecherche}
+          onFiltresChange={setFiltres}
+          onTriChange={setTri}
+        />
+        {aDesFiltresActifs(filtresHorsLecture) ? (
+          <FiltresActifsLivresCollection filtres={filtresHorsLecture} onFiltresChange={(valeurs) => setFiltres({ ...valeurs, lecture: filtres.lecture })} />
+        ) : null}
+        {compteurFiltres}
+        {afficherTableau ? (
+          <ListeLivresMobile
+            livres={livresTries}
+            idsSelectionnes={idsSelectionnes}
+            modeSelection={modeSelection}
+            tailleTypographie={tailleTypographie}
+            onOuvrirLivre={ouvrirLivre}
+            onSelectionChange={(ids) => {
+              setIdsSelectionnes(ids)
+              setModeSelection(true)
+            }}
+          />
+        ) : null}
+        {modeSelection && afficherTableau ? (
+          <BarreSelectionMobile
+            {...proprietesBarreSelection}
+            onAnnuler={quitterSelection}
+            onToutSelectionner={() => setIdsSelectionnes(new Set(livresTries.map((livre) => livre.livreId)))}
+          />
+        ) : null}
+        {modales}
+      </div>
+    )
   }
 
   return (
@@ -226,45 +282,30 @@ function ListeLivresCollection({
             radius="md"
           />
 
-          <FiltresLivresCollection filtres={filtres} options={options} onFiltresChange={setFiltres} compact={!estAffichageMobile} />
+          <FiltresLivresCollection
+            filtres={filtres}
+            options={options}
+            onFiltresChange={setFiltres}
+          />
 
           {afficherTableau ? (
             <MenuColonnesTableauCollection
-              compact={!estAffichageMobile}
+              compact
               colonnes={visibiliteColonnes.colonnesAffichables}
               onBasculerColonne={visibiliteColonnes.basculerColonne}
               onReinitialiser={visibiliteColonnes.reinitialiser}
             />
           ) : null}
 
-          <MenuOptionsTableauCollection
-            choixAffichageMenu={choixAffichageMenu}
-            tailleTypographie={tailleTypographie}
-            onTailleTypographieChange={setTailleTypographie}
-            onExporterCsv={exporterCsv}
-            onReinitialiserAffichage={reinitialiserAffichage}
-          />
+          {menuOptions}
 
-          {livresSontFiltres ? (
-            <Text className="collection-tableau-compteur">
-              {t('collectionDetail.resultsCountFiltered', { filtered: livresTries.length, total: livres.length })}
-            </Text>
-          ) : null}
+          {compteurFiltres}
 
           {actionsFinBarre}
         </Group>
 
         {livreIdsSelectionnes.length > 0 ? (
-          <BarreSelectionLivresCollection
-            nombreSelectionnes={livreIdsSelectionnes.length}
-            peutModifier={peutModifier}
-            peutModifierFiche={premierLivreModifiable !== undefined}
-            actionEnCours={actionEnCours}
-            onModifier={modifierSelection}
-            onMarquerLecture={marquerSelectionComme}
-            onAjouterACollection={() => setModalAjoutOuverte(true)}
-            onRetirer={retirerLivresSelectionnes}
-          />
+          <BarreSelectionLivresCollection {...proprietesBarreSelection} />
         ) : null}
 
         {aDesFiltresActifs(filtres) ? <FiltresActifsLivresCollection filtres={filtres} onFiltresChange={setFiltres} /> : null}
@@ -273,13 +314,12 @@ function ListeLivresCollection({
       {afficherTableau ? (
         <TableurLivresCollection
           livres={livresTries}
-          colonnes={colonnesAffichees}
+          colonnes={visibiliteColonnes.colonnesVisibles}
           tri={tri}
           idsSelectionnes={idsSelectionnes}
           tailleTypographie={tailleTypographie}
           largeurs={largeursColonnes.largeurs}
           peutModifier={peutModifier}
-          estAffichageMobile={estAffichageMobile}
           onTriChange={setTri}
           onRedimensionnerColonne={largeursColonnes.redimensionnerColonne}
           onReinitialiserLargeurColonne={largeursColonnes.reinitialiserColonne}
@@ -300,23 +340,7 @@ function ListeLivresCollection({
         />
       ) : null}
 
-      <ModalAjoutLivresCollection
-        ouverte={modalAjoutOuverte}
-        collectionIdCourante={collectionId}
-        collections={collections}
-        ajoutEnCours={actionEnCours === 'ajout-collection'}
-        onFermer={() => setModalAjoutOuverte(false)}
-        onConfirmer={ajouterSelectionACollection}
-      />
-      <ModalConfirmationCollection
-        ouverte={livreIdsARetirer.length > 0}
-        titre={t('collectionDetail.removeFromCollection')}
-        message={t('collectionDetail.removeConfirm', { count: livreIdsARetirer.length })}
-        libelleConfirmation={t('collectionDetail.removeFromCollection')}
-        actionEnCours={actionEnCours === 'retrait'}
-        onFermer={() => setLivreIdsARetirer([])}
-        onConfirmer={() => void confirmerRetrait()}
-      />
+      {modales}
     </Stack>
   )
 }

@@ -8,13 +8,12 @@ import { extraireAnneePublication } from '../utils/livres'
 import { formaterDateCourte } from '../utils/tableauLivresCollection'
 
 type ParametresColonnesTableur = {
-  estAffichageMobile: boolean
   onOuvrirLivre: (livre: CollectionLivreDto) => void
   onLectureChange: (livre: CollectionLivreDto, lu: boolean) => void
 }
 
 // Colonnes de données du tableau ; la sélection et les actions sont gérées par le tableau lui-même.
-export function useColonnesTableurLivres({ estAffichageMobile, onOuvrirLivre, onLectureChange }: ParametresColonnesTableur): ColonneTableur[] {
+export function useColonnesTableurLivres({ onOuvrirLivre, onLectureChange }: ParametresColonnesTableur): ColonneTableur[] {
   const { t } = useTranslation()
 
   const colonneTexte = (champ: ChampEditable, libelle: string, largeur: string): ColonneTableur => ({
@@ -26,26 +25,14 @@ export function useColonnesTableurLivres({ estAffichageMobile, onOuvrirLivre, on
     rendu: (livre) => livre[champ] ?? '',
   })
 
-  const colonneTitre: ColonneTableur = estAffichageMobile
-    ? {
-        cle: 'titre',
-        libelle: t('books.fields.titre'),
-        triable: true,
-        rendu: (livre) => (
-          <UnstyledButton className="tableur-titre-mobile" onClick={() => onOuvrirLivre(livre)}>
-            <span className="tableur-titre">{livre.titre}</span>
-            <span className="tableur-sous-titre">{livre.auteurTexte}</span>
-          </UnstyledButton>
-        ),
-      }
-    : { ...colonneTexte('titre', t('books.fields.titre'), 'auto'), rendu: (livre) => <span className="tableur-titre">{livre.titre}</span> }
+  const colonneTitre: ColonneTableur = { ...colonneTexte('titre', t('books.fields.titre'), 'auto'), rendu: (livre) => <span className="tableur-titre">{livre.titre}</span> }
 
   return [
     {
       cle: 'imageUrl',
       libelle: t('collectionDetail.cover'),
       libelleMasque: true,
-      largeur: estAffichageMobile ? '2.75rem' : '3.5rem',
+      largeur: '3.5rem',
       alignement: 'center',
       rendu: (livre) => (
         <UnstyledButton className="tableur-couverture" onClick={() => onOuvrirLivre(livre)} aria-label={t('collectionDetail.openBook')}>
@@ -66,11 +53,9 @@ export function useColonnesTableurLivres({ estAffichageMobile, onOuvrirLivre, on
     {
       cle: 'lu',
       libelle: t('collectionDetail.readStatus'),
-      largeur: estAffichageMobile ? '2.75rem' : '7rem',
-      alignement: estAffichageMobile ? 'center' : undefined,
-      libelleMasque: estAffichageMobile,
+      largeur: '7rem',
       triable: true,
-      rendu: (livre) => <BoutonLectureLivre lu={livre.lu} compact={estAffichageMobile} onLectureChange={(lu) => onLectureChange(livre, lu)} />,
+      rendu: (livre) => <BoutonLectureLivre lu={livre.lu} onLectureChange={(lu) => onLectureChange(livre, lu)} />,
     },
     { cle: 'isbn', libelle: t('books.fields.isbn'), largeur: '9rem', triable: true, rendu: (livre) => livre.isbn },
     { ...colonneTexte('note', t('books.fields.note'), '4.5rem'), alignement: 'right' },

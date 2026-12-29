@@ -33,43 +33,27 @@ internal static class AssistantClassementSuggestionsLivres
                 OutilsRechercheTexteLivres.CorrespondanceJeton(jetonRecherche, jetonEditeur)))
             .ToArray();
 
-        var suggestionsEvaluees = suggestions
+        var oeuvres = AssistantNotorieteLivres.RegrouperParOeuvre(suggestions
             .Where(suggestion => suggestion.Suggestion is not null)
-            .Select(suggestion =>
-            {
-                var suggestionLivre = suggestion.Suggestion!;
-                var evaluation = EvaluerSuggestion(
-                    suggestionLivre,
-                    termeRecherche,
-                    languePrioritaire,
-                    jetonsEditeursRecherches);
-                return new ResultatSuggestionEvaluee(
-                    suggestionLivre,
-                    evaluation,
-                    evaluation.Score + suggestion.ScoreFournisseur);
-            })
-            .Where(resultat => resultat.Score >= ScoreMinimum)
-            .GroupBy(resultat => ConstruireCleSuggestion(resultat.Suggestion))
-            .Select(groupe =>
-            {
-                var meilleur = groupe.OrderByDescending(resultat => resultat.Score).First();
-                return meilleur with
+            .Select(suggestion => EvaluerSuggestion(suggestion, termeRecherche, languePrioritaire, jetonsEditeursRecherches))
+            .Where(livre => livre.Score >= ScoreMinimum));
+        var estSecondaire = AssistantNotorieteLivres.ConstruireFiltreSecondaire(oeuvres, termeRecherche);
+        estConfiant = EstSuggestionConfiance(oeuvres, termeRecherche);
+
+        // Une ligne par œuvre, sauf si un éditeur est demandé : ses différentes éditions sont alors utiles.
+        return oeuvres
+            .SelectMany(oeuvre => (jetonsEditeursRecherches.Length > 0
+                    ? oeuvre.Editions.DistinctBy(edition => edition.Isbn ?? edition.CleTitre)
+                    : oeuvre.Editions.Take(1))
+                .Select(edition => AssistantFusionSuggestionsLivres.CompleterDepuisDoublons(
+                    edition.Suggestion,
+                    oeuvre.Editions.Select(autre => autre.Suggestion)) with
                 {
-                    Suggestion = AssistantFusionSuggestionsLivres.CompleterDepuisDoublons(
-                        meilleur.Suggestion,
-                        groupe.Select(resultat => resultat.Suggestion)),
-                };
-            })
-            .OrderByDescending(resultat => resultat.Score)
-            .ToList();
-
-        var suggestionsClassees = suggestionsEvaluees
+                    EstSecondaire = estSecondaire(oeuvre),
+                }))
+            .OrderBy(suggestion => suggestion.EstSecondaire)
             .Take(nombreMax)
-            .Select(resultat => resultat.Suggestion)
             .ToList();
-
-        estConfiant = EstSuggestionConfiance(suggestionsEvaluees, termeRecherche);
-        return suggestionsClassees;
     }
 
     public static IEnumerable<string> ConstruireVariantesRecherche(string terme, bool estRechercheParIsbn, bool autoriserVariantes)
@@ -98,13 +82,14 @@ internal static class AssistantClassementSuggestionsLivres
         yield return $"{baseRecherche} volume {numero}";
     }
 
-    private static EvaluationSuggestion EvaluerSuggestion(
-        SuggestionLivreDto suggestion,
+    private static LivreEvalue EvaluerSuggestion(
+        SuggestionAvecScore suggestionAvecScore,
         string termeRecherche,
         string? languePrioritaire,
         IReadOnlyList<string> jetonsEditeursRecherches)
     {
-        var score = 10;
+        var suggestion = suggestionAvecScore.Suggestion!;
+        var score = 10 + suggestionAvecScore.ScoreFournisseur;
         var jetonsRecherche = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(termeRecherche);
         var champs = new[]
         {
@@ -145,6 +130,7 @@ internal static class AssistantClassementSuggestionsLivres
             score -= (jetonsRecherche.Length - couvertures) * 55;
         }
 
+        var estLangueEtrangere = false;
         var langueDemandee = jetonsRecherche.FirstOrDefault(EstMotLangue);
         if (!string.IsNullOrWhiteSpace(langueDemandee))
         {
@@ -157,6 +143,7 @@ internal static class AssistantClassementSuggestionsLivres
         else if (!string.IsNullOrWhiteSpace(suggestion.Langue)
             && string.Equals(languePrioritaire?.Trim(), "fr", StringComparison.OrdinalIgnoreCase))
         {
+            estLangueEtrangere = true;
             score -= 35;
         }
 
@@ -184,7 +171,14 @@ internal static class AssistantClassementSuggestionsLivres
             }
         }
 
-        return new EvaluationSuggestion(score, couvertures, jetonsRecherche.Length);
+        return new LivreEvalue(
+            suggestion,
+            score,
+            suggestionAvecScore.Notoriete,
+            suggestionAvecScore.EstLocale,
+            estLangueEtrangere,
+            jetonsRecherche.Length,
+            couvertures);
     }
 
     private static int CalculerScoreChamp(string? valeur, IReadOnlyList<string> jetonsRecherche, int poids)
@@ -292,7 +286,7 @@ internal static class AssistantClassementSuggestionsLivres
     }
 
     private static bool EstSuggestionConfiance(
-        IReadOnlyList<ResultatSuggestionEvaluee> suggestionsClassees,
+        IReadOnlyList<OeuvreTrouvee> suggestionsClassees,
         string termeRecherche)
     {
         if (ValidationIsbn.EstValide(ValidationIsbn.Normaliser(termeRecherche)))
@@ -311,8 +305,8 @@ internal static class AssistantClassementSuggestionsLivres
             : premiere.Score - suggestionsClassees[1].Score;
 
         return premiere.Score >= ScoreMinimumConfiance
-            && premiere.Evaluation.NombreJetons > 0
-            && premiere.Evaluation.NombreJetons == premiere.Evaluation.NombreJetonsCouverts
+            && premiere.Editions[0].NombreJetons > 0
+            && premiere.Editions[0].NombreJetons == premiere.Editions[0].NombreJetonsCouverts
             && ecart >= EcartMinimumConfiance;
     }
 
@@ -327,22 +321,10 @@ internal static class AssistantClassementSuggestionsLivres
         var valeurNormalisee = OutilsRechercheTexteLivres.NormaliserTexte(valeur);
         return mots.Any(mot => valeurNormalisee.Contains(mot, StringComparison.Ordinal));
     }
-
-    private static string ConstruireCleSuggestion(SuggestionLivreDto suggestion)
-    {
-        if (!string.IsNullOrWhiteSpace(suggestion.Isbn))
-        {
-            return $"isbn:{ValidationIsbn.Normaliser(suggestion.Isbn)}";
-        }
-
-        return $"texte:{OutilsRechercheTexteLivres.NormaliserTexte(suggestion.Titre)}|{OutilsRechercheTexteLivres.NormaliserTexte(suggestion.AuteurTexte)}";
-    }
-
-    private sealed record EvaluationSuggestion(int Score, int NombreJetonsCouverts, int NombreJetons);
-    private sealed record ResultatSuggestionEvaluee(
-        SuggestionLivreDto Suggestion,
-        EvaluationSuggestion Evaluation,
-        int Score);
 }
 
-public sealed record SuggestionAvecScore(SuggestionLivreDto? Suggestion, int ScoreFournisseur);
+public sealed record SuggestionAvecScore(
+    SuggestionLivreDto? Suggestion,
+    int ScoreFournisseur,
+    int Notoriete = 0,
+    bool EstLocale = false);

@@ -38,6 +38,7 @@ export type SuggestionLivreDto = Omit<CreerLivreDto, 'isbn' | 'note'> & {
   isbn: string | null
   langue: string | null
   estAjoutable: boolean
+  estSecondaire?: boolean
 }
 
 export type ModifierLivreDto = Omit<CreerLivreDto, 'isbn' | 'note'>

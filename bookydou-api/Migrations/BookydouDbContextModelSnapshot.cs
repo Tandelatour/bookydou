@@ -401,6 +401,24 @@ namespace Bookydou.Api.Migrations
                     b.ToTable("NotesLivres", (string)null);
                 });
 
+            modelBuilder.Entity("Bookydou.Api.Entites.SerieMemorisee", b =>
+                {
+                    b.Property<string>("Cle")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Contenu")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("DateMiseAJour")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Cle");
+
+                    b.ToTable("SeriesMemorisees", (string)null);
+                });
+
             modelBuilder.Entity("Bookydou.Api.Entites.Ticket", b =>
                 {
                     b.Property<int>("TicketId")

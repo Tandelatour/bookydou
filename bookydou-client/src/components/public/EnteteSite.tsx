@@ -1,10 +1,10 @@
 import { ActionIcon, Avatar, Box, Button, Container, Flex, Group, Menu, Text, UnstyledButton, useComputedColorScheme } from '@mantine/core'
 import { BookOpen, LogOut, MessageSquarePlus, User, UserRound } from 'lucide-react'
-import { useMediaQuery } from '@mantine/hooks'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useAffichageMobile } from '../../hooks/useAffichageMobile'
 import { useMasquageEnteteDefilement } from '../../hooks/useMasquageEnteteDefilement'
 import {
   useSessionUtilisateur,
@@ -50,9 +50,10 @@ function EnteteSite({ contenuMobile }: EnteteSiteProps) {
       ? t('header.collections')
       : location.pathname.startsWith('/livres')
         ? location.pathname === '/livres/ajout' ? t('header.addBook') : t('header.book')
+        : location.pathname.startsWith('/administration') ? t('administration.title')
         : afficherActionsConnecte ? t('header.mobileLibrary') : null
   const [menuProfilOuvert, definirMenuProfilOuvert] = useState(false)
-  const estAffichageMobile = useMediaQuery('(max-width: 48rem)') ?? false
+  const estAffichageMobile = useAffichageMobile()
   const enteteMasque = useMasquageEnteteDefilement(estAffichageMobile && !menuProfilOuvert)
   const classeEntete = `${estEcranFormulaire ? ' site-header-formulaire' : ''}${enteteMasque ? ' site-header-masque' : ''}`
   const avatar = (

@@ -1,14 +1,16 @@
-import { Alert, Anchor, Paper, SegmentedControl, Stack, Text } from '@mantine/core'
-import { CircleAlert, CircleCheck } from 'lucide-react'
+import { Alert, Box, Paper, SegmentedControl, Stack, Text } from '@mantine/core'
+import { CircleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import ConfirmationAjoutLivre from '../components/livres/ConfirmationAjoutLivre'
 import FormulaireSaisieLivre from '../components/livres/FormulaireSaisieLivre'
 import PanneauRechercheLivre from '../components/livres/PanneauRechercheLivre'
 import PanneauSeriesLivres from '../components/livres/PanneauSeriesLivres'
 import SelecteurCollectionAjoutLivre from '../components/collections/SelecteurCollectionAjoutLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
+import type { SerieLivresDto, TomeSerieDto } from '../dto/livres/SerieLivresDto'
 import { useRechercheAjoutLivre } from '../hooks/useRechercheAjoutLivre'
 import { useRechercheSeries } from '../hooks/useRechercheSeries'
 import {
@@ -16,7 +18,8 @@ import {
   creerOuAjouterLivreDansCollection,
   recupererCollectionParDefaut,
 } from '../services/collections'
-import { ErreurLivresApi, creerLivre, televerserImageCouverture } from '../services/livres'
+import { creerLivre, televerserImageCouverture } from '../services/livres'
+import { messageDepuisErreur } from '../utils/erreurs'
 import { preparerLivrePourApi } from '../utils/livres'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
@@ -27,6 +30,7 @@ type ModeAjoutLivre = 'recherche' | 'manuel'
 type LivreAjoute = {
   message: string
   collectionId: number
+  onAnnuler?: () => void
 }
 
 function AjouterLivreView() {
@@ -190,6 +194,23 @@ function AjouterLivreView() {
     }
   }
 
+  async function ajouterTomeGlisse(serie: SerieLivresDto, tome: TomeSerieDto) {
+    const ajout = await rechercheSeries.ajouterTome(serie, tome)
+    if (!ajout) {
+      return
+    }
+
+    const { collectionId, livreId } = ajout
+    setLivreAjoute({
+      message: t('books.series.tomeAdded', { numero: tome.numero }),
+      collectionId,
+      onAnnuler: livreId === null ? undefined : () => {
+        setLivreAjoute(null)
+        void rechercheSeries.retirerTome(collectionId, livreId)
+      },
+    })
+  }
+
   // Une fiche sélectionnée affiche déjà le choix de la collection.
   const aucuneFicheChoisie = !recherche.livreExistant && !recherche.suggestionSelectionnee
   const seriesPrioritaires = modeAjout === 'recherche' && aucuneFicheChoisie
@@ -197,12 +218,7 @@ function AjouterLivreView() {
 
   // Dans une longue série, la confirmation s'affiche là où se trouvait le bouton d'ajout.
   const confirmationAjout = livreAjoute ? (
-    <Alert color="forest" icon={<CircleCheck size={18} aria-hidden="true" />} radius="xl" variant="light" aria-live="polite">
-      {livreAjoute.message}{' '}
-      <Anchor component={Link} to={`/collections/${livreAjoute.collectionId}`} c="forest" fw={700}>
-        {t('books.viewCollection')}
-      </Anchor>
-    </Alert>
+    <ConfirmationAjoutLivre {...livreAjoute} />
   ) : null
 
   const selecteurCollection = (
@@ -215,25 +231,22 @@ function AjouterLivreView() {
   return (
     <MainView
       banniere={
-        <BannierePagePublique
-          sansCadre
-          titre={t('books.addTitle')}
-          description={t('books.addDescription')}
-        />
+        // Sur téléphone, l'en-tête porte déjà le titre.
+        <Box visibleFrom="sm">
+          <BannierePagePublique sansCadre titre={t('books.addTitle')} description={t('books.addDescription')} />
+        </Box>
       }
       tailleContenu="lg"
       classeContenu="page-publique-main"
     >
       <Stack className="espace-utilisateur-shell" gap="lg">
-        <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
+        <Paper className="espace-utilisateur-carte" radius="xl" p={{ base: 0, sm: 'xl' }}>
           <Stack gap="md">
             {seriesPrioritaires ? null : confirmationAjout}
 
             <SegmentedControl
               value={modeAjout}
-              onChange={(valeur) => {
-                setModeAjout(valeur as ModeAjoutLivre)
-              }}
+              onChange={(valeur) => setModeAjout(valeur as ModeAjoutLivre)}
               radius="xl"
               color="forest.9"
               className="ajout-livre-selecteur-mode"
@@ -280,6 +293,9 @@ function AjouterLivreView() {
                     onAjouter={() => {
                       void ajouterTomesCoches()
                     }}
+                    onAjouterTome={(serie, tome) => {
+                      void ajouterTomeGlisse(serie, tome)
+                    }}
                     recherche={rechercheSeries}
                     selecteurCollection={aucuneFicheChoisie ? selecteurCollection : null}
                   />
@@ -325,12 +341,6 @@ function AjouterLivreView() {
       </Stack>
     </MainView>
   )
-}
-
-function messageDepuisErreur(erreur: unknown, messageParDefaut: string) {
-  return erreur instanceof ErreurLivresApi || erreur instanceof Error
-    ? erreur.message
-    : messageParDefaut
 }
 
 export default AjouterLivreView

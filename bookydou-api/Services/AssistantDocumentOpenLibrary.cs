@@ -109,7 +109,10 @@ internal static class AssistantDocumentOpenLibrary
             Isbn = isbn,
             Titre = LimiterLongueur(document.Title, 255) ?? document.Title.Trim(),
             AuteurTexte = LimiterLongueur(auteurs, 255) ?? auteurs.Trim(),
-            Editeur = LimiterLongueur(document.Publisher?.FirstOrDefault(), 255),
+            // Une œuvre réunit les éditeurs de toutes ses éditions : le premier n'est pas forcément celui de cet ISBN.
+            Editeur = estRechercheParIsbn || document.EstEditionChoisie || document.Publisher?.Count == 1
+                ? LimiterLongueur(document.Publisher?.FirstOrDefault(), 255)
+                : null,
             Tome = LimiterLongueur(ExtraireTome(document.Title, document.SeriesName), 120),
             ImageUrl = ConstruireUrlImage(document),
             DatePublication = ParserDatePublication(document.FirstPublishYear),

@@ -1,6 +1,6 @@
 namespace Bookydou.Api.Dtos;
 
-public sealed class SuggestionLivreDto
+public sealed record SuggestionLivreDto
 {
     public string? Isbn { get; init; }
 
@@ -21,6 +21,9 @@ public sealed class SuggestionLivreDto
     public DateTime? DatePublication { get; init; }
 
     public string? Langue { get; init; }
+
+    // Résultat peu connu, affiché seulement si l'utilisateur demande à voir la suite.
+    public bool EstSecondaire { get; init; }
 
     public bool EstAjoutable => !string.IsNullOrWhiteSpace(Titre);
 }

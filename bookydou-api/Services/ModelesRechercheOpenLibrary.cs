@@ -8,8 +8,11 @@ internal sealed class OpenLibrarySearchResponse
     public List<OpenLibraryDocument>? Docs { get; init; }
 }
 
-internal sealed class OpenLibraryDocument
+internal sealed record OpenLibraryDocument
 {
+    [JsonPropertyName("key")]
+    public string? Cle { get; init; }
+
     [JsonPropertyName("author_name")]
     public List<string>? AuthorName { get; init; }
 
@@ -33,4 +36,28 @@ internal sealed class OpenLibraryDocument
 
     [JsonPropertyName("title")]
     public string? Title { get; init; }
+
+    [JsonPropertyName("edition_count")]
+    public int? NombreEditions { get; init; }
+
+    [JsonPropertyName("readinglog_count")]
+    public int? NombreLecteurs { get; init; }
+
+    [JsonPropertyName("ratings_count")]
+    public int? NombreNotes { get; init; }
+
+    [JsonPropertyName("editions")]
+    public OpenLibraryEditions? Editions { get; init; }
+
+    [JsonIgnore]
+    public bool EstEditionChoisie { get; init; }
 }
+
+internal sealed record OpenLibraryEditions(List<OpenLibraryEdition>? Docs);
+
+internal sealed record OpenLibraryEdition(
+    string? Title,
+    List<string>? Language,
+    List<string>? Isbn,
+    List<string>? Publisher,
+    [property: JsonPropertyName("cover_i")] int? CoverId);

@@ -18,7 +18,6 @@ type TableurLivresCollectionProps = {
   tailleTypographie: TailleTypographieTableau
   largeurs: LargeursColonnes
   peutModifier: boolean
-  estAffichageMobile: boolean
   onTriChange: (tri: TriTableau) => void
   onRedimensionnerColonne: (cle: string, largeur: number) => void
   onReinitialiserLargeurColonne: (cle: string) => void
@@ -37,7 +36,6 @@ function TableurLivresCollection({
   tailleTypographie,
   largeurs,
   peutModifier,
-  estAffichageMobile,
   onTriChange,
   onRedimensionnerColonne,
   onReinitialiserLargeurColonne,
@@ -51,9 +49,8 @@ function TableurLivresCollection({
   const derniereLigneCochee = useRef<number | null>(null)
   const nombreSelectionnes = livres.filter((livre) => idsSelectionnes.has(livre.livreId)).length
   const toutSelectionne = livres.length > 0 && nombreSelectionnes === livres.length
-  const largeurColonneOutil = estAffichageMobile ? '2.25rem' : '2.75rem'
-  const largeursAppliquees = estAffichageMobile ? {} : largeurs
-  const couvertureAjustee = largeursAppliquees.imageUrl !== undefined
+  const largeurColonneOutil = '2.75rem'
+  const couvertureAjustee = largeurs.imageUrl !== undefined
 
   // Maj + clic coche toute la plage depuis la dernière case cochée.
   function cocherLivre(index: number, coche: boolean, avecMaj: boolean) {
@@ -75,13 +72,13 @@ function TableurLivresCollection({
   }
 
   return (
-    <Table.ScrollContainer minWidth={estAffichageMobile ? 0 : 900} type="native" className="tableur-livres-conteneur">
+    <Table.ScrollContainer minWidth={900} type="native" className="tableur-livres-conteneur">
       <Table
         className={`tableur-livres tableur-livres-texte-${tailleTypographie}${couvertureAjustee ? ' tableur-couverture-ajustee' : ''}`}
-        style={estAffichageMobile ? undefined : { minWidth: calculerLargeurMinimaleTableau(colonnes, largeursAppliquees, largeurColonneOutil) }}
+        style={{ minWidth: calculerLargeurMinimaleTableau(colonnes, largeurs, largeurColonneOutil) }}
         stickyHeader
         layout="fixed"
-        withColumnBorders={!estAffichageMobile}
+        withColumnBorders
         highlightOnHover
         tabularNums
         aria-label={t('collectionDetail.tableLabel')}
@@ -89,7 +86,7 @@ function TableurLivresCollection({
       >
         <colgroup>
           <col style={{ width: largeurColonneOutil }} />
-          {colonnes.map((colonne) => <col key={colonne.cle} style={{ width: obtenirLargeurColonne(colonne, largeursAppliquees) }} />)}
+          {colonnes.map((colonne) => <col key={colonne.cle} style={{ width: obtenirLargeurColonne(colonne, largeurs) }} />)}
           <col style={{ width: largeurColonneOutil }} />
         </colgroup>
         <Table.Thead>
@@ -109,7 +106,7 @@ function TableurLivresCollection({
                 key={colonne.cle}
                 colonne={colonne}
                 tri={tri}
-                redimensionnable={!estAffichageMobile}
+                redimensionnable
                 onTriChange={onTriChange}
                 onRedimensionner={(largeur) => onRedimensionnerColonne(colonne.cle, largeur)}
                 onReinitialiserLargeur={() => onReinitialiserLargeurColonne(colonne.cle)}
@@ -153,7 +150,7 @@ function TableurLivresCollection({
                     colonne={colonne}
                     ligne={ligne}
                     indexColonne={indexColonne}
-                    peutModifier={!estAffichageMobile && (colonne.champEditable === 'note' || (peutModifier && livre.peutModifier !== false))}
+                    peutModifier={colonne.champEditable === 'note' || (peutModifier && livre.peutModifier !== false)}
                     onValider={(valeur) => colonne.champEditable && onModifierCellule(livre, colonne.champEditable, valeur)}
                     onOuvrirLivre={() => onOuvrirLivre(livre)}
                   />

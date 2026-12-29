@@ -66,7 +66,8 @@ public sealed class ServiceRechercheLivresLocale
                     ImageUrl = livre.ImageUrl,
                     DatePublication = livre.DatePublication,
                 },
-                ScoreFournisseur))
+                ScoreFournisseur,
+                EstLocale: true))
             .ToList();
     }
 }
