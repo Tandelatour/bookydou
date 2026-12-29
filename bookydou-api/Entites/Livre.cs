@@ -26,6 +26,7 @@ public sealed class Livre
 
     public DateTime? DatePublication { get; set; }
 
+    // Ancienne note commune à tous, conservée mais plus utilisée : voir NoteLivre pour les notes personnelles.
     public int? Note { get; set; }
 
     public DateTime DateCreation { get; set; } = DateTime.UtcNow;
@@ -41,4 +42,6 @@ public sealed class Livre
     public ICollection<Genre> Genres { get; set; } = [];
 
     public ICollection<CollectionLivre> CollectionLivres { get; set; } = [];
+
+    public ICollection<NoteLivre> Notes { get; set; } = [];
 }

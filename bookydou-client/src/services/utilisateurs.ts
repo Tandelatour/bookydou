@@ -1,9 +1,5 @@
-import type { UtilisateurConnecteDto } from '../dto/utilisateurs/ConnexionUtilisateurDto'
-import { deleteUser } from 'firebase/auth'
 import type { UtilisateurSuggestionDto } from '../dto/utilisateurs/UtilisateurSuggestionDto'
-import type { InscriptionUtilisateurDto } from '../dto/utilisateurs/InscriptionUtilisateurDto'
 import type {
-  ChangerMotDePasseUtilisateurDto,
   ModifierUtilisateurDto,
   UtilisateurDto,
 } from '../dto/utilisateurs/ProfilUtilisateurDto'
@@ -14,32 +10,20 @@ import {
   lireCorpsJson,
   type CorpsErreurApi,
 } from './api'
-import { authentificationFirebase } from './firebase'
+import { supprimerIdentifiantConnexion } from './authentification'
 
-type ChampInscription = keyof InscriptionUtilisateurDto
 type ChampProfil = keyof ModifierUtilisateurDto
-type ChampMotDePasse = keyof ChangerMotDePasseUtilisateurDto
 type ChampImageProfil = 'imageProfil'
 type ErreursParChamp<T extends string> = Partial<Record<T, string>>
 
-export class ErreurInscriptionApi extends Error {
-  readonly erreursParChamp: ErreursParChamp<ChampInscription>
-
-  constructor(message: string, erreursParChamp: ErreursParChamp<ChampInscription> = {}) {
-    super(message)
-    this.name = 'ErreurInscriptionApi'
-    this.erreursParChamp = erreursParChamp
-  }
-}
-
 export class ErreurUtilisateursApi extends Error {
   readonly codeStatut: number | null
-  readonly erreursParChamp: ErreursParChamp<ChampProfil | ChampMotDePasse | ChampImageProfil>
+  readonly erreursParChamp: ErreursParChamp<ChampProfil | ChampImageProfil>
 
   constructor(
     message: string,
     codeStatut: number | null = null,
-    erreursParChamp: ErreursParChamp<ChampProfil | ChampMotDePasse | ChampImageProfil> = {},
+    erreursParChamp: ErreursParChamp<ChampProfil | ChampImageProfil> = {},
   ) {
     super(message)
     this.name = 'ErreurUtilisateursApi'
@@ -79,22 +63,12 @@ export async function rechercherSuggestionsUtilisateurs(
 
 function mapperNomChampApi(
   nomChamp: string,
-): ChampInscription | ChampProfil | ChampMotDePasse | ChampImageProfil | null {
+): ChampProfil | ChampImageProfil | null {
   switch (nomChamp.toLowerCase()) {
     case 'email':
       return 'email'
     case 'login':
       return 'login'
-    case 'motdepasse':
-      return 'motDePasse'
-    case 'confirmermotdepasse':
-      return 'confirmerMotDePasse'
-    case 'motdepasseactuel':
-      return 'motDePasseActuel'
-    case 'nouveaumotdepasse':
-      return 'nouveauMotDePasse'
-    case 'confirmernouveaumotdepasse':
-      return 'confirmerNouveauMotDePasse'
     case 'nom':
       return 'nom'
     case 'prenom':
@@ -126,43 +100,6 @@ function extraireErreursParChamp<T extends string>(
   }
 
   return erreursParChamp
-}
-
-export async function inscrireUtilisateur(
-  donnees: InscriptionUtilisateurDto,
-): Promise<UtilisateurConnecteDto> {
-  let response: Response
-
-  try {
-    response = await envoyerRequeteApi('/utilisateurs', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(donnees),
-    })
-  }
-  catch {
-    throw new ErreurInscriptionApi("Impossible de joindre le service pour le moment.")
-  }
-
-  const corps = await lireCorpsJson<UtilisateurConnecteDto | CorpsErreurApi>(response)
-
-  if (response.ok && corps && 'utilisateurId' in corps) {
-    return corps
-  }
-
-  if (response.ok) {
-    throw new ErreurInscriptionApi("L'inscription n'a pas pu être finalisée.")
-  }
-
-  throw new ErreurInscriptionApi(
-    extraireMessageErreurApi(
-      estCorpsErreurApi(corps) ? corps : null,
-      "L'inscription n'a pas pu être finalisée.",
-    ),
-    extraireErreursParChamp<ChampInscription>(estCorpsErreurApi(corps) ? corps : null),
-  )
 }
 
 export async function recupererProfilUtilisateur(): Promise<UtilisateurDto> {
@@ -250,40 +187,6 @@ export async function televerserImageProfilUtilisateur(fichier: File): Promise<U
   )
 }
 
-export async function changerMotDePasseUtilisateur(
-  donnees: ChangerMotDePasseUtilisateurDto,
-): Promise<void> {
-  let response: Response
-
-  try {
-    response = await envoyerRequeteApi('/utilisateurs/moi/mot-de-passe', {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(donnees),
-    })
-  }
-  catch {
-    throw new ErreurUtilisateursApi('Impossible de changer le mot de passe.')
-  }
-
-  if (response.ok) {
-    if (authentificationFirebase.currentUser) {
-      await deleteUser(authentificationFirebase.currentUser)
-    }
-    return
-  }
-
-  const corps = await lireCorpsJson<CorpsErreurApi>(response)
-
-  throw new ErreurUtilisateursApi(
-    extraireMessageErreurApi(corps, 'Impossible de changer le mot de passe.'),
-    response.status,
-    extraireErreursParChamp<ChampMotDePasse>(corps),
-  )
-}
-
 export async function supprimerCompteUtilisateur(): Promise<void> {
   let response: Response
 
@@ -297,6 +200,7 @@ export async function supprimerCompteUtilisateur(): Promise<void> {
   }
 
   if (response.ok) {
+    await supprimerIdentifiantConnexion()
     return
   }
 

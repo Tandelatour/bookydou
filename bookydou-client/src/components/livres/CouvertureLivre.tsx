@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSourceImage } from '../../hooks/useSourceImage'
 
 type CouvertureLivreProps = {
   format?: 'compact' | 'standard' | 'medium'
@@ -11,6 +12,7 @@ function CouvertureLivre({
   imageUrl,
   titre,
 }: CouvertureLivreProps) {
+  const source = useSourceImage(imageUrl)
   const [imageEnErreur, setImageEnErreur] = useState(false)
   const classeFormat = `couverture-livre couverture-livre-${format}`
 
@@ -18,7 +20,7 @@ function CouvertureLivre({
     setImageEnErreur(false)
   }, [imageUrl])
 
-  if (!imageUrl || imageEnErreur) {
+  if (!source || imageEnErreur) {
     return (
       <div className={`${classeFormat} couverture-livre-vide`} aria-label={`Couverture indisponible pour ${titre}`}>
         <span className="couverture-livre-placeholder">{titre}</span>
@@ -29,7 +31,7 @@ function CouvertureLivre({
   return (
     <div className={classeFormat}>
       <img
-        src={imageUrl}
+        src={source}
         alt={`Couverture de ${titre}`}
         loading="lazy"
         decoding="async"

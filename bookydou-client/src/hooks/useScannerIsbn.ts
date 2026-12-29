@@ -322,11 +322,12 @@ async function activerAutofocusContinu(flux: MediaStream): Promise<void> {
     return
   }
 
-  const capacites = piste.getCapabilities() as MediaTrackCapabilities & {
+  // Certains navigateurs ne proposent pas getCapabilities : la caméra doit fonctionner quand même.
+  const capacites = piste.getCapabilities?.() as (MediaTrackCapabilities & {
     focusMode?: string[]
-  }
+  }) | undefined
 
-  if (!capacites.focusMode?.includes('continuous')) {
+  if (!capacites?.focusMode?.includes('continuous')) {
     journaliserScanner('Autofocus continu indisponible sur cette caméra.')
     return
   }

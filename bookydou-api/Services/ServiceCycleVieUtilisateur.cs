@@ -40,6 +40,11 @@ public sealed class ServiceCycleVieUtilisateur
             .ToListAsync(cancellationToken);
         _contexte.LecturesCollectionLivres.RemoveRange(lectures);
 
+        var notes = await _contexte.NotesLivres
+            .Where(note => note.UtilisateurId == utilisateur.UtilisateurId)
+            .ToListAsync(cancellationToken);
+        _contexte.NotesLivres.RemoveRange(notes);
+
         var invitationsEnAttente = await _contexte.InvitationsCollections
             .Where(invitation => invitation.Statut == StatutInvitationCollection.EnAttente
                 && (invitation.UtilisateurInviteurId == utilisateur.UtilisateurId
@@ -60,6 +65,7 @@ public sealed class ServiceCycleVieUtilisateur
         utilisateur.CollectionParDefautId = null;
         utilisateur.CollectionParDefaut = null;
         utilisateur.DateSuppression = maintenant;
+        LibererIdentifiants(utilisateur);
         await _contexte.SaveChangesAsync(cancellationToken);
     }
 
@@ -83,6 +89,35 @@ public sealed class ServiceCycleVieUtilisateur
         await _contexte.SaveChangesAsync(cancellationToken);
         await _serviceGestionCollections.InitialiserCollectionParDefautAsync(utilisateur, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    // Les comptes supprimés avant cette règle gardaient leur e-mail et leur login, ce qui empêchait
+    // la même personne de se réinscrire : ils sont libérés au moment où quelqu'un les redemande.
+    public async Task LibererIdentifiantsComptesSupprimesAsync(
+        string email,
+        string login,
+        int? utilisateurIdExclu,
+        CancellationToken cancellationToken)
+    {
+        var comptesSupprimes = await _contexte.Utilisateurs
+            .Where(element => element.DateSuppression != null
+                && element.UtilisateurId != utilisateurIdExclu
+                && (element.Email == email || element.Login == login))
+            .ToListAsync(cancellationToken);
+        if (comptesSupprimes.Count == 0)
+        {
+            return;
+        }
+
+        comptesSupprimes.ForEach(LibererIdentifiants);
+        await _contexte.SaveChangesAsync(cancellationToken);
+    }
+
+    private static void LibererIdentifiants(Utilisateur utilisateur)
+    {
+        // « .invalid » est un domaine réservé : aucune adresse réelle ne peut y correspondre.
+        utilisateur.Email = $"compte-supprime-{utilisateur.UtilisateurId}@bookydou.invalid";
+        utilisateur.Login = $"compte-supprime-{utilisateur.UtilisateurId}";
     }
 
     private static void ReinitialiserProfil(Utilisateur utilisateur, DateTime maintenant)

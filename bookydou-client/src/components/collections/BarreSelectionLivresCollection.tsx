@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 type BarreSelectionLivresCollectionProps = {
   nombreSelectionnes: number
   peutModifier: boolean
+  peutModifierFiche: boolean
   actionEnCours: string | null
   onModifier: () => void
   onMarquerLecture: (lu: boolean) => void
@@ -15,6 +16,7 @@ type BarreSelectionLivresCollectionProps = {
 function BarreSelectionLivresCollection({
   nombreSelectionnes,
   peutModifier,
+  peutModifierFiche,
   actionEnCours,
   onModifier,
   onMarquerLecture,
@@ -30,7 +32,7 @@ function BarreSelectionLivresCollection({
       </Text>
       <Group gap="xs">
         {peutModifier ? <>
-          <Button size="xs" variant="light" color="forest" leftSection={<Pencil size={14} aria-hidden="true" />} onClick={onModifier}>{t('collectionDetail.editBook')}</Button>
+          {peutModifierFiche ? <Button size="xs" variant="light" color="forest" leftSection={<Pencil size={14} aria-hidden="true" />} onClick={onModifier}>{t('collectionDetail.editBook')}</Button> : null}
           <Button size="xs" variant="light" color="forest" loading={actionEnCours === 'lecture'} onClick={() => onMarquerLecture(true)}>{t('collectionDetail.markRead')}</Button>
           <Button size="xs" variant="light" color="forest" loading={actionEnCours === 'lecture'} onClick={() => onMarquerLecture(false)}>{t('collectionDetail.markUnread')}</Button>
           <Button size="xs" variant="light" color="forest" onClick={onAjouterACollection}>{t('collectionDetail.addToCollection')}</Button>

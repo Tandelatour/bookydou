@@ -12,7 +12,8 @@ export function convertirEnCsv(lignes: LigneCsv[]) {
 
 export function telechargerCsv(nomFichier: string, lignes: LigneCsv[]) {
   const lien = document.createElement('a')
-  lien.href = URL.createObjectURL(new Blob([convertirEnCsv(lignes)], { type: 'text/csv;charset=utf-8' }))
+  // Sans cette marque d'encodage, Excel affiche mal les accents.
+  lien.href = URL.createObjectURL(new Blob(['\uFEFF', convertirEnCsv(lignes)], { type: 'text/csv;charset=utf-8' }))
   lien.download = nomFichier
   lien.click()
   URL.revokeObjectURL(lien.href)

@@ -3,6 +3,7 @@ using Bookydou.Api.Donnees;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
+using Bookydou.Api.Validations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -87,8 +88,8 @@ public sealed class UtilisateursController : ControllerBase
     }
 
     [Authorize]
-    [RequestFormLimits(MultipartBodyLengthLimit = AssistantImageProfilUtilisateur.TailleMaxOctets)]
-    [RequestSizeLimit(AssistantImageProfilUtilisateur.TailleMaxOctets)]
+    [RequestFormLimits(MultipartBodyLengthLimit = AssistantImageProfilUtilisateur.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
+    [RequestSizeLimit(AssistantImageProfilUtilisateur.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
     [HttpPost("moi/image")]
     public async Task<ActionResult<UtilisateurDto>> UploadCurrentProfileImageAsync(
         [FromForm] TeleverserImageProfilDto demande,
@@ -132,8 +133,15 @@ public sealed class UtilisateursController : ControllerBase
         using var memoire = new MemoryStream();
         await fluxImage.CopyToAsync(memoire, cancellationToken);
 
-        utilisateur.ImageProfilDonnees = memoire.ToArray();
-        utilisateur.ImageProfilTypeMime = imageProfil.ContentType.Trim();
+        var donnees = memoire.ToArray();
+        var typeMime = ValidationImage.DetecterTypeMime(donnees);
+        if (typeMime is null)
+        {
+            return ImageProfilInvalide("Utilisez une image JPG, PNG ou WebP.");
+        }
+
+        utilisateur.ImageProfilDonnees = donnees;
+        utilisateur.ImageProfilTypeMime = typeMime;
         utilisateur.ImageProfilUrl = null;
         utilisateur.DateModification = DateTime.UtcNow;
 
@@ -179,6 +187,8 @@ public sealed class UtilisateursController : ControllerBase
             return NotFound(new { message = "Image de profil introuvable." });
         }
 
+        Response.Headers.CacheControl = "private, max-age=604800";
+        Response.Headers.XContentTypeOptions = "nosniff";
         return File(
             utilisateur.ImageProfilDonnees,
             utilisateur.ImageProfilTypeMime ?? "application/octet-stream");

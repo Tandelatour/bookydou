@@ -1,4 +1,5 @@
 import { invaliderCacheRequetesApi } from './cacheRequetesApi'
+import { invaliderCacheCollections } from './collections'
 import type {
   CreerLivreApiDto,
   LivreDto,
@@ -36,6 +37,13 @@ export function invaliderCacheLivre(livreId: number): void {
   invaliderCacheRequetesApi()
 }
 
+// La version renvoyée remplace l'ancienne : la fiche rouverte affiche la modification,
+// et les collections, qui montrent aussi ce livre, se rechargent à leur prochaine ouverture.
+function memoriserLivreModifie(livre: LivreDto): void {
+  cacheLivres.set(livre.livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+  invaliderCacheCollections()
+}
+
 function estErreurAnnulation(erreur: unknown) {
   return erreur instanceof Error && erreur.name === 'AbortError'
 }
@@ -59,7 +67,6 @@ function normaliserSuggestionLivre(livre: SuggestionLivreDto): SuggestionLivreDt
     tome: livre.tome ?? '',
     imageUrl: livre.imageUrl ?? '',
     datePublication: livre.datePublication ?? '',
-    note: livre.note ?? null,
   }
 }
 
@@ -169,13 +176,44 @@ export async function modifierLivre(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
-    // La version renvoyée remplace l'ancienne : la fiche rouverte affiche la modification.
-    cacheLivres.set(livreId, { donnees: livre, expireA: Date.now() + dureeCacheLivresMs })
+    memoriserLivreModifie(livre)
     return livre
   }
 
   throw new ErreurLivresApi(
     extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
+    response.status,
+  )
+}
+
+// La note est personnelle : elle peut être donnée même quand la fiche n'est pas modifiable.
+export async function noterLivre(livreId: number, note: number | null): Promise<LivreDto> {
+  const messageParDefaut = "Impossible d'enregistrer la note."
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi(`/livres/${livreId}/note`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ note }),
+    })
+  }
+  catch {
+    throw new ErreurLivresApi(messageParDefaut)
+  }
+
+  const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'livreId' in corps) {
+    const livre = normaliserLivre(corps)
+    memoriserLivreModifie(livre)
+    return livre
+  }
+
+  throw new ErreurLivresApi(
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, messageParDefaut),
     response.status,
   )
 }
@@ -203,6 +241,7 @@ export async function televerserImageCouverture(
 
   if (response.ok && corps && 'livreId' in corps) {
     const livre = normaliserLivre(corps)
+    memoriserLivreModifie(livre)
     return livre
   }
 

@@ -16,9 +16,3 @@ export type ModifierUtilisateurDto = {
   nom: string
   prenom: string
 }
-
-export type ChangerMotDePasseUtilisateurDto = {
-  motDePasseActuel: string
-  nouveauMotDePasse: string
-  confirmerNouveauMotDePasse: string
-}

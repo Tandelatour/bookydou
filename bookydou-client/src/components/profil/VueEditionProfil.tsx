@@ -1,6 +1,7 @@
 import { Avatar, Button, FileInput, Group, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useSourceImage } from '../../hooks/useSourceImage'
 import type { ModifierUtilisateurDto } from '../../dto/utilisateurs/ProfilUtilisateurDto'
 
 type VueEditionProfilProps = {
@@ -34,6 +35,7 @@ function VueEditionProfil({
   valeursProfil,
 }: VueEditionProfilProps) {
   const { t } = useTranslation()
+  const sourceImageProfil = useSourceImage(imageProfilUrlAffichee)
 
   return (
     <Stack gap="lg">
@@ -43,12 +45,11 @@ function VueEditionProfil({
             <Group justify="space-between" align="flex-start" className="profil-entete">
               <Group gap="md" align="center" wrap="nowrap">
                 <Avatar
-                  src={imageProfilUrlAffichee || undefined}
+                  src={sourceImageProfil}
                   alt={valeursProfil.login || t('profile.accountSection')}
                   radius="xl"
                   size={88}
                   className="profil-avatar"
-                  imageProps={{ crossOrigin: 'use-credentials' }}
                 >
                   {extraireInitiales(valeursProfil)}
                 </Avatar>

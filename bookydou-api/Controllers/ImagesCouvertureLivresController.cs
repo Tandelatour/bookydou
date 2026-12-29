@@ -3,6 +3,7 @@ using Bookydou.Api.Donnees;
 using Bookydou.Api.Dtos;
 using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
+using Bookydou.Api.Validations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,16 +18,21 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
+    private readonly ServiceFichesLivres _serviceFichesLivres;
 
     public ImagesCouvertureLivresController(
         BookydouDbContext contexte,
-        IOptions<BaseDeDonneesOptions> baseDeDonneesOptions)
+        IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
+        ServiceFichesLivres serviceFichesLivres)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
+        _serviceFichesLivres = serviceFichesLivres;
     }
 
     [HttpPost("{livreId:int}/image")]
+    [RequestFormLimits(MultipartBodyLengthLimit = AssistantImageCouvertureLivre.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
+    [RequestSizeLimit(AssistantImageCouvertureLivre.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
     public async Task<ActionResult<LivreDto>> TeleverserAsync(
         int livreId,
         [FromForm] IFormFile? image,
@@ -44,6 +50,11 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
         if (livre is null)
         {
             return NotFound(new { message = "Livre introuvable." });
+        }
+
+        if (!await _serviceFichesLivres.PeutModifierAsync(livreId, User, cancellationToken))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ServiceFichesLivres.MessageModificationRefusee });
         }
 
         if (image is null || image.Length == 0)
@@ -65,14 +76,21 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
         using var memoire = new MemoryStream();
         await fluxImage.CopyToAsync(memoire, cancellationToken);
 
-        livre.ImageCouvertureDonnees = memoire.ToArray();
-        livre.ImageCouvertureTypeMime = image.ContentType.Trim();
+        var donnees = memoire.ToArray();
+        var typeMime = ValidationImage.DetecterTypeMime(donnees);
+        if (typeMime is null)
+        {
+            return BadRequest(new { message = "Utilisez une image JPG, PNG ou WebP." });
+        }
+
+        livre.ImageCouvertureDonnees = donnees;
+        livre.ImageCouvertureTypeMime = typeMime;
         livre.DateModification = DateTime.UtcNow;
         livre.ImageUrl = ConstruireUrlImage(livre);
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Ok(LivreDto.DepuisEntite(livre));
+        return Ok(await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
     }
 
     [HttpGet("{livreId:int}/image")]
@@ -94,6 +112,9 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
             return NotFound(new { message = "Image de couverture introuvable." });
         }
 
+        // L'adresse change à chaque nouvelle image (paramètre v) : le navigateur peut garder celle-ci.
+        Response.Headers.CacheControl = "private, max-age=604800";
+        Response.Headers.XContentTypeOptions = "nosniff";
         return File(image.ImageCouvertureDonnees, image.ImageCouvertureTypeMime ?? "application/octet-stream");
     }
 

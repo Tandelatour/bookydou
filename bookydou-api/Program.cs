@@ -108,6 +108,7 @@ builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
 builder.Services.AddScoped<ServiceCycleVieUtilisateur>();
 builder.Services.AddScoped<ServiceGestionCollections>();
 builder.Services.AddScoped<ServiceAutorisationCollections>();
+builder.Services.AddScoped<ServiceFichesLivres>();
 builder.Services.AddScoped<ServiceLivresCollection>();
 builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddScoped<ServiceRechercheLivresLocale>();

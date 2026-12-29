@@ -15,9 +15,10 @@ public sealed record LivreDto(
     DateTime? DatePublication,
     int? Note,
     DateTime DateCreation,
-    DateTime? DateModification)
+    DateTime? DateModification,
+    bool PeutModifier)
 {
-    public static LivreDto DepuisEntite(Livre livre, string? imageUrl = null)
+    public static LivreDto DepuisEntite(Livre livre, int? notePersonnelle, bool peutModifier)
     {
         return new LivreDto(
             livre.LivreId,
@@ -28,10 +29,11 @@ public sealed record LivreDto(
             livre.Editeur,
             livre.Edition?.Nom,
             livre.Tome,
-            imageUrl ?? livre.ImageUrl,
+            livre.ImageUrl,
             livre.DatePublication,
-            livre.Note,
+            notePersonnelle,
             livre.DateCreation,
-            livre.DateModification);
+            livre.DateModification,
+            peutModifier);
     }
 }

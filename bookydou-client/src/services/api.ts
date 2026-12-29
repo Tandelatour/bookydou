@@ -30,7 +30,9 @@ export function extraireMessageErreurApi(
   corpsErreur: CorpsErreurApi | null,
   messageParDefaut: string,
 ): string {
-  return corpsErreur?.message ?? corpsErreur?.detail ?? corpsErreur?.title ?? messageParDefaut
+  // Le titre d'une erreur de validation est générique et en anglais : le message du champ est plus utile.
+  const messageChamp = Object.values(corpsErreur?.errors ?? {}).flat()[0]
+  return corpsErreur?.message ?? corpsErreur?.detail ?? messageChamp ?? corpsErreur?.title ?? messageParDefaut
 }
 
 export async function envoyerRequeteApiAvecCorps<T>(

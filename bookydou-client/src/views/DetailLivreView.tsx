@@ -1,4 +1,4 @@
-import { Alert } from '@mantine/core'
+import { Alert, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { ChevronLeft, CircleAlert, CircleCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -36,6 +36,7 @@ function DetailLivreView() {
   const lienRetour = collection ? `/collections/${collection.collectionId}` : '/collections/gestion'
   const collectionsCibles = fiche.collections.filter(element => element.collectionId !== collectionId && element.role !== 'Lecture')
   const peutRetirer = collection !== null && collection.role !== 'Lecture'
+  const ficheModifiable = livre?.peutModifier !== false
   const annee = extraireAnneePublication(livre?.datePublication)
   const tome = livre?.tome ? t('bookDetail.tomeValue', { tome: livre.tome }) : null
   // Les champs vides ne sont jamais affichés.
@@ -71,7 +72,7 @@ function DetailLivreView() {
   const actions = livre ? (
     <PanneauActionsLivre
       estAffichageMobile={estAffichageMobile}
-      lienModification={`/livres/${livre.livreId}/modifier${collectionId ? `?collectionId=${collectionId}` : ''}`}
+      lienModification={ficheModifiable ? `/livres/${livre.livreId}/modifier${collectionId ? `?collectionId=${collectionId}` : ''}` : null}
       nomCollection={collection?.nom ?? null}
       peutAjouter={collectionsCibles.length > 0}
       peutRetirer={peutRetirer}
@@ -165,6 +166,8 @@ function DetailLivreView() {
             </div>
           </>
         ) : null}
+
+        {livre && !ficheModifiable ? <Text size="sm" c="dimmed">{t('bookDetail.notEditable')}</Text> : null}
       </div>
 
       <ModalAjoutLivresCollection

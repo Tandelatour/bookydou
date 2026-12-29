@@ -65,7 +65,6 @@ public sealed class ServiceRechercheLivresLocale
                     Tome = livre.Tome,
                     ImageUrl = livre.ImageUrl,
                     DatePublication = livre.DatePublication,
-                    Note = livre.Note,
                 },
                 ScoreFournisseur))
             .ToList();

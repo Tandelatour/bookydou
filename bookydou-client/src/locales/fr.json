@@ -793,6 +793,8 @@
     "myRating": "Ma note",
     "rate": "Noter {{note}} sur 5",
     "ratingError": "Impossible d'enregistrer la note.",
+    "ratingInvalid": "La note doit être un nombre entier entre 0 et 5.",
+    "notEditable": "Cette fiche est aussi utilisée par d'autres personnes : vous ne pouvez pas la modifier. Votre note reste personnelle.",
     "inCollection": "Dans la collection",
     "actions": "Actions sur le livre",
     "moreActions": "Plus d'actions sur ce livre",

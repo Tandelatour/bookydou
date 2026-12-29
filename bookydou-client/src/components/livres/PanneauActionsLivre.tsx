@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 
 type PanneauActionsLivreProps = {
   estAffichageMobile: boolean
-  lienModification: string
+  lienModification: string | null
   nomCollection: string | null
   peutAjouter: boolean
   peutRetirer: boolean
@@ -32,9 +32,11 @@ function PanneauActionsLivre({
   if (!estAffichageMobile) {
     return (
       <Group gap="xs" wrap="nowrap">
-        <Button component={Link} to={lienModification} variant="outline" color="forest" radius="xl" leftSection={<Pencil size={17} aria-hidden="true" />}>
-          {t('bookDetail.edit')}
-        </Button>
+        {lienModification ? (
+          <Button component={Link} to={lienModification} variant="outline" color="forest" radius="xl" leftSection={<Pencil size={17} aria-hidden="true" />}>
+            {t('bookDetail.edit')}
+          </Button>
+        ) : null}
         {peutAjouter || peutRetirer ? (
           <Menu shadow="lg" width={280} position="bottom-end" withinPortal>
             <Menu.Target>
@@ -51,6 +53,8 @@ function PanneauActionsLivre({
       </Group>
     )
   }
+
+  if (!lienModification && !peutAjouter && !peutRetirer) return null
 
   const fermerPuis = (action: () => void) => () => {
     setPanneauOuvert(false)
@@ -71,9 +75,11 @@ function PanneauActionsLivre({
         classNames={{ content: 'panneau-bas-contenu', title: 'panneau-bas-titre' }}
       >
         <Stack gap={4}>
-          <Button component={Link} to={lienModification} variant="subtle" color="dark" size="lg" justify="flex-start" className="panneau-bas-action" leftSection={<Pencil size={20} aria-hidden="true" />}>
-            {t('bookDetail.editBook')}
-          </Button>
+          {lienModification ? (
+            <Button component={Link} to={lienModification} variant="subtle" color="dark" size="lg" justify="flex-start" className="panneau-bas-action" leftSection={<Pencil size={20} aria-hidden="true" />}>
+              {t('bookDetail.editBook')}
+            </Button>
+          ) : null}
           {peutAjouter ? (
             <Button variant="subtle" color="dark" size="lg" justify="flex-start" className="panneau-bas-action" leftSection={<Plus size={20} aria-hidden="true" />} onClick={fermerPuis(onAjouter)}>
               {t('bookDetail.addToOtherCollection')}
