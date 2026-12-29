@@ -1,0 +1,18 @@
+.tickets-page {
+  padding-bottom: 2rem;
+}
+
+.tickets-titre {
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.tickets-description {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.tickets-ligne-administration {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}

@@ -277,7 +277,7 @@
       {
         "titre": "Données concernées",
         "paragraphes": [
-          "BookyDou peut traiter les informations liées au compte, à la connexion, au profil, aux collections, aux livres et aux statuts de lecture."
+          "BookyDou peut traiter les informations liées au compte, à la connexion, au profil, aux collections, aux livres, aux statuts de lecture et aux problèmes ou idées que vous nous envoyez."
         ]
       },
       {
@@ -481,7 +481,7 @@
   "administration": {
     "eyebrow": "Espace privé",
     "title": "Administration",
-    "description": "Suivez les derniers comptes et livres ajoutés à Bookydou.",
+    "description": "Suivez les tickets, les derniers comptes et les derniers livres ajoutés à Bookydou.",
     "accessDenied": "Votre compte n’est pas autorisé à accéder à cette page.",
     "loadError": "Impossible de charger l’administration.",
     "totalUsers": "Utilisateurs actifs",
@@ -497,6 +497,40 @@
     "author": "Auteur",
     "isbn": "ISBN",
     "addedDate": "Date d’ajout"
+  },
+  "tickets": {
+    "menu": "Signaler ou proposer",
+    "title": "Signaler un problème ou proposer une idée",
+    "typeLabel": "Type de message",
+    "types": {
+      "1": "Problème",
+      "2": "Idée"
+    },
+    "statuses": {
+      "1": "Nouveau",
+      "2": "En cours",
+      "3": "Terminé",
+      "4": "Refusé"
+    },
+    "titleLabel": "Titre",
+    "descriptionLabel": "Description",
+    "problemHelp": "Indiquez ce que vous faisiez et ce qui s’est passé.",
+    "pageAttached": "La page que vous consultiez sera jointe à votre message.",
+    "send": "Envoyer",
+    "sent": "Votre message a bien été envoyé.",
+    "sendError": "Impossible d’envoyer votre message. Réessayez dans un instant.",
+    "mine": "Mes messages",
+    "mineEmpty": "Vous n’avez encore rien envoyé.",
+    "loadError": "Impossible d’afficher les messages.",
+    "statusError": "Impossible de changer le statut.",
+    "adminTitle": "Tickets",
+    "adminFilter": "Tickets à afficher",
+    "adminOpen": "À traiter",
+    "adminClosed": "Clos",
+    "adminEmpty": "Aucun ticket à afficher.",
+    "adminStatus": "Statut du ticket « {{titre}} »",
+    "adminPage": "Page : {{page}}",
+    "adminTruncated": "Les {{affiches}} tickets les plus récents sont affichés, sur {{total}}."
   },
   "collections": {
     "eyebrow": "Bibliothèque",
