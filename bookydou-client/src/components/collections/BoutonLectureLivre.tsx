@@ -5,21 +5,20 @@ import { useTranslation } from 'react-i18next'
 type BoutonLectureLivreProps = {
   lu: boolean
   compact?: boolean
-  peutModifier: boolean
   onLectureChange: (lu: boolean) => void
 }
 
 // Pastille cliquable : un seul clic fait passer le livre de « Non lu » à « Lu » et inversement.
-function BoutonLectureLivre({ lu, compact = false, peutModifier, onLectureChange }: BoutonLectureLivreProps) {
+// Le statut est personnel : tout membre de la collection peut le changer, même en lecture seule.
+function BoutonLectureLivre({ lu, compact = false, onLectureChange }: BoutonLectureLivreProps) {
   const { t } = useTranslation()
   const libelle = lu ? t('collectionDetail.read') : t('collectionDetail.unread')
 
   return (
     <UnstyledButton
       className={`tableur-lecture${lu ? ' tableur-lecture-lu' : ''}${compact ? ' tableur-lecture-compacte' : ''}`}
-      disabled={!peutModifier}
       aria-pressed={lu}
-      title={peutModifier ? (lu ? t('collectionDetail.markUnread') : t('collectionDetail.markRead')) : undefined}
+      title={lu ? t('collectionDetail.markUnread') : t('collectionDetail.markRead')}
       onClick={(evenement) => {
         evenement.stopPropagation()
         onLectureChange(!lu)

@@ -67,8 +67,8 @@ public sealed class ServiceLivresCollection
         System.Security.Claims.ClaimsPrincipal utilisateurConnecte,
         CancellationToken cancellationToken)
     {
+        // Le statut de lecture est personnel : être membre de la collection suffit, quel que soit le rôle.
         var collection = await ChargerCollectionUtilisateurAsync(collectionId, utilisateurConnecte, cancellationToken);
-        await VerifierEnrichissementAsync(collectionId, utilisateurConnecte, cancellationToken);
         var livreIdsUniques = NormaliserLivreIds(livreIds);
         var elementsAModifier = collection.CollectionLivres
             .Where(element => livreIdsUniques.Contains(element.LivreId))
