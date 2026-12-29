@@ -98,11 +98,12 @@
     transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
   }
 
-  .navigation-mobile-lien:focus-visible,
   .navigation-mobile-lien-actif {
     color: var(--green-deep);
-    background: var(--accent-soft);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 16%, transparent);
+  }
+
+  .navigation-mobile-lien-actif .navigation-mobile-icone svg {
+    stroke-width: 2.5;
   }
 
   .navigation-mobile-lien:active {
@@ -152,8 +153,6 @@
 @media (max-width: 48rem) and (hover: hover) {
   .navigation-mobile-lien:hover {
     color: var(--green-deep);
-    background: var(--accent-soft);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 16%, transparent);
   }
 
   .navigation-mobile-lien-central:hover {

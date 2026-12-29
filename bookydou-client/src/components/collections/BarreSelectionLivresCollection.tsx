@@ -2,7 +2,7 @@ import { Button, Group, Text } from '@mantine/core'
 import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-type BarreSelectionLivresCollectionProps = {
+export type BarreSelectionLivresCollectionProps = {
   nombreSelectionnes: number
   peutModifier: boolean
   peutModifierFiche: boolean

@@ -229,7 +229,7 @@ function MesCollectionsView() {
                       </Link>
                     </Title>
 
-                    <Text className="espace-utilisateur-texte collection-carte-description">
+                    <Text className={`espace-utilisateur-texte collection-carte-description${collection.description ? '' : ' collection-carte-description-vide'}`}>
                       {collection.description || t('collections.noDescription')}
                     </Text>
                     <Text size="sm" className="espace-utilisateur-meta">

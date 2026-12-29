@@ -1,5 +1,4 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title, VisuallyHidden } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
 import { CircleAlert, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +14,7 @@ import IndicateurChargement from '../components/public/IndicateurChargement'
 import SelecteurAffichageLivresCollection from '../components/collections/SelecteurAffichageLivresCollection'
 import type { CollectionDetailDto, CollectionDto } from '../dto/collections/CollectionDto'
 import type { LivreDto } from '../dto/livres/LivreDto'
+import { useAffichageMobile } from '../hooks/useAffichageMobile'
 import { useModeAffichageLivres } from '../hooks/useModeAffichageLivres'
 import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
 import type { TailleTypographieTableau } from '../modeles/tableauLivresCollection'
@@ -40,7 +40,7 @@ function DetailCollectionView() {
   const { t } = useTranslation()
   const { collectionId } = useParams()
   const navigate = useNavigate()
-  const estAffichageMobile = useMediaQuery('(max-width: 48rem)')
+  const estAffichageMobile = useAffichageMobile()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
   const utilisateur = useUtilisateurConnecte()
   const collectionInitiale = obtenirCollectionEnCache(Number(collectionId))
@@ -191,6 +191,7 @@ function DetailCollectionView() {
     <MenuCollection
       collection={collection}
       collections={collections}
+      afficherChangementCollection={!estAffichageMobile}
       onPartager={() => setPartageOuvert(true)}
       onSupprimer={() => setSuppressionOuverte(true)}
       onQuitter={() => setDepartOuvert(true)}
@@ -293,7 +294,7 @@ function DetailCollectionView() {
                 ) : null}
               </>
             ) : (
-              <Paper className="espace-utilisateur-carte" radius="xl" p="xl">
+              <Paper className="espace-utilisateur-carte collection-vide" radius="xl" p="xl">
                 <Stack gap="md">
                   <Text className="espace-utilisateur-texte">{t('collectionDetail.empty')}</Text>
                   {peutModifier ? boutonAjoutLivre : null}

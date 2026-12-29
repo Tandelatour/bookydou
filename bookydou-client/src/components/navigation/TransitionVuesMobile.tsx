@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import NavigationMobile from './NavigationMobile'
 import { useFinEcranDemarrage } from '../../hooks/useFinEcranDemarrage'
 
@@ -42,6 +42,8 @@ function TransitionVuesMobile() {
     <>
       <Outlet context={{ classeTransitionVue: classeTransition, cleVue: location.key } satisfies ContexteTransitionVueMobile} />
       <NavigationMobile />
+      {/* Une collection se rouvre là où on l'avait laissée ; les autres vues s'ouvrent en haut. */}
+      <ScrollRestoration getKey={(vue) => /^\/collections\/\d+$/.test(vue.pathname) ? vue.pathname : vue.key} />
     </>
   )
 }
