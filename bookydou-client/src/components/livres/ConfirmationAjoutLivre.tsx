@@ -6,10 +6,9 @@ import { Link } from 'react-router-dom'
 type ConfirmationAjoutLivreProps = {
   collectionId: number
   message: string
-  onAnnuler?: () => void
 }
 
-function ConfirmationAjoutLivre({ collectionId, message, onAnnuler }: ConfirmationAjoutLivreProps) {
+function ConfirmationAjoutLivre({ collectionId, message }: ConfirmationAjoutLivreProps) {
   const { t } = useTranslation()
 
   return (
@@ -18,14 +17,6 @@ function ConfirmationAjoutLivre({ collectionId, message, onAnnuler }: Confirmati
       <Anchor component={Link} to={`/collections/${collectionId}`} c="forest" fw={700}>
         {t('books.viewCollection')}
       </Anchor>
-      {onAnnuler ? (
-        <>
-          {' · '}
-          <Anchor component="button" type="button" c="forest" fw={700} onClick={onAnnuler}>
-            {t('books.series.undo')}
-          </Anchor>
-        </>
-      ) : null}
     </Alert>
   )
 }
