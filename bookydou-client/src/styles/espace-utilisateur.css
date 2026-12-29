@@ -1959,6 +1959,29 @@
     bottom: calc(5.9rem + env(safe-area-inset-bottom));
   }
 
+  /* Scanner est le chemin le plus court avec un livre en main : il passe devant la recherche. */
+  .ajout-livre-bouton-scanner {
+    order: -1;
+  }
+
+  /* L'enregistrement reste sous le pouce, au-dessus de la barre basse. */
+  .ajout-livre-actions-selection {
+    position: sticky;
+    z-index: 10;
+    bottom: calc(5.9rem + env(safe-area-inset-bottom));
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 1.75rem;
+    background: var(--menu-bg);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .ajout-livre-actions-selection > .mantine-Button-root {
+    flex: 1 1 auto;
+    padding-inline: 0.75rem;
+  }
+
   /* Les propositions prennent toute la largeur du formulaire, sinon les titres sont coupés. */
   .ajout-livre-menu-suggestions {
     right: auto;

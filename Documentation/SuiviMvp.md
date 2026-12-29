@@ -46,6 +46,7 @@ Le reste a faire se concentre surtout sur :
 - [ ] Livres connus d'abord : le classement tient compte des lecteurs, notes et éditions recensés par Open Library, montre une ligne par œuvre avec une édition française de librairie, et range les résultats confidentiels derrière « Voir … résultats de plus » (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
 - [ ] Séries gardées en base trente jours pour un affichage immédiat, et séries courantes préparées d'avance en production, une par une. Migration `AjouterSeriesMemorisees` (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
 - [ ] Sur téléphone, glisser un tome vers la droite l'ajoute tout de suite, avec la possibilité d'annuler ; les cases à cocher restent (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
+- [ ] Parcours d'ajout allégé : scanner, recherche et saisie libre visibles d'emblée, puis « Vérifier et enregistrer » avec, sur téléphone, le bouton d'enregistrement toujours visible ; le titre n'est plus répété sous l'en-tête (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
 - [ ] Tolérance aux fautes, variantes de tome et affichage des suggestions sans ISBN.
 - [x] Reutilisation d'un livre existant si l'ISBN est deja connu.
 - [x] Consultation du detail d'un livre.

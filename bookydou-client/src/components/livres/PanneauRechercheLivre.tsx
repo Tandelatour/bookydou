@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
-import { Camera, PencilLine, ScanLine, Search } from 'lucide-react'
+import { Camera, ChevronDown, PencilLine, ScanLine, Search } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -68,6 +68,7 @@ function PanneauRechercheLivre({
 }: PanneauRechercheLivreProps) {
   const { t } = useTranslation()
   const [menuSuggestionsOuvert, setMenuSuggestionsOuvert] = useState(false)
+  const [autresResultatsVisibles, setAutresResultatsVisibles] = useState(false)
   const menuSuggestionsVisible = menuSuggestionsOuvert && (
     estEnCoursSuggestion ||
     livreExistantInstantane !== null ||
@@ -82,6 +83,7 @@ function PanneauRechercheLivre({
         onSubmit={(event) => {
           event.preventDefault()
           setMenuSuggestionsOuvert(false)
+          setAutresResultatsVisibles(false)
           void onRecherche()
         }}
       >
@@ -257,6 +259,16 @@ function PanneauRechercheLivre({
             </Group>
 
             <Stack gap="md">
+              <Button
+                radius="xl"
+                variant="subtle"
+                color="forest"
+                className="ajout-livre-bouton-details"
+                leftSection={<PencilLine size={18} aria-hidden="true" />}
+                onClick={onCompleterManuellement}
+              >
+                {t('books.completeManually')}
+              </Button>
               {selecteurCollection}
               <Group className="ajout-livre-actions-selection">
                 {suggestionSelectionnee.estAjoutable ? (
@@ -288,24 +300,31 @@ function PanneauRechercheLivre({
                 ) : (
                   <Text className="espace-utilisateur-meta">{t('books.manualRequiredWithoutIsbn')}</Text>
                 )}
-                <Button
-                  radius="xl"
-                  variant="light"
-                  color="forest"
-                  leftSection={<PencilLine size={18} aria-hidden="true" />}
-                  onClick={onCompleterManuellement}
-                >
-                  {t('books.completeManually')}
-                </Button>
               </Group>
             </Stack>
           </Stack>
         </Paper>
       ) : null}
 
-      {suggestions.length > 0 ? (
+      {/* Une fois le livre choisi, l'écran sert à vérifier et enregistrer : la liste se replie. */}
+      {suggestionSelectionnee && suggestions.length > 1 && !autresResultatsVisibles ? (
+        <Button
+          radius="xl"
+          variant="subtle"
+          color="forest"
+          leftSection={<ChevronDown size={16} aria-hidden="true" />}
+          onClick={() => setAutresResultatsVisibles(true)}
+        >
+          {t('books.otherResults')}
+        </Button>
+      ) : null}
+
+      {suggestions.length > 0 && (!suggestionSelectionnee || autresResultatsVisibles) ? (
         <ListeResultatsRechercheLivre
-          onChoisirSuggestion={onChoisirSuggestion}
+          onChoisirSuggestion={(suggestion) => {
+            setAutresResultatsVisibles(false)
+            onChoisirSuggestion(suggestion)
+          }}
           suggestionSelectionnee={suggestionSelectionnee}
           suggestions={suggestions}
         />

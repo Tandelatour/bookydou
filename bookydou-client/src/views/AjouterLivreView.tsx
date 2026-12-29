@@ -1,4 +1,4 @@
-import { Alert, Paper, SegmentedControl, Stack, Text } from '@mantine/core'
+import { Alert, Box, Paper, SegmentedControl, Stack, Text } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -231,11 +231,10 @@ function AjouterLivreView() {
   return (
     <MainView
       banniere={
-        <BannierePagePublique
-          sansCadre
-          titre={t('books.addTitle')}
-          description={t('books.addDescription')}
-        />
+        // Sur téléphone, l'en-tête porte déjà le titre.
+        <Box visibleFrom="sm">
+          <BannierePagePublique sansCadre titre={t('books.addTitle')} description={t('books.addDescription')} />
+        </Box>
       }
       tailleContenu="lg"
       classeContenu="page-publique-main"
@@ -247,9 +246,7 @@ function AjouterLivreView() {
 
             <SegmentedControl
               value={modeAjout}
-              onChange={(valeur) => {
-                setModeAjout(valeur as ModeAjoutLivre)
-              }}
+              onChange={(valeur) => setModeAjout(valeur as ModeAjoutLivre)}
               radius="xl"
               color="forest.9"
               className="ajout-livre-selecteur-mode"
