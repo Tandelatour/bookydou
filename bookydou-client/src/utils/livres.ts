@@ -1,4 +1,4 @@
-import type { CreerLivreApiDto, CreerLivreDto } from '../dto/livres/LivreDto'
+import type { CreerLivreApiDto, CreerLivreDto, SuggestionLivreDto } from '../dto/livres/LivreDto'
 
 export function extraireAnneePublication(datePublication: string | null | undefined): string | null {
   if (!datePublication) {
@@ -32,6 +32,21 @@ export function remplacerAnneePublication(datePublication: string, annee: number
   }
 
   return extraireAnneePublication(datePublication) === String(annee) ? datePublication : String(annee)
+}
+
+export function convertirSuggestionEnLivre(suggestion: SuggestionLivreDto): CreerLivreDto {
+  return {
+    isbn: suggestion.isbn ?? '',
+    titre: suggestion.titre,
+    auteurTexte: suggestion.auteurTexte,
+    description: suggestion.description ?? '',
+    editeur: suggestion.editeur ?? '',
+    editionNom: suggestion.editionNom ?? '',
+    tome: suggestion.tome ?? '',
+    imageUrl: suggestion.imageUrl ?? '',
+    datePublication: suggestion.datePublication ?? '',
+    note: null,
+  }
 }
 
 export function preparerLivrePourApi(donnees: CreerLivreDto): CreerLivreApiDto {

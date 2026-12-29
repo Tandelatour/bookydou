@@ -9,6 +9,8 @@ namespace Bookydou.Api.Services;
 public sealed class ServiceRechercheLivresBnf
 {
     private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(10);
+    private const int NombrePagesSerie = 3;
+    private const int NombreNoticesParPageSerie = 200;
     private static readonly XNamespace NamespaceSr = "http://www.loc.gov/zing/srw/";
     private static readonly XNamespace NamespaceDc = "http://purl.org/dc/elements/1.1/";
 
@@ -110,11 +112,47 @@ public sealed class ServiceRechercheLivresBnf
             new DiagnosticRechercheLivres("BnF", termeNettoye, null, true, donneesNotices.Count, suggestions.Count, null));
     }
 
-    private static string ConstruireUrlRecherche(string requete, int nombreNotices)
+    // Tous les tomes d'une série : la BnF les catalogue sous la forme « Série. numéro, titre du tome ».
+    // Une longue série a plusieurs éditions par tome, d'où un grand nombre de notices.
+    public async Task<ResultatRechercheBnfTexte> RechercherTomesAsync(string nomSerie, CancellationToken cancellationToken)
+    {
+        var mots = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(nomSerie).Take(8).ToArray();
+        if (mots.Length == 0)
+        {
+            mots = OutilsRechercheTexteLivres.ExtraireJetons(nomSerie);
+        }
+
+        var termeNettoye = string.Join(' ', mots);
+        if (mots.Length == 0)
+        {
+            return new ResultatRechercheBnfTexte([], new DiagnosticRechercheLivres("BnF", termeNettoye, null, true, 0, 0, null));
+        }
+
+        var requete = string.Join(" and ", mots.Select(mot => $"(bib.title all \"{mot}\" or bib.author all \"{mot}\")"));
+        var reponses = await Task.WhenAll(Enumerable.Range(0, NombrePagesSerie).Select(page =>
+            RecupererXmlAsync(
+                ConstruireUrlRecherche(requete, NombreNoticesParPageSerie, (page * NombreNoticesParPageSerie) + 1),
+                cancellationToken)));
+        var notices = reponses
+            .Where(reponse => reponse.Document is not null)
+            .SelectMany(reponse => reponse.Document!.Descendants(NamespaceSr + "recordData").Elements())
+            .ToList();
+        var suggestions = notices
+            .Where(EstLivreImprime)
+            .Select(notice => ConstruireSuggestion(notice, ChoisirIsbn(Valeurs(notice, "identifier"))))
+            .OfType<SuggestionLivreDto>()
+            .ToList();
+        var codeErreur = reponses.Select(reponse => reponse.CodeStatutHttp).FirstOrDefault(code => code.HasValue);
+        return new ResultatRechercheBnfTexte(
+            suggestions,
+            new DiagnosticRechercheLivres("BnF", termeNettoye, codeErreur, codeErreur is null, notices.Count, suggestions.Count, null));
+    }
+
+    private static string ConstruireUrlRecherche(string requete, int nombreNotices, int premiereNotice = 1)
     {
         return "https://catalogue.bnf.fr/api/SRU"
             + $"?version=1.2&operation=searchRetrieve&query={Uri.EscapeDataString($"({requete}) and bib.doctype any \"a\"")}"
-            + $"&maximumRecords={nombreNotices}&recordSchema=dublincore";
+            + $"&startRecord={premiereNotice}&maximumRecords={nombreNotices}&recordSchema=dublincore";
     }
 
     private static bool EstLivreImprime(XElement notice)
@@ -144,7 +182,7 @@ public sealed class ServiceRechercheLivresBnf
         }
 
         var titre = Valeurs(notice, "title").FirstOrDefault();
-        var auteur = Valeurs(notice, "creator").FirstOrDefault();
+        var auteur = Valeurs(notice, "creator").Concat(Valeurs(notice, "contributor")).FirstOrDefault();
 
         if (string.IsNullOrWhiteSpace(titre) || string.IsNullOrWhiteSpace(auteur))
         {

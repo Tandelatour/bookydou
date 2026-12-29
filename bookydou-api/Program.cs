@@ -112,8 +112,13 @@ builder.Services.AddScoped<ServiceFichesLivres>();
 builder.Services.AddScoped<ServiceLivresCollection>();
 builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddScoped<ServiceRechercheLivresLocale>();
+builder.Services.AddScoped<ServiceRechercheSeries>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient =>
+{
+    httpClient.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddHttpClient<ServiceRechercheSeriesOpenLibrary>(httpClient =>
 {
     httpClient.Timeout = TimeSpan.FromSeconds(15);
 });

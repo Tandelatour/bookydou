@@ -20,6 +20,7 @@ type PanneauRechercheLivreProps = {
   livreExistant: LivreDto | null
   livreExistantInstantane: LivreDto | null
   onAjouterLivreExistant: (continuer: boolean) => Promise<void>
+  onChoisirSerie: (nom: string) => void
   onChoisirSuggestion: (suggestion: SuggestionLivreDto) => void
   onCompleterManuellement: () => void
   onCreerDepuisSelection: (continuer: boolean) => Promise<void>
@@ -27,6 +28,8 @@ type PanneauRechercheLivreProps = {
   onRecherche: () => Promise<void>
   onScannerOuvertChange: (ouvert: boolean) => void
   onTermeRechercheChange: (termeRecherche: string) => void
+  panneauSeries: ReactNode
+  propositionsSeries: string[]
   scannerOuvert: boolean
   suggestionSelectionnee: SuggestionLivreDto | null
   suggestions: SuggestionLivreDto[]
@@ -45,6 +48,7 @@ function PanneauRechercheLivre({
   livreExistant,
   livreExistantInstantane,
   onAjouterLivreExistant,
+  onChoisirSerie,
   onChoisirSuggestion,
   onCompleterManuellement,
   onCreerDepuisSelection,
@@ -52,6 +56,8 @@ function PanneauRechercheLivre({
   onRecherche,
   onScannerOuvertChange,
   onTermeRechercheChange,
+  panneauSeries,
+  propositionsSeries,
   scannerOuvert,
   suggestionSelectionnee,
   suggestions,
@@ -65,6 +71,7 @@ function PanneauRechercheLivre({
   const menuSuggestionsVisible = menuSuggestionsOuvert && (
     estEnCoursSuggestion ||
     livreExistantInstantane !== null ||
+    propositionsSeries.length > 0 ||
     suggestionsInstantanees.length > 0
   )
 
@@ -100,6 +107,11 @@ function PanneauRechercheLivre({
             estEnCoursRecherche={estEnCoursSuggestion}
             estVisible={menuSuggestionsVisible}
             livreExistant={livreExistantInstantane}
+            onChoisirSerie={(nom) => {
+              setMenuSuggestionsOuvert(false)
+              onChoisirSerie(nom)
+            }}
+            propositionsSeries={propositionsSeries}
             onChoisirSuggestion={(suggestion) => {
               setMenuSuggestionsOuvert(false)
               onChoisirSuggestion(suggestion)
@@ -146,6 +158,8 @@ function PanneauRechercheLivre({
           }}
         />
       </Suspense>
+
+      {panneauSeries}
 
       {livreExistant ? (
         <Paper className="espace-utilisateur-carte espace-utilisateur-carte-secondaire" radius="xl" p="lg">
