@@ -1827,6 +1827,14 @@
   line-height: 1.4;
 }
 
+.serie-livres-numeros-absents {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
 .serie-livres-tout-cocher {
   flex: 0 0 auto;
 }

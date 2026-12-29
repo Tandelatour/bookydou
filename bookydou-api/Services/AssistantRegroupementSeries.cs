@@ -8,34 +8,93 @@ internal static class AssistantRegroupementSeries
 {
     private const int NombreMinimumTomes = 2;
     private const int NombreMaximumSeries = 12;
-    private const int RapportMaximumTomesManquants = 4;
+    private const int NombreMaximumMotsAuteurs = 4;
 
+    private static readonly string[] MotsHorsSerie = ["integrale", "coffret", "poster"];
     private static readonly char[] SeparateursTitre = [',', ':', '!', '-', '–'];
 
-    public static IReadOnlyList<SerieRegroupee> Regrouper(IEnumerable<EditionCatalogue> catalogue, string terme)
+    public static IReadOnlyList<SerieRegroupee> Regrouper(IReadOnlyList<EditionCatalogue> catalogue, string terme)
     {
-        var jetonsTerme = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(terme);
+        var jetonsTerme = ExtraireJetonsTerme(terme);
         var cleTerme = AssistantTitreSerie.ConstruireCle(terme);
-        if (jetonsTerme.Length == 0)
-        {
-            jetonsTerme = OutilsRechercheTexteLivres.ExtraireJetons(terme);
-        }
-
-        var editions = catalogue
-            .Where(edition => EstEnFrancais(edition.Livre))
-            .Select(edition => ConstruireEdition(edition, terme))
-            .OfType<EditionTome>()
-            .Where(edition => CorrespondAuTerme(edition, jetonsTerme))
+        var editions = ConstruireEditions(catalogue, terme).Where(edition => CorrespondAuTerme(edition, jetonsTerme)).ToList();
+        var livresSansNumero = catalogue
+            .Where(edition => edition.Position is null && edition.Notice is null && EstEnFrancais(edition.Livre))
+            .Select(edition => edition.Livre)
+            .Where(livre => AssistantTitreSerie.Analyser(livre.Titre) is null)
             .ToList();
 
-        return RattacherTitresInverses(HarmoniserNumerotation(editions, cleTerme), cleTerme)
+        var groupes = RattacherTitresInverses(HarmoniserNumerotation(editions, cleTerme), cleTerme)
             .GroupBy(edition => edition.CleSerie)
-            .Select(groupe => ConstruireSerie(groupe.Key, groupe.ToList()))
-            .Where(serie => serie.Tomes.Count >= NombreMinimumTomes)
+            .SelectMany(groupe => AssistantCoherenceSeries.SeparerParAuteur(groupe.ToList())
+                .Where((homogene, index) => index == 0 || CompterTomes(homogene) > NombreMinimumTomes))
+            .OrderByDescending(groupe => groupe[0].CleSerie == cleTerme)
+            .ThenByDescending(CompterTomes);
+        var noms = new HashSet<string>();
+        var series = AssistantCoherenceSeries.Fusionner(groupes)
+            .Where(groupe => CompterTomes(groupe) >= NombreMinimumTomes)
+            .Select(groupe => ConstruireSerie(
+                AssistantCoherenceSeries.AttribuerIsbns(AssistantCoherenceSeries.RattacherSansNumero(groupe, livresSansNumero)),
+                noms))
+            // Des réimpressions étrangères d'ouvrages anciens portent souvent un numéro : elles n'intéressent personne ici.
+            .Where(serie => serie.Cle == cleTerme || serie.Tomes.Any(tome => tome.Isbns.Count == 0 || tome.Isbns.Any(EstIsbnFrancais)))
             .OrderByDescending(serie => serie.Cle == cleTerme)
             .ThenByDescending(serie => serie.Tomes.Count)
-            .Take(NombreMaximumSeries)
             .ToList();
+        return AssistantCoherenceSeries.RetirerReeditions(series).Take(NombreMaximumSeries).ToList();
+    }
+
+    private static int CompterTomes(List<EditionTome> editions) => editions.Select(edition => edition.Numero).Distinct().Count();
+
+    // Mots des noms des principaux auteurs de la série cherchée, pour préciser les recherches suivantes.
+    public static string[] TrouverAuteurs(IReadOnlyList<EditionCatalogue> catalogue, string terme)
+    {
+        var cleTerme = AssistantTitreSerie.ConstruireCle(terme);
+        var editions = ConstruireEditions(catalogue, terme).Where(edition => edition.CleSerie == cleTerme).ToList();
+        return AssistantCoherenceSeries.TrouverAuteursPrincipaux(editions).Take(NombreMaximumMotsAuteurs).ToArray();
+    }
+
+    public static bool EvoqueUneSerie(IReadOnlyList<EditionCatalogue> catalogue, string terme)
+    {
+        var jetonsTerme = ExtraireJetonsTerme(terme);
+        return ConstruireEditions(catalogue, terme).Any(edition => CorrespondAuTerme(edition, jetonsTerme));
+    }
+
+    // « Léonard le génie » : tout le nom de la série est dans la recherche, le reste est dans le titre du tome ou l'auteur.
+    public static string? DevinerNomSerie(IReadOnlyList<EditionCatalogue> catalogue, string terme)
+    {
+        var jetonsTerme = ExtraireJetonsTerme(terme);
+        var editions = ConstruireEditions(catalogue, terme).Where(edition => edition.Origine != OrigineNumero.Position).ToList();
+        if (editions.Any(edition => edition.CleSerie == AssistantTitreSerie.ConstruireCle(terme)))
+        {
+            return null;
+        }
+
+        var nom = PlusFrequent(editions
+            .Where(edition =>
+            {
+                var jetonsSerie = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(edition.Serie);
+                var jetonsReste = OutilsRechercheTexteLivres.ExtraireJetons($"{edition.TitreTome} {edition.Livre.AuteurTexte}");
+                return jetonsSerie.Length > 0
+                    && jetonsSerie.All(jeton => Contient(jetonsTerme, jeton))
+                    && jetonsTerme.All(jeton => Contient(jetonsSerie, jeton) || Contient(jetonsReste, jeton));
+            })
+            .Select(edition => edition.CleSerie));
+        return nom is null ? null : AssistantNomsSeries.TrouverNom(nom) ?? nom;
+    }
+
+    private static string[] ExtraireJetonsTerme(string terme)
+    {
+        var jetons = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(terme);
+        return jetons.Length > 0 ? jetons : OutilsRechercheTexteLivres.ExtraireJetons(terme);
+    }
+
+    private static IEnumerable<EditionTome> ConstruireEditions(IReadOnlyList<EditionCatalogue> catalogue, string terme)
+    {
+        return catalogue
+            .Where(edition => EstEnFrancais(edition.Livre))
+            .Select(edition => ConstruireEdition(edition, terme))
+            .OfType<EditionTome>();
     }
 
     private static bool EstEnFrancais(SuggestionLivreDto livre)
@@ -48,16 +107,16 @@ internal static class AssistantRegroupementSeries
 
     private static EditionTome? ConstruireEdition(EditionCatalogue edition, string terme)
     {
-        var analyse = AssistantTitreSerie.Analyser(edition.Livre.Titre);
+        var analyse = edition.Notice ?? AssistantTitreSerie.Analyser(edition.Livre.Titre);
         if (edition.Position is int position)
         {
-            // Un recueil porte la place de son premier tome : ce n'est pas le tome lui-même.
-            if (OutilsRechercheTexteLivres.NormaliserTexte(edition.Livre.Titre).Contains("integrale", StringComparison.Ordinal))
+            // Un recueil ou un produit dérivé porte la place d'un tome : ce n'est pas le tome lui-même.
+            if (OutilsRechercheTexteLivres.ExtraireJetons(edition.Livre.Titre).Any(MotsHorsSerie.Contains))
             {
                 return null;
             }
 
-            var titre = analyse is null ? edition.Livre.Titre : analyse.TitreTome;
+            var titre = analyse is null ? AssistantTitreSerie.RetirerNomSerie(edition.Livre.Titre, terme) : analyse.TitreTome;
             var estSeulementLaSerie = AssistantTitreSerie.ConstruireCle(titre) == AssistantTitreSerie.ConstruireCle(terme) && position > 1;
             return new EditionTome(edition.Livre, terme, position, estSeulementLaSerie ? null : titre, OrigineNumero.Position);
         }
@@ -69,7 +128,7 @@ internal static class AssistantRegroupementSeries
                 RetirerEditeur(analyse.Serie, edition.Livre.Editeur),
                 analyse.Numero,
                 analyse.TitreTome,
-                analyse.EstExplicite ? OrigineNumero.TitreExplicite : OrigineNumero.Titre);
+                edition.Notice is not null ? OrigineNumero.Notice : analyse.EstExplicite ? OrigineNumero.TitreExplicite : OrigineNumero.Titre);
     }
 
     // « Les Schtroumpfs Lombard - Tome 31 », publié par « Le Lombard ».
@@ -153,55 +212,49 @@ internal static class AssistantRegroupementSeries
             || (recherche.Length >= 5 && jeton.Length >= 5 && OutilsRechercheTexteLivres.DistanceEdition(recherche, jeton) <= 1));
     }
 
-    private static SerieRegroupee ConstruireSerie(string cle, List<EditionTome> editions)
+    private static SerieRegroupee ConstruireSerie(List<EditionTome> editions, HashSet<string> nomsUtilises)
     {
+        var cle = editions[0].CleSerie;
         var nom = AssistantNomsSeries.TrouverNom(cle) ?? PlusFrequent(editions.Select(edition => edition.Serie))!;
-        var editeurPrincipal = PlusFrequent(editions.Select(edition => edition.Livre.Editeur));
+        // L'éditeur qui publie le plus de tomes est celui de la série ; les autres publient des adaptations ou des rééditions.
+        var tomesParEditeur = editions
+            .GroupBy(edition => AssistantCoherenceSeries.NormaliserEditeur(edition.Livre.Editeur))
+            .Where(groupe => groupe.Key.Length > 0)
+            .ToDictionary(groupe => groupe.Key, groupe => CompterTomes(groupe.ToList()));
         var tomes = editions
             .GroupBy(edition => edition.Numero)
             .OrderBy(groupe => groupe.Key)
-            .Select(groupe => ConstruireTome(nom, groupe.Key, groupe.ToList(), editeurPrincipal))
+            .Select(groupe => ConstruireTome(nom, groupe.Key, groupe.ToList(), tomesParEditeur))
             .ToList();
-        return new SerieRegroupee(cle, nom, CompleterTomesManquants(nom, tomes, PlusFrequent(editions.Select(edition => edition.Livre.AuteurTexte))!));
+        // Deux séries du même nom se distinguent par leur auteur.
+        var nomAffiche = nomsUtilises.Add(nom) ? nom : $"{nom} ({PlusFrequent(editions.Select(edition => edition.Livre.AuteurTexte))})";
+        return new SerieRegroupee(cle, nomAffiche, tomes);
     }
 
-    // Aucun catalogue n'est complet : un numéro absent au milieu de la série est proposé quand même, sans détails.
-    private static List<TomeRegroupe> CompleterTomesManquants(string nomSerie, List<TomeRegroupe> tomes, string auteur)
+    private static TomeRegroupe ConstruireTome(string nomSerie, int numero, List<EditionTome> editions, Dictionary<string, int> tomesParEditeur)
     {
-        var dernier = tomes[^1].Numero;
-        if (tomes.Count < 3 || dernier > tomes.Count * RapportMaximumTomesManquants)
-        {
-            return tomes;
-        }
+        int ImportanceEditeur(EditionTome edition) =>
+            tomesParEditeur.GetValueOrDefault(AssistantCoherenceSeries.NormaliserEditeur(edition.Livre.Editeur));
 
-        var numeros = tomes.Select(tome => tome.Numero).ToHashSet();
-        var manquants = Enumerable.Range(1, dernier)
-            .Where(numero => !numeros.Contains(numero))
-            .Select(numero => new TomeRegroupe(
-                numero,
-                null,
-                new SuggestionLivreDto { Titre = $"{nomSerie}, tome {numero}", AuteurTexte = Limiter(auteur), Tome = $"Tome {numero}" },
-                new HashSet<string>(),
-                new HashSet<string>()));
-        return tomes.Concat(manquants).OrderBy(tome => tome.Numero).ToList();
-    }
-
-    private static TomeRegroupe ConstruireTome(string nomSerie, int numero, List<EditionTome> editions, string? editeurPrincipal)
-    {
-        var retenue = editions
+        // Le titre vient de l'éditeur de la série, et de la majorité de ses éditions : une notice mal numérotée
+        // ou une adaptation du même nom ne change pas le tome.
+        var fiables = editions.Where(edition => edition.Origine != OrigineNumero.TitreInverse && edition.TitreTome is not null).ToList();
+        var meilleurEditeur = fiables.Count == 0 ? 0 : fiables.Max(ImportanceEditeur);
+        var estConfirme = fiables.Count(edition => edition.Origine == OrigineNumero.Notice && ImportanceEditeur(edition) == meilleurEditeur) > 1;
+        var titreTome = (estConfirme ? null : fiables.Where(edition => edition.Origine == OrigineNumero.Position).Select(edition => edition.TitreTome).FirstOrDefault())
+            ?? PlusFrequent(fiables.Where(edition => ImportanceEditeur(edition) == meilleurEditeur).Select(edition => edition.TitreTome))
+            ?? PlusFrequent(editions.Select(edition => edition.TitreTome));
+        var memeTome = editions.Where(edition => EstMemeTitre(edition.TitreTome, titreTome)).ToList();
+        var retenue = memeTome
             .OrderBy(edition => edition.Origine == OrigineNumero.TitreInverse)
             .ThenByDescending(edition => edition.Origine == OrigineNumero.Position)
             .ThenByDescending(edition => EstIsbnFrancais(edition.Livre.Isbn))
             .ThenByDescending(edition => edition.Livre.Isbn is not null)
-            .ThenByDescending(edition => string.Equals(edition.Livre.Editeur, editeurPrincipal, StringComparison.OrdinalIgnoreCase))
-            .ThenByDescending(edition => edition.TitreTome is not null)
+            .ThenByDescending(ImportanceEditeur)
             .ThenByDescending(edition => edition.Livre.DatePublication ?? DateTime.MinValue)
             .First();
-        var titreTome = retenue.TitreTome ?? PlusFrequent(editions.Select(edition => edition.TitreTome));
-        var isbns = editions.Select(edition => edition.Livre.Isbn).OfType<string>().Select(ValidationIsbn.Normaliser).ToHashSet();
-        var titres = editions.Select(edition => OutilsRechercheTexteLivres.NormaliserCompact(edition.TitreTome))
-            .Where(titre => titre.Length > 0)
-            .ToHashSet();
+        var isbns = memeTome.Select(edition => edition.Livre.Isbn).OfType<string>().ToHashSet();
+        var titres = memeTome.Select(edition => OutilsRechercheTexteLivres.NormaliserCompact(edition.TitreTome)).Where(valeur => valeur.Length > 0).ToHashSet();
         var titre = titreTome is null ? $"{nomSerie}, tome {numero}" : $"{nomSerie}, tome {numero} : {titreTome}";
 
         var livre = new SuggestionLivreDto
@@ -209,14 +262,24 @@ internal static class AssistantRegroupementSeries
             Isbn = retenue.Livre.Isbn,
             Titre = Limiter(titre),
             AuteurTexte = Limiter(retenue.Livre.AuteurTexte),
-            Description = PremiereValeur(retenue, editions, edition => edition.Description),
+            Description = PremiereValeur(retenue, memeTome, edition => edition.Description),
             Editeur = retenue.Livre.Editeur is null ? null : Limiter(retenue.Livre.Editeur),
             Tome = $"Tome {numero}",
-            ImageUrl = PremiereValeur(retenue, editions, edition => edition.ImageUrl) ?? ConstruireUrlCouverture(retenue.Livre.Isbn),
+            ImageUrl = PremiereValeur(retenue, memeTome, edition => edition.ImageUrl) ?? ConstruireUrlCouverture(retenue.Livre.Isbn),
             DatePublication = retenue.Livre.DatePublication,
             Langue = retenue.Livre.Langue,
         };
         return new TomeRegroupe(numero, titreTome, livre, isbns, titres);
+    }
+
+    // « C'est un quoi, déjà ? » et « Léonard, c'est un quoi, déjà ? » sont le même titre.
+    private static bool EstMemeTitre(string? titre, string? titreReference)
+    {
+        var compact = OutilsRechercheTexteLivres.NormaliserCompact(titre);
+        var reference = OutilsRechercheTexteLivres.NormaliserCompact(titreReference);
+        return compact.Length == 0 || reference.Length == 0
+            || compact.Contains(reference, StringComparison.Ordinal)
+            || reference.Contains(compact, StringComparison.Ordinal);
     }
 
     // La couverture ou le résumé d'une autre édition du même tome vaut mieux que rien.
@@ -246,24 +309,26 @@ internal static class AssistantRegroupementSeries
             .Where(valeur => !string.IsNullOrWhiteSpace(valeur))
             .GroupBy(valeur => valeur)
             .OrderByDescending(groupe => groupe.Count())
+            .ThenByDescending(groupe => groupe.Key!.Length)
             .Select(groupe => groupe.Key)
             .FirstOrDefault();
     }
 
     private static string Limiter(string valeur) => valeur.Length <= 255 ? valeur : valeur[..255];
+}
 
-    private enum OrigineNumero
-    {
-        Position,
-        TitreExplicite,
-        Titre,
-        TitreInverse,
-    }
+internal enum OrigineNumero
+{
+    Position,
+    Notice,
+    TitreExplicite,
+    Titre,
+    TitreInverse,
+}
 
-    private sealed record EditionTome(SuggestionLivreDto Livre, string Serie, int Numero, string? TitreTome, OrigineNumero Origine)
-    {
-        public string CleSerie => AssistantTitreSerie.ConstruireCle(Serie);
-    }
+internal sealed record EditionTome(SuggestionLivreDto Livre, string Serie, int Numero, string? TitreTome, OrigineNumero Origine)
+{
+    public string CleSerie { get; } = AssistantTitreSerie.ConstruireCle(Serie);
 }
 
 internal sealed record SerieRegroupee(string Cle, string Nom, IReadOnlyList<TomeRegroupe> Tomes);

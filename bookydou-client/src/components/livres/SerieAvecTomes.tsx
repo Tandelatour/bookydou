@@ -14,11 +14,27 @@ type SerieAvecTomesProps = {
   serie: SerieLivresDto
 }
 
+const NOMBRE_MAX_NUMEROS_AFFICHES = 12
+
+// Trous dans la numérotation : signalés, mais jamais présentés comme de vrais livres.
+function trouverNumerosAbsents(tomes: TomeSerieDto[]): number[] {
+  const numeros = new Set(tomes.map((tome) => tome.numero))
+  const dernier = Math.max(0, ...numeros)
+  const absents: number[] = []
+  for (let numero = 1; numero < dernier && absents.length <= NOMBRE_MAX_NUMEROS_AFFICHES; numero += 1) {
+    if (!numeros.has(numero)) {
+      absents.push(numero)
+    }
+  }
+  return absents
+}
+
 function SerieAvecTomes({ clesCochees, estOuverteInitialement, onCocherTomes, serie }: SerieAvecTomesProps) {
   const { t } = useTranslation()
   const [estOuverte, setEstOuverte] = useState(estOuverteInitialement)
   const identifiantListe = useId()
   const tomesManquants = serie.tomes.filter((tome) => tome.livreIdDansCollection === null)
+  const numerosAbsents = trouverNumerosAbsents(serie.tomes)
   const nombrePresents = serie.tomes.length - tomesManquants.length
   const tousCoches = tomesManquants.length > 0
     && tomesManquants.every((tome) => clesCochees.has(construireCleTome(serie, tome)))
@@ -84,6 +100,11 @@ function SerieAvecTomes({ clesCochees, estOuverteInitialement, onCocherTomes, se
             )
           })}
         </ul>
+      ) : null}
+      {estOuverte && numerosAbsents.length > 0 && numerosAbsents.length <= NOMBRE_MAX_NUMEROS_AFFICHES ? (
+        <p className="serie-livres-numeros-absents">
+          {t('books.series.missingNumbers', { count: numerosAbsents.length, numeros: numerosAbsents.join(', ') })}
+        </p>
       ) : null}
     </Paper>
   )

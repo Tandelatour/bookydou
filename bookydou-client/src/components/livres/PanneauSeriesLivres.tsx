@@ -35,6 +35,11 @@ function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteu
         {recherche.termeCorrige ? (
           <Text className="espace-utilisateur-meta">{t('books.series.corrected', { nom: recherche.termeCorrige })}</Text>
         ) : null}
+        {recherche.estPartiel ? (
+          <Text className="espace-utilisateur-meta" role="status">
+            {t(recherche.estEnCoursComplement ? 'books.series.completing' : 'books.series.partial')}
+          </Text>
+        ) : null}
       </div>
 
       {selecteurCollection}

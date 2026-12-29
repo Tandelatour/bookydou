@@ -10,7 +10,7 @@ internal static class AssistantTitreSerie
 
     // « Série, tome 3 : Titre », « Série (Tome 3) - Titre », « Série T3 ».
     private static readonly Regex ExpressionTomeExplicite = new(
-        @"^(?<serie>.+?)[\s.,:;(\[\-–—]+(?i:tome|volume|vol\.?|t\.?|livre|n°|#)\s*(?<numero>\d{1,3}|[IVXL]{1,7})[\])]*(?:\s*[,.:;/\-–—]+\s*(?<titre>.+)|\s*)$",
+        @"^(?<serie>.+?)[\s.,:;(\[\-–—]+(?i:tome|volume|vol\.?|t\.?|livre|num[ée]ro|n°|#)\s*(?<numero>\d{1,3}|[IVXL]{1,7})[\])]*(?:\s*[,.:;/\-–—]+\s*(?<titre>.+)|\s*)$",
         RegexOptions.Compiled | RegexOptions.NonBacktracking,
         DelaiMax);
 
@@ -43,7 +43,7 @@ internal static class AssistantTitreSerie
         DelaiMax);
 
     private static readonly Regex ExpressionMotTomeFinal = new(
-        @"\s+(?:tomes?|volumes?|vol\.?|t\.?|livre|n°)\s*$",
+        @"\s+(?:tomes?|volumes?|vol\.?|t\.?|livre|num[ée]ro|n°)\s*$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking,
         DelaiMax);
 
@@ -90,6 +90,18 @@ internal static class AssistantTitreSerie
         return jetons.Length > 0
             ? string.Join(' ', jetons)
             : OutilsRechercheTexteLivres.NormaliserTexte(nom);
+    }
+
+    // « Les Aventures de Tintin : Le Lotus bleu (Tintin) » → « Le Lotus bleu ».
+    public static string RetirerNomSerie(string titre, string serie)
+    {
+        var cle = ConstruireCle(serie);
+        bool EstLaSerie(string partie) => ConstruireCle(partie) is var clePartie
+            && (clePartie == cle || clePartie == $"aventures {cle}" || clePartie == $"aventure {cle}");
+        var parties = ExpressionParentheseFinale.Replace(titre, string.Empty)
+            .Split([" : ", ": "], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var utiles = parties.Where(partie => !EstLaSerie(partie)).ToArray();
+        return utiles.Length == 0 ? titre : string.Join(" : ", utiles);
     }
 
     // « one piece tome 12 » cherche la série entière.

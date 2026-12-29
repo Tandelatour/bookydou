@@ -24,6 +24,7 @@ export function useRechercheSeries(
   const [propositions, setPropositions] = useState<string[]>([])
   const [clesCochees, setClesCochees] = useState<ReadonlySet<string>>(new Set())
   const [estEnCoursRecherche, setEstEnCoursRecherche] = useState(false)
+  const [estEnCoursComplement, setEstEnCoursComplement] = useState(false)
   const [estEnCoursAjout, setEstEnCoursAjout] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
   const identifiantRechercheRef = useRef(0)
@@ -35,6 +36,7 @@ export function useRechercheSeries(
     setResultat(null)
     setClesCochees(new Set())
     setEstEnCoursRecherche(false)
+    setEstEnCoursComplement(false)
     setMessageErreur(null)
   }
 
@@ -55,6 +57,9 @@ export function useRechercheSeries(
       if (identifiantRechercheRef.current === identifiant) {
         rechercheCouranteRef.current = { terme: termeNettoye, collectionId: collectionIdCible }
         setResultat(resultatRecherche)
+        if (resultatRecherche.estPartiel) {
+          void completerRecherche(termeNettoye, identifiant)
+        }
       }
     }
     catch {
@@ -63,6 +68,26 @@ export function useRechercheSeries(
     finally {
       if (identifiantRechercheRef.current === identifiant) {
         setEstEnCoursRecherche(false)
+      }
+    }
+  }
+
+  // Un catalogue lent n'a pas répondu à temps : les tomes trouvés sont déjà affichés, une seconde demande ajoute les autres.
+  async function completerRecherche(terme: string, identifiant: number) {
+    setEstEnCoursComplement(true)
+    try {
+      const collectionIdCourante = rechercheCouranteRef.current?.collectionId ?? null
+      const resultatComplet = await rechercherSeries({ terme, collectionId: collectionIdCourante })
+      if (identifiantRechercheRef.current === identifiant && rechercheCouranteRef.current?.collectionId === collectionIdCourante) {
+        setResultat(resultatComplet)
+      }
+    }
+    catch {
+      // Les premiers résultats restent affichés, avec la mention qu'ils sont peut-être incomplets.
+    }
+    finally {
+      if (identifiantRechercheRef.current === identifiant) {
+        setEstEnCoursComplement(false)
       }
     }
   }
@@ -184,6 +209,8 @@ export function useRechercheSeries(
 
   return {
     series,
+    estPartiel: resultat?.estPartiel ?? false,
+    estEnCoursComplement,
     termeCorrige: resultat?.termeCorrige ?? null,
     propositions,
     clesCochees,

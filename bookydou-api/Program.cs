@@ -114,18 +114,17 @@ builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddScoped<ServiceRechercheLivresLocale>();
 builder.Services.AddScoped<ServiceRechercheSeries>();
 builder.Services.AddMemoryCache();
-builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient =>
+// La BnF refuse les demandes dont le logiciel ne se présente pas, et Open Library les limite davantage.
+static void ConfigurerClientCatalogue(HttpClient httpClient, int delaiSecondes)
 {
-    httpClient.Timeout = TimeSpan.FromSeconds(15);
-});
-builder.Services.AddHttpClient<ServiceRechercheSeriesOpenLibrary>(httpClient =>
-{
-    httpClient.Timeout = TimeSpan.FromSeconds(15);
-});
-builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient =>
-{
-    httpClient.Timeout = TimeSpan.FromSeconds(15);
-});
+    httpClient.Timeout = TimeSpan.FromSeconds(delaiSecondes);
+    httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("BibliothequePersonnelle/1.0");
+}
+
+builder.Services.AddHttpClient<ServiceRechercheLivresBnf>(httpClient => ConfigurerClientCatalogue(httpClient, 15));
+builder.Services.AddHttpClient<ServiceRechercheSeriesBnf>(httpClient => ConfigurerClientCatalogue(httpClient, 20));
+builder.Services.AddHttpClient<ServiceRechercheSeriesOpenLibrary>(httpClient => ConfigurerClientCatalogue(httpClient, 15));
+builder.Services.AddHttpClient<ServiceRechercheLivresExterne>(httpClient => ConfigurerClientCatalogue(httpClient, 15));
 builder.Services.Configure<BaseDeDonneesOptions>(
     builder.Configuration.GetSection(BaseDeDonneesOptions.NomSection));
 builder.Services.Configure<FournisseurLivresOptions>(
