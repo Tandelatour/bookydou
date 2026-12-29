@@ -28,6 +28,20 @@ public static class ValidationIsbn
             .ToUpperInvariant();
     }
 
+    // Les deux écritures d'un même ISBN valide deviennent identiques : « 2-8036-1700-5 » → « 9782803617005 ».
+    public static string ConvertirEn13(string isbn)
+    {
+        var isbnNormalise = Normaliser(isbn);
+        if (isbnNormalise.Length != 10)
+        {
+            return isbnNormalise;
+        }
+
+        var debut = $"978{isbnNormalise[..9]}";
+        var somme = debut.Select((chiffre, index) => (chiffre - '0') * (index % 2 == 0 ? 1 : 3)).Sum();
+        return $"{debut}{(10 - (somme % 10)) % 10}";
+    }
+
     private static bool EstIsbn10Valide(string isbn)
     {
         if (!isbn.Take(9).All(char.IsDigit))

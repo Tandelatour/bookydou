@@ -19,5 +19,6 @@ export type RechercheSeriesDto = {
 
 export type ResultatRechercheSeriesDto = {
   termeCorrige: string | null
+  estPartiel: boolean
   series: SerieLivresDto[]
 }

@@ -24,7 +24,7 @@ public sealed class ServiceRechercheSeriesOpenLibrary
         _httpClient = httpClient;
     }
 
-    internal async Task<ResultatTomesOpenLibrary> RechercherTomesAsync(string nomSerie, CancellationToken cancellationToken)
+    internal async Task<ResultatTomes> RechercherTomesAsync(string nomSerie, CancellationToken cancellationToken)
     {
         var nom = OutilsRechercheTexteLivres.NormaliserTexte(nomSerie);
         // Beaucoup de BD n'ont pas de langue renseignée : elles sont demandées à part.
@@ -45,9 +45,19 @@ public sealed class ServiceRechercheSeriesOpenLibrary
             estComplet &= complement is not null;
         }
 
-        return new ResultatTomesOpenLibrary(
+        return new ResultatTomes(
             oeuvres.Select(oeuvre => ConstruireEdition(oeuvre, serieOriginale)).OfType<EditionCatalogue>().ToList(),
             estComplet);
+    }
+
+    // Un nom de série courant ramène trop de livres étrangers à la série : l'auteur permet de retrouver les tomes oubliés.
+    internal async Task<ResultatTomes> RechercherParAuteursAsync(string nomSerie, string[] auteurs, CancellationToken cancellationToken)
+    {
+        var nom = OutilsRechercheTexteLivres.NormaliserTexte(nomSerie);
+        var oeuvres = await InterrogerAsync($"title:({nom}) author:({string.Join(" OR ", auteurs)})", 1, cancellationToken);
+        return new ResultatTomes(
+            (oeuvres ?? []).Select(oeuvre => ConstruireEdition(oeuvre, null)).OfType<EditionCatalogue>().ToList(),
+            oeuvres is not null);
     }
 
     // La série la plus représentée parmi les œuvres dont le titre français ou la série correspond à la recherche.
@@ -79,6 +89,7 @@ public sealed class ServiceRechercheSeriesOpenLibrary
         var isbn = edition.Isbn?.Select(ValidationIsbn.Normaliser)
             .Where(ValidationIsbn.EstValide)
             .OrderByDescending(valeur => valeur.Length)
+            .Select(ValidationIsbn.ConvertirEn13)
             .FirstOrDefault();
         var livre = new SuggestionLivreDto
         {
@@ -159,7 +170,8 @@ public sealed class ServiceRechercheSeriesOpenLibrary
         [property: JsonPropertyName("publish_date")] List<string>? PublishDate);
 }
 
-internal sealed record ResultatTomesOpenLibrary(IReadOnlyList<EditionCatalogue> Editions, bool EstComplet);
+internal sealed record ResultatTomes(IReadOnlyList<EditionCatalogue> Editions, bool EstComplet);
 
-// Position : place dans la série cherchée quand la source la connaît ; sinon elle est lue dans le titre.
-internal sealed record EditionCatalogue(SuggestionLivreDto Livre, int? Position = null);
+// Position : place dans la série cherchée quand la source la connaît. Notice : série et numéro donnés par le catalogue.
+// Sans l'un ni l'autre, le numéro est lu dans le titre.
+internal sealed record EditionCatalogue(SuggestionLivreDto Livre, int? Position = null, TitreSerie? Notice = null);
