@@ -184,11 +184,15 @@ function AjouterLivreView() {
     await Promise.all([recherche.lancerRecherche(terme), rechercheSeries.lancerRecherche(terme)])
   }
 
-  async function ajouterTomesCoches() {
+  async function validerSelectionTomes() {
     setLivreAjoute(null)
-    const ajout = await rechercheSeries.ajouterTomesCoches()
-    if (ajout) {
-      setLivreAjoute({ message: t('books.series.added', { count: ajout.nombre }), collectionId: ajout.collectionId })
+    const bilan = await rechercheSeries.validerSelection()
+    if (bilan) {
+      const message = [
+        bilan.nombreAjoutes > 0 ? t('books.series.added', { count: bilan.nombreAjoutes }) : null,
+        bilan.nombreRetires > 0 ? t('books.series.removed', { count: bilan.nombreRetires }) : null,
+      ].filter(Boolean).join(' ')
+      setLivreAjoute({ message, collectionId: bilan.collectionId })
     }
   }
 
@@ -271,8 +275,8 @@ function AjouterLivreView() {
                 panneauSeries={(
                   <PanneauSeriesLivres
                     confirmationAjout={confirmationAjout}
-                    onAjouter={() => {
-                      void ajouterTomesCoches()
+                    onValider={() => {
+                      void validerSelectionTomes()
                     }}
                     recherche={rechercheSeries}
                     selecteurCollection={aucuneFicheChoisie ? selecteurCollection : null}

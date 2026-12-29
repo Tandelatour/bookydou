@@ -10,7 +10,9 @@ type SerieAvecTomesProps = {
   clesCochees: ReadonlySet<string>
   estOuverteInitialement: boolean
   estPartielle: boolean
+  livreIdsARetirer: ReadonlySet<number>
   onCocherTomes: (serie: SerieLivresDto, tomes: TomeSerieDto[], cocher: boolean) => void
+  peutRetirer: boolean
   serie: SerieLivresDto
 }
 
@@ -33,7 +35,9 @@ function SerieAvecTomes({
   clesCochees,
   estOuverteInitialement,
   estPartielle,
+  livreIdsARetirer,
   onCocherTomes,
+  peutRetirer,
   serie,
 }: SerieAvecTomesProps) {
   const { t } = useTranslation()
@@ -80,6 +84,9 @@ function SerieAvecTomes({
       {estOuverte && tomesManquants.length > 0 ? (
         <p className="serie-livres-astuce">{t('books.series.swipeHint')}</p>
       ) : null}
+      {estOuverte && nombrePresents > 0 && peutRetirer ? (
+        <p className="serie-livres-astuce">{t('books.series.removeHint')}</p>
+      ) : null}
       {estOuverte ? (
         <ul id={identifiantListe} className="serie-livres-tomes">
           {serie.tomes.map((tome) => {
@@ -87,8 +94,10 @@ function SerieAvecTomes({
             return (
               <LigneTomeSerie
                 key={tome.numero}
+                estARetirer={tome.livreIdDansCollection !== null && livreIdsARetirer.has(tome.livreIdDansCollection)}
                 estCoche={clesCochees.has(cle)}
                 onCocher={(cocher) => onCocherTomes(serie, [tome], cocher)}
+                peutRetirer={peutRetirer}
                 tome={tome}
               />
             )

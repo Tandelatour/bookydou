@@ -1,5 +1,5 @@
 import { Alert, Button, Loader, Stack, Text } from '@mantine/core'
-import { ChevronDown, CircleAlert, Plus } from 'lucide-react'
+import { ChevronDown, CircleAlert, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,12 +10,12 @@ const NOMBRE_SERIES_INITIAL = 3
 
 type PanneauSeriesLivresProps = {
   confirmationAjout: ReactNode
-  onAjouter: () => void
+  onValider: () => void
   recherche: ReturnType<typeof useRechercheSeries>
   selecteurCollection: ReactNode
 }
 
-function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteurCollection }: PanneauSeriesLivresProps) {
+function PanneauSeriesLivres({ confirmationAjout, onValider, recherche, selecteurCollection }: PanneauSeriesLivresProps) {
   const { t } = useTranslation()
   // Les séries dérivées restent accessibles, sans encombrer celles que l'on cherche le plus souvent.
   const [nomSerieDepliee, setNomSerieDepliee] = useState<string | null>(null)
@@ -24,6 +24,18 @@ function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteu
     ? recherche.series
     : recherche.series.slice(0, NOMBRE_SERIES_INITIAL)
   const nombreSeriesMasquees = recherche.series.length - series.length
+
+  const { nombreTomesAAjouter, nombreTomesARetirer } = recherche
+  const estRetraitSeul = nombreTomesAAjouter === 0
+
+  function decrireValidation(): string {
+    if (nombreTomesARetirer === 0) {
+      return t('books.series.addAction', { count: nombreTomesAAjouter })
+    }
+    return estRetraitSeul
+      ? t('books.series.removeAction', { count: nombreTomesARetirer })
+      : t('books.series.addAndRemoveAction', { ajouts: nombreTomesAAjouter, retraits: nombreTomesARetirer })
+  }
 
   if (recherche.estEnCoursRecherche) {
     return (
@@ -61,7 +73,9 @@ function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteu
           clesCochees={recherche.clesCochees}
           estOuverteInitialement={index === 0}
           estPartielle={recherche.estPartiel}
+          livreIdsARetirer={recherche.livreIdsARetirer}
           onCocherTomes={recherche.cocherTomes}
+          peutRetirer={recherche.peutRetirer}
           serie={serie}
         />
       ))}
@@ -84,23 +98,23 @@ function PanneauSeriesLivres({ confirmationAjout, onAjouter, recherche, selecteu
         </Alert>
       ) : null}
 
-      {recherche.nombreTomesAAjouter > 0 ? (
+      {nombreTomesAAjouter + nombreTomesARetirer > 0 ? (
         <div className="series-livres-barre-ajout">
           <Button
             fullWidth
             size="md"
             radius="xl"
-            color="forest"
+            color={estRetraitSeul ? 'red' : 'forest'}
             loading={recherche.estEnCoursAjout}
-            leftSection={<Plus size={18} aria-hidden="true" />}
-            onClick={onAjouter}
+            leftSection={estRetraitSeul ? <Trash2 size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+            onClick={onValider}
           >
-            {t('books.series.addAction', { count: recherche.nombreTomesAAjouter })}
+            {decrireValidation()}
           </Button>
         </div>
       ) : null}
 
-      {recherche.nombreTomesAAjouter === 0 && confirmationAjout ? (
+      {nombreTomesAAjouter + nombreTomesARetirer === 0 && confirmationAjout ? (
         <div className="series-livres-barre-ajout">{confirmationAjout}</div>
       ) : null}
     </Stack>

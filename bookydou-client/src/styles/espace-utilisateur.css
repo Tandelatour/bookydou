@@ -1852,13 +1852,13 @@
   overflow: clip;
 }
 
-/* Fond découvert en glissant la ligne : vert à droite pour cocher, rouge à gauche pour décocher. */
+/* Fond découvert en glissant la ligne : vert à gauche pour cocher, gris à droite pour passer. */
 .serie-livres-glissement {
   position: absolute;
   inset: 0;
   display: none;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding-inline: 1.75rem;
   background: color-mix(in srgb, var(--green) 45%, var(--panel-bg-soft));
   color: #fff;
@@ -1872,13 +1872,34 @@
   background: var(--green);
 }
 
-.serie-livres-glissement.serie-livres-glissement-retrait {
-  justify-content: flex-start;
-  background: color-mix(in srgb, #a94442 45%, var(--panel-bg-soft));
+.serie-livres-glissement-passe .serie-livres-glissement {
+  background: color-mix(in srgb, var(--muted) 45%, var(--panel-bg-soft));
 }
 
-.serie-livres-glissement-pret .serie-livres-glissement-retrait {
-  background: #a94442;
+.serie-livres-glissement-pret.serie-livres-glissement-passe .serie-livres-glissement {
+  background: var(--muted);
+}
+
+/* Sur un tome déjà présent, le long glissement à gauche marque un retrait. */
+.serie-livres-ligne-presente.serie-livres-glissement-passe .serie-livres-glissement {
+  background: color-mix(in srgb, var(--mantine-color-red-8) 40%, var(--panel-bg-soft));
+}
+
+.serie-livres-ligne-presente.serie-livres-glissement-pret.serie-livres-glissement-passe .serie-livres-glissement {
+  background: var(--mantine-color-red-8);
+}
+
+.serie-livres-tome-a-retirer {
+  cursor: pointer;
+}
+
+.serie-livres-tome-a-retirer .serie-livres-tome-titre {
+  text-decoration: line-through;
+}
+
+.serie-livres-tome-a-retirer .serie-livres-tome-details {
+  color: var(--mantine-color-red-text);
+  font-weight: 700;
 }
 
 /* L'astuce ne concerne que les écrans tactiles. */
