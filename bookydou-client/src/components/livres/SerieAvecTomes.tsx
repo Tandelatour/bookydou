@@ -8,10 +8,8 @@ import LigneTomeSerie from './LigneTomeSerie'
 
 type SerieAvecTomesProps = {
   clesCochees: ReadonlySet<string>
-  clesEnAjout: ReadonlySet<string>
   estOuverteInitialement: boolean
   estPartielle: boolean
-  onAjouterTome: (serie: SerieLivresDto, tome: TomeSerieDto) => void
   onCocherTomes: (serie: SerieLivresDto, tomes: TomeSerieDto[], cocher: boolean) => void
   serie: SerieLivresDto
 }
@@ -33,10 +31,8 @@ function trouverNumerosAbsents(tomes: TomeSerieDto[]): number[] {
 
 function SerieAvecTomes({
   clesCochees,
-  clesEnAjout,
   estOuverteInitialement,
   estPartielle,
-  onAjouterTome,
   onCocherTomes,
   serie,
 }: SerieAvecTomesProps) {
@@ -92,8 +88,6 @@ function SerieAvecTomes({
               <LigneTomeSerie
                 key={tome.numero}
                 estCoche={clesCochees.has(cle)}
-                estEnAjout={clesEnAjout.has(cle)}
-                onAjouter={() => onAjouterTome(serie, tome)}
                 onCocher={(cocher) => onCocherTomes(serie, [tome], cocher)}
                 tome={tome}
               />
