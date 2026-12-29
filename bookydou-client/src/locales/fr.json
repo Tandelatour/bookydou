@@ -842,6 +842,7 @@
     }
   },
   "bookDetail": {
+    "tomeValue": "Tome {{tome}}",
     "eyebrow": "Fiche livre",
     "titleFallback": "Détail du livre",
     "loading": "Chargement du livre...",
