@@ -881,6 +881,7 @@
                   "manualEditableHint":  "You can still adjust the record before creating the book."
               },
     "bookDetail":  {
+                       "tomeValue": "Volume {{tome}}",
                        "eyebrow":  "Book details",
                        "titleFallback":  "Book details",
                        "loading":  "Loading book...",
