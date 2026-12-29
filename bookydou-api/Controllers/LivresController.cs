@@ -19,6 +19,8 @@ public sealed class LivresController : ControllerBase
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
     private readonly JournalRechercheLivres _journalRechercheLivres;
+    private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
+    private readonly ServiceFichesLivres _serviceFichesLivres;
     private readonly ServiceRechercheLivresExterne _serviceRechercheLivresExterne;
     private readonly ServiceRechercheLivresLocale _serviceRechercheLivresLocale;
 
@@ -26,12 +28,16 @@ public sealed class LivresController : ControllerBase
         BookydouDbContext contexte,
         IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
         JournalRechercheLivres journalRechercheLivres,
+        ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
+        ServiceFichesLivres serviceFichesLivres,
         ServiceRechercheLivresExterne serviceRechercheLivresExterne,
         ServiceRechercheLivresLocale serviceRechercheLivresLocale)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
         _journalRechercheLivres = journalRechercheLivres;
+        _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
+        _serviceFichesLivres = serviceFichesLivres;
         _serviceRechercheLivresExterne = serviceRechercheLivresExterne;
         _serviceRechercheLivresLocale = serviceRechercheLivresLocale;
     }
@@ -56,7 +62,7 @@ public sealed class LivresController : ControllerBase
             return NotFound(new { message = "Livre introuvable." });
         }
 
-        return Ok(LivreDto.DepuisEntite(livre));
+        return Ok(await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
     }
 
     [HttpPost]
@@ -95,15 +101,19 @@ public sealed class LivresController : ControllerBase
             Tome = demande.Tome?.Trim(),
             ImageUrl = demande.ImageUrl?.Trim(),
             DatePublication = demande.DatePublication,
-            Note = demande.Note,
             DateCreation = DateTime.UtcNow,
             DateModification = DateTime.UtcNow,
         };
 
         _contexte.Livres.Add(livre);
+        if (_serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User) is int utilisateurId)
+        {
+            await _serviceFichesLivres.PreparerNoteAjoutAsync(livre, utilisateurId, demande.Note, cancellationToken);
+        }
+
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Created($"/livres/{livre.LivreId}", LivreDto.DepuisEntite(livre));
+        return Created($"/livres/{livre.LivreId}", await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
     }
 
     [HttpPatch("{livreId:int}")]
@@ -128,6 +138,11 @@ public sealed class LivresController : ControllerBase
             return NotFound(new { message = "Livre introuvable." });
         }
 
+        if (!await _serviceFichesLivres.PeutModifierAsync(livreId, User, cancellationToken))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ServiceFichesLivres.MessageModificationRefusee });
+        }
+
         livre.Titre = demande.Titre.Trim();
         livre.AuteurTexte = demande.AuteurTexte.Trim();
         livre.Description = demande.Description?.Trim();
@@ -136,12 +151,45 @@ public sealed class LivresController : ControllerBase
         livre.Tome = demande.Tome?.Trim();
         livre.ImageUrl = demande.ImageUrl?.Trim();
         livre.DatePublication = demande.DatePublication;
-        livre.Note = demande.Note;
         livre.DateModification = DateTime.UtcNow;
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Ok(LivreDto.DepuisEntite(livre));
+        return Ok(await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
+    }
+
+    // Chacun note pour soi : aucun droit particulier sur la fiche n'est nécessaire.
+    [HttpPut("{livreId:int}/note")]
+    public async Task<ActionResult<LivreDto>> NoterAsync(
+        int livreId,
+        [FromBody] NoterLivreDto demande,
+        CancellationToken cancellationToken)
+    {
+        if (!VerifierConfiguration())
+        {
+            return ConfigurationInvalide();
+        }
+
+        if (_serviceAuthentificationUtilisateur.ObtenirUtilisateurConnecteId(User) is not int utilisateurId)
+        {
+            return Unauthorized(new { message = "Connexion requise." });
+        }
+
+        var livre = await _contexte.Livres
+            .AsNoTracking()
+            .Include(element => element.Edition)
+            .SingleOrDefaultAsync(
+                element => element.LivreId == livreId && element.DateSuppression == null,
+                cancellationToken);
+
+        if (livre is null)
+        {
+            return NotFound(new { message = "Livre introuvable." });
+        }
+
+        await _serviceFichesLivres.NoterAsync(livreId, utilisateurId, demande.Note, cancellationToken);
+
+        return Ok(await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
     }
 
     [HttpPost("recherche")]
@@ -170,6 +218,7 @@ public sealed class LivresController : ControllerBase
 
             if (livreExistant is not null)
             {
+                var livreTrouve = await _serviceFichesLivres.ConstruireDtoAsync(livreExistant, User, cancellationToken);
                 await _journalRechercheLivres.EnregistrerAsync(
                     terme,
                     demande.EstAutocompletion,
@@ -178,11 +227,11 @@ public sealed class LivresController : ControllerBase
                 new
                 {
                     EstExistant = true,
-                    Livre = LivreDto.DepuisEntite(livreExistant),
+                    Livre = livreTrouve,
                 });
                 return Ok(new ResultatRechercheLivreDto(
                     true,
-                    LivreDto.DepuisEntite(livreExistant),
+                    livreTrouve,
                     null,
                     [],
                     "Le livre existe déjà."));

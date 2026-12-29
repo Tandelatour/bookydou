@@ -15,6 +15,8 @@ export type CollectionLivreDto = {
   dateAjoutCollection: string
   dateModificationLecture: string | null
   lu: boolean
+  // Absent des données gardées sur l'appareil par une version précédente : la fiche est alors considérée modifiable.
+  peutModifier?: boolean
 }
 
 export type CollectionDto = {

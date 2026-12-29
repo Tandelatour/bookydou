@@ -1,4 +1,4 @@
-import { Alert, Button, FileInput, NumberInput, Paper, Stack, TextInput, Textarea, Title } from '@mantine/core'
+import { Alert, Button, FileInput, Paper, Stack, TextInput, Textarea, Title } from '@mantine/core'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +21,6 @@ const valeursInitiales: ModifierLivreDto = {
   tome: '',
   imageUrl: '',
   datePublication: '',
-  note: null,
 }
 
 function EditerLivreView() {
@@ -30,6 +29,7 @@ function EditerLivreView() {
   const { livreId } = useParams()
   const { actualiserUtilisateurConnecte } = useSessionUtilisateur()
   const [valeurs, setValeurs] = useState<ModifierLivreDto>(valeursInitiales)
+  const [ficheModifiable, setFicheModifiable] = useState(true)
   const [chargement, setChargement] = useState(true)
   const [estEnCoursSoumission, setEstEnCoursSoumission] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
@@ -42,6 +42,7 @@ function EditerLivreView() {
 
       try {
         const livre = await recupererLivre(Number(livreId))
+        setFicheModifiable(livre.peutModifier !== false)
         setValeurs({
           titre: livre.titre,
           auteurTexte: livre.auteurTexte,
@@ -51,7 +52,6 @@ function EditerLivreView() {
           tome: livre.tome ?? '',
           imageUrl: livre.imageUrl ?? '',
           datePublication: livre.datePublication ?? '',
-          note: livre.note,
         })
       }
       catch (erreur) {
@@ -123,7 +123,11 @@ function EditerLivreView() {
       classeContenu="page-publique-main"
     >
       <Paper className="espace-utilisateur-carte espace-utilisateur-carte-form" radius="xl" p="xl">
-        {chargement ? <IndicateurChargement /> : (
+        {chargement ? <IndicateurChargement /> : !ficheModifiable ? (
+          <Alert color="gray" icon={<CircleAlert size={18} aria-hidden="true" />} radius="xl" variant="light">
+            {t('bookDetail.notEditable')}
+          </Alert>
+        ) : (
           <form onSubmit={soumettre}>
             <Stack gap="md">
               <Title order={2} className="espace-utilisateur-titre">
@@ -203,7 +207,6 @@ function EditerLivreView() {
                 }}
                 radius="xl"
               />
-              <NumberInput label={t('books.fields.note')} value={valeurs.note ?? undefined} onChange={(value) => { setValeurs((precedentes) => ({ ...precedentes, note: typeof value === 'number' ? value : null })) }} min={0} max={5} radius="xl" />
               <Textarea
                 label={t('books.fields.description')}
                 value={valeurs.description}

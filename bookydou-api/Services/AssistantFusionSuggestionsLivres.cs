@@ -30,7 +30,6 @@ internal static class AssistantFusionSuggestionsLivres
             Tome = retenue.Tome,
             ImageUrl = imageUrl,
             DatePublication = retenue.DatePublication,
-            Note = retenue.Note,
             Langue = retenue.Langue,
         };
     }

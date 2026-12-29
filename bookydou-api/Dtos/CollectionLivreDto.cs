@@ -16,4 +16,5 @@ public sealed record CollectionLivreDto(
     DateTime DateCreationLivre,
     DateTime DateAjoutCollection,
     DateTime? DateModificationLecture,
-    bool Lu);
+    bool Lu,
+    bool PeutModifier);

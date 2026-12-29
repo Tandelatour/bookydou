@@ -14,7 +14,7 @@ import ModalConfirmationCollection from '../components/collections/ModalConfirma
 import IndicateurChargement from '../components/public/IndicateurChargement'
 import SelecteurAffichageLivresCollection from '../components/collections/SelecteurAffichageLivresCollection'
 import type { CollectionDetailDto, CollectionDto } from '../dto/collections/CollectionDto'
-import type { ModifierLivreDto } from '../dto/livres/LivreDto'
+import type { LivreDto } from '../dto/livres/LivreDto'
 import { useModeAffichageLivres } from '../hooks/useModeAffichageLivres'
 import { useSessionUtilisateur, useUtilisateurConnecte } from '../hooks/useSessionUtilisateur'
 import type { TailleTypographieTableau } from '../modeles/tableauLivresCollection'
@@ -30,7 +30,8 @@ import {
   obtenirCollectionEnCache,
   obtenirCollectionsEnCache,
 } from '../services/collections'
-import { ErreurLivresApi, modifierLivre } from '../services/livres'
+import { ErreurLivresApi, modifierLivre, noterLivre } from '../services/livres'
+import { reporterLivreModifie } from '../utils/tableauLivresCollection'
 import '../styles/espace-utilisateur.css'
 import '../styles/page-publique.css'
 import MainView from './MainView'
@@ -148,39 +149,23 @@ function DetailCollectionView() {
     }
   }
 
-  async function modifierLivreDepuisTableau(livreId: number, donnees: ModifierLivreDto) {
+  async function enregistrerDepuisTableau(operation: Promise<LivreDto>, messageParDefaut: string) {
     try {
-      const livreModifie = await modifierLivre(livreId, donnees)
-      setCollection((collectionActuelle) => collectionActuelle
-        ? {
-            ...collectionActuelle,
-            livres: collectionActuelle.livres.map((livre) => (
-              livre.livreId === livreModifie.livreId
-                ? {
-                    ...livre,
-                    auteurTexte: livreModifie.auteurTexte,
-                    dateCreationLivre: livreModifie.dateCreation,
-                    datePublication: livreModifie.datePublication,
-                    description: livreModifie.description,
-                    editeur: livreModifie.editeur,
-                    editionNom: livreModifie.editionNom,
-                    imageUrl: livreModifie.imageUrl,
-                    note: livreModifie.note,
-                    tome: livreModifie.tome,
-                    titre: livreModifie.titre,
-                  }
-                : livre
-            )),
-          }
-        : collectionActuelle)
+      const livreModifie = await operation
+      setCollection((collectionActuelle) => collectionActuelle ? reporterLivreModifie(collectionActuelle, livreModifie) : collectionActuelle)
     }
     catch (erreur) {
-      setMessageErreur(
-        erreur instanceof ErreurLivresApi
-          ? erreur.message
-          : t('bookEdit.saveError'),
-      )
+      setMessageErreur(erreur instanceof ErreurLivresApi ? erreur.message : messageParDefaut)
     }
+  }
+
+  async function noterLivreDepuisTableau(livreId: number, valeur: string) {
+    const note = valeur.trim() ? Number(valeur) : null
+    if (note !== null && (!Number.isInteger(note) || note < 0 || note > 5)) {
+      setMessageErreur(t('bookDetail.ratingInvalid'))
+      return
+    }
+    await enregistrerDepuisTableau(noterLivre(livreId, note), t('bookDetail.ratingError'))
   }
 
   // Après une suppression ou un départ, retour à la liste ; en cas d'échec, la raison est affichée.
@@ -293,7 +278,8 @@ function DetailCollectionView() {
                     ) : null}
                     onAjouterLivresACollection={ajouterLivresACollection}
                     onLectureMasseChange={mettreLectureLivres}
-                    onLivreModifier={modifierLivreDepuisTableau}
+                    onLivreModifier={(livreId, donnees) => enregistrerDepuisTableau(modifierLivre(livreId, donnees), t('bookEdit.saveError'))}
+                    onLivreNoter={noterLivreDepuisTableau}
                     onRetirerLivres={retirerLivres}
                   />
                 </div>

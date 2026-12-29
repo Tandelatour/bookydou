@@ -48,6 +48,7 @@ type ListeLivresCollectionProps = {
   onAjouterLivresACollection: (collectionIdCible: number, livreIds: number[]) => Promise<void>
   onLectureMasseChange: (livreIds: number[], lu: boolean) => Promise<void>
   onLivreModifier: (livreId: number, donnees: ModifierLivreDto) => Promise<void>
+  onLivreNoter: (livreId: number, valeur: string) => Promise<void>
   onRetirerLivres: (livreIds: number[]) => Promise<void>
   peutModifier?: boolean
   afficherTableau?: boolean
@@ -65,6 +66,7 @@ function ListeLivresCollection({
   onAjouterLivresACollection,
   onLectureMasseChange,
   onLivreModifier,
+  onLivreNoter,
   onRetirerLivres,
   peutModifier = true,
   afficherTableau = true,
@@ -112,6 +114,7 @@ function ListeLivresCollection({
   }, [onTailleTypographieChange, tailleTypographie])
 
   const livreIdsSelectionnes = livres.filter((livre) => idsSelectionnes.has(livre.livreId)).map((livre) => livre.livreId)
+  const premierLivreModifiable = livres.find((livre) => idsSelectionnes.has(livre.livreId) && livre.peutModifier !== false)
   const livresSontFiltres = livresTries.length !== livres.length
 
   const changerLectureLivre = (livre: CollectionLivreDto, lu: boolean) => {
@@ -166,14 +169,17 @@ function ListeLivresCollection({
   }
 
   function modifierCellule(livre: CollectionLivreDto, champ: ChampEditable, valeur: string) {
+    if (champ === 'note') {
+      void onLivreNoter(livre.livreId, valeur)
+      return
+    }
+
     void onLivreModifier(livre.livreId, construireModificationLivre(livre, champ, valeur))
   }
 
   function modifierSelection() {
-    const premierLivre = livres.find((livre) => idsSelectionnes.has(livre.livreId))
-
-    if (premierLivre) {
-      modifierLivre(premierLivre)
+    if (premierLivreModifiable) {
+      modifierLivre(premierLivreModifiable)
     }
   }
 
@@ -252,6 +258,7 @@ function ListeLivresCollection({
           <BarreSelectionLivresCollection
             nombreSelectionnes={livreIdsSelectionnes.length}
             peutModifier={peutModifier}
+            peutModifierFiche={premierLivreModifiable !== undefined}
             actionEnCours={actionEnCours}
             onModifier={modifierSelection}
             onMarquerLecture={marquerSelectionComme}

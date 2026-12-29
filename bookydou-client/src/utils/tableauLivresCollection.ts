@@ -1,5 +1,5 @@
-import type { CollectionLivreDto } from '../dto/collections/CollectionDto'
-import type { ModifierLivreDto } from '../dto/livres/LivreDto'
+import type { CollectionDetailDto, CollectionLivreDto } from '../dto/collections/CollectionDto'
+import type { LivreDto, ModifierLivreDto } from '../dto/livres/LivreDto'
 import type { ChampEditable, FiltresTableau, FonctionTraduction, TriTableau } from '../modeles/tableauLivresCollection'
 import { extraireAnneePublication } from './livres'
 
@@ -14,7 +14,7 @@ export function valeurLivre(livre: CollectionLivreDto, champ: ChampEditable) {
 
 export function construireModificationLivre(
   livre: CollectionLivreDto,
-  champ: ChampEditable,
+  champ: Exclude<ChampEditable, 'note'>,
   valeur: string,
 ): ModifierLivreDto {
   return {
@@ -25,8 +25,21 @@ export function construireModificationLivre(
     editionNom: champ === 'editionNom' ? valeur.trim() : (livre.editionNom ?? ''),
     tome: champ === 'tome' ? valeur.trim() : (livre.tome ?? ''),
     imageUrl: livre.imageUrl ?? '',
-    note: champ === 'note' && valeur.trim() ? Number(valeur) : champ === 'note' ? null : livre.note,
     titre: champ === 'titre' ? valeur.trim() : livre.titre,
+  }
+}
+
+// Reporte la version renvoyée par le serveur dans la collection affichée, sans recharger celle-ci.
+export function reporterLivreModifie(collection: CollectionDetailDto, livreModifie: LivreDto): CollectionDetailDto {
+  const { auteurTexte, dateCreation, datePublication, description, editeur, editionNom, imageUrl, note, peutModifier, tome, titre } = livreModifie
+
+  return {
+    ...collection,
+    livres: collection.livres.map((livre) => (
+      livre.livreId === livreModifie.livreId
+        ? { ...livre, auteurTexte, dateCreationLivre: dateCreation, datePublication, description, editeur, editionNom, imageUrl, note, peutModifier, tome, titre }
+        : livre
+    )),
   }
 }
 

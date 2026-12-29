@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CollectionDetailDto, CollectionDto } from '../dto/collections/CollectionDto'
-import type { LivreDto, ModifierLivreDto } from '../dto/livres/LivreDto'
+import type { LivreDto } from '../dto/livres/LivreDto'
 import {
   ajouterLivreDansCollection,
   ErreurCollectionsApi,
@@ -12,31 +12,17 @@ import {
   recupererCollection,
   retirerLivreDeCollection,
 } from '../services/collections'
-import { ErreurLivresApi, modifierLivre, recupererLivre } from '../services/livres'
+import { ErreurLivresApi, noterLivre, recupererLivre } from '../services/livres'
 import { useSessionUtilisateur } from './useSessionUtilisateur'
 
 // Champs communs au livre seul et au livre d'une collection : la fiche peut
 // s'afficher tout de suite à partir de la collection déjà chargée.
 export type LivreAffiche = Pick<LivreDto,
   'livreId' | 'isbn' | 'titre' | 'auteurTexte' | 'description' | 'editeur'
-  | 'editionNom' | 'tome' | 'imageUrl' | 'datePublication' | 'note'>
+  | 'editionNom' | 'tome' | 'imageUrl' | 'datePublication' | 'note' | 'peutModifier'>
 
 function trouverLivre(collection: CollectionDetailDto | null, livreId: number) {
   return collection?.livres.find(livre => livre.livreId === livreId) ?? null
-}
-
-function construireModificationNote(livre: LivreAffiche, note: number | null): ModifierLivreDto {
-  return {
-    titre: livre.titre,
-    auteurTexte: livre.auteurTexte,
-    description: livre.description ?? '',
-    editeur: livre.editeur ?? '',
-    editionNom: livre.editionNom ?? '',
-    tome: livre.tome ?? '',
-    imageUrl: livre.imageUrl ?? '',
-    datePublication: livre.datePublication ?? '',
-    note,
-  }
 }
 
 function estErreurApi(erreur: unknown): erreur is ErreurCollectionsApi | ErreurLivresApi {
@@ -116,7 +102,7 @@ export function useFicheLivre(livreId: number, collectionId: number | null) {
     setLivre({ ...livre, note })
 
     try {
-      setLivre(await modifierLivre(livreId, construireModificationNote(livre, note)))
+      setLivre(await noterLivre(livreId, note))
     }
     catch (erreur) {
       setLivre(livrePrecedent)

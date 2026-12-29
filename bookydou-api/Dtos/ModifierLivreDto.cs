@@ -27,7 +27,4 @@ public sealed class ModifierLivreDto
     public string? ImageUrl { get; init; }
 
     public DateTime? DatePublication { get; init; }
-
-    [Range(0, 5, ErrorMessage = "La note doit être comprise entre 0 et 5.")]
-    public int? Note { get; init; }
 }

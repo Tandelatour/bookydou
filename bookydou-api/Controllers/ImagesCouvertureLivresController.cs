@@ -18,13 +18,16 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
 {
     private readonly BaseDeDonneesOptions _baseDeDonneesOptions;
     private readonly BookydouDbContext _contexte;
+    private readonly ServiceFichesLivres _serviceFichesLivres;
 
     public ImagesCouvertureLivresController(
         BookydouDbContext contexte,
-        IOptions<BaseDeDonneesOptions> baseDeDonneesOptions)
+        IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
+        ServiceFichesLivres serviceFichesLivres)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
+        _serviceFichesLivres = serviceFichesLivres;
     }
 
     [HttpPost("{livreId:int}/image")]
@@ -47,6 +50,11 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
         if (livre is null)
         {
             return NotFound(new { message = "Livre introuvable." });
+        }
+
+        if (!await _serviceFichesLivres.PeutModifierAsync(livreId, User, cancellationToken))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ServiceFichesLivres.MessageModificationRefusee });
         }
 
         if (image is null || image.Length == 0)
@@ -82,7 +90,7 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
 
         await _contexte.SaveChangesAsync(cancellationToken);
 
-        return Ok(LivreDto.DepuisEntite(livre));
+        return Ok(await _serviceFichesLivres.ConstruireDtoAsync(livre, User, cancellationToken));
     }
 
     [HttpGet("{livreId:int}/image")]

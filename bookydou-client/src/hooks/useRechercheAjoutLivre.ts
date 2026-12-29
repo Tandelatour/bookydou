@@ -50,6 +50,7 @@ export function useRechercheAjoutLivre(rechercheInstantaneeActive: boolean) {
       tome: suggestion.tome ?? '',
       imageUrl: suggestion.imageUrl ?? '',
       datePublication: suggestion.datePublication ?? '',
+      note: null,
     })
   }
 

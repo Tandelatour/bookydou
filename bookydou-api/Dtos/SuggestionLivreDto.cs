@@ -20,8 +20,6 @@ public sealed class SuggestionLivreDto
 
     public DateTime? DatePublication { get; init; }
 
-    public int? Note { get; init; }
-
     public string? Langue { get; init; }
 
     public bool EstAjoutable => !string.IsNullOrWhiteSpace(Titre);

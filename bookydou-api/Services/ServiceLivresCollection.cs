@@ -12,15 +12,18 @@ public sealed class ServiceLivresCollection
     private readonly BookydouDbContext _contexte;
     private readonly ServiceAuthentificationUtilisateur _serviceAuthentificationUtilisateur;
     private readonly ServiceAutorisationCollections _serviceAutorisationCollections;
+    private readonly ServiceFichesLivres _serviceFichesLivres;
 
     public ServiceLivresCollection(
         BookydouDbContext contexte,
         ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur,
-        ServiceAutorisationCollections serviceAutorisationCollections)
+        ServiceAutorisationCollections serviceAutorisationCollections,
+        ServiceFichesLivres serviceFichesLivres)
     {
         _contexte = contexte;
         _serviceAuthentificationUtilisateur = serviceAuthentificationUtilisateur;
         _serviceAutorisationCollections = serviceAutorisationCollections;
+        _serviceFichesLivres = serviceFichesLivres;
     }
 
     public async Task<CollectionDetailDto> RetirerLivreAsync(
@@ -135,10 +138,13 @@ public sealed class ServiceLivresCollection
         };
         collection.CollectionLivres.Add(collectionLivre);
 
+        var utilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value;
+        await _serviceFichesLivres.PreparerNoteAjoutAsync(livre, utilisateurId, demande.Note, cancellationToken);
+
         _contexte.LecturesCollectionLivres.Add(new LectureCollectionLivre
         {
             CollectionLivre = collectionLivre,
-            UtilisateurId = _serviceAutorisationCollections.ObtenirUtilisateurId(utilisateurConnecte)!.Value,
+            UtilisateurId = utilisateurId,
         });
         collection.DateModification = DateTime.UtcNow;
 
@@ -164,7 +170,6 @@ public sealed class ServiceLivresCollection
             Tome = demande.Tome?.Trim(),
             ImageUrl = demande.ImageUrl?.Trim(),
             DatePublication = demande.DatePublication,
-            Note = demande.Note,
             DateCreation = DateTime.UtcNow,
             DateModification = DateTime.UtcNow,
         };

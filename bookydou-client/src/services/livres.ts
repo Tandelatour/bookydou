@@ -67,7 +67,6 @@ function normaliserSuggestionLivre(livre: SuggestionLivreDto): SuggestionLivreDt
     tome: livre.tome ?? '',
     imageUrl: livre.imageUrl ?? '',
     datePublication: livre.datePublication ?? '',
-    note: livre.note ?? null,
   }
 }
 
@@ -183,6 +182,38 @@ export async function modifierLivre(
 
   throw new ErreurLivresApi(
     extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, 'Impossible de mettre à jour le livre.'),
+    response.status,
+  )
+}
+
+// La note est personnelle : elle peut être donnée même quand la fiche n'est pas modifiable.
+export async function noterLivre(livreId: number, note: number | null): Promise<LivreDto> {
+  const messageParDefaut = "Impossible d'enregistrer la note."
+  let response: Response
+
+  try {
+    response = await envoyerRequeteApi(`/livres/${livreId}/note`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ note }),
+    })
+  }
+  catch {
+    throw new ErreurLivresApi(messageParDefaut)
+  }
+
+  const corps = await lireCorpsJson<LivreDto | CorpsErreurApi>(response)
+
+  if (response.ok && corps && 'livreId' in corps) {
+    const livre = normaliserLivre(corps)
+    memoriserLivreModifie(livre)
+    return livre
+  }
+
+  throw new ErreurLivresApi(
+    extraireMessageErreurApi(estCorpsErreurApi(corps) ? corps : null, messageParDefaut),
     response.status,
   )
 }

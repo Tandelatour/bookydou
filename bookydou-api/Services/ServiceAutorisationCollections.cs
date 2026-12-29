@@ -10,11 +10,16 @@ public sealed class ServiceAutorisationCollections
 {
     private readonly BookydouDbContext _contexte;
     private readonly ServiceAuthentificationUtilisateur _authentification;
+    private readonly ServiceFichesLivres _fichesLivres;
 
-    public ServiceAutorisationCollections(BookydouDbContext contexte, ServiceAuthentificationUtilisateur authentification)
+    public ServiceAutorisationCollections(
+        BookydouDbContext contexte,
+        ServiceAuthentificationUtilisateur authentification,
+        ServiceFichesLivres fichesLivres)
     {
         _contexte = contexte;
         _authentification = authentification;
+        _fichesLivres = fichesLivres;
     }
 
     public int? ObtenirUtilisateurId(ClaimsPrincipal utilisateur) => _authentification.ObtenirUtilisateurConnecteId(utilisateur);
@@ -75,6 +80,8 @@ public sealed class ServiceAutorisationCollections
             return null;
         }
 
+        var estAdministrateur = _fichesLivres.EstAdministrateur(utilisateur);
+        var presencesBloquantes = _fichesLivres.PresencesBloquantes(utilisateurId.Value);
         var collection = await FiltrerAccessible(_contexte.Collections.AsNoTracking(), collectionId, utilisateurId.Value)
             .AsSplitQuery()
             .Select(element => new
@@ -106,7 +113,10 @@ public sealed class ServiceAutorisationCollections
                     collectionLivre.Livre.Tome,
                     collectionLivre.Livre.DatePublication,
                     collectionLivre.Livre.ImageUrl,
-                    collectionLivre.Livre.Note,
+                    collectionLivre.Livre.Notes
+                        .Where(note => note.UtilisateurId == utilisateurId.Value)
+                        .Select(note => (int?)note.Note)
+                        .FirstOrDefault(),
                     collectionLivre.Livre.Genres.OrderBy(genre => genre.Libelle).Select(genre => genre.Libelle).ToList(),
                     collectionLivre.Livre.DateCreation,
                     collectionLivre.DateCreation,
@@ -114,7 +124,8 @@ public sealed class ServiceAutorisationCollections
                         .Where(lecture => lecture.UtilisateurId == utilisateurId.Value)
                         .Select(lecture => lecture.DateModification)
                         .FirstOrDefault(),
-                    collectionLivre.Lectures.Any(lecture => lecture.UtilisateurId == utilisateurId.Value && lecture.Lu)))
+                    collectionLivre.Lectures.Any(lecture => lecture.UtilisateurId == utilisateurId.Value && lecture.Lu),
+                    estAdministrateur || !presencesBloquantes.Any(presence => presence.LivreId == collectionLivre.LivreId)))
                     .ToList(),
             })
             .SingleOrDefaultAsync(cancellationToken);
