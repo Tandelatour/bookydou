@@ -1,0 +1,117 @@
+/* Bibliothèque rangée par saga. Les cartes reprennent celles de la recherche par série. */
+.vue-sagas-entete,
+.vue-sagas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vue-sagas-entete {
+  justify-content: space-between;
+}
+
+.vue-sagas-bilan {
+  color: var(--muted);
+}
+
+.vue-sagas-actions .mantine-Chip-label:not([data-checked]) {
+  background: var(--accent-soft);
+  color: var(--green-deep);
+}
+
+.vue-sagas-liste {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saga-resume {
+  min-width: 0;
+}
+
+.saga-manquants,
+.saga-complete {
+  display: block;
+  color: var(--green-deep);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.saga-complete {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.saga-tome {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 4.5rem;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.saga-tome-present {
+  cursor: pointer;
+}
+
+.saga-tome-present:is(:hover, :active) {
+  background: var(--accent-soft);
+}
+
+.saga-tome .couverture-livre {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  border-radius: 0.35rem;
+  box-shadow: none;
+}
+
+.saga-tome .couverture-livre-vide {
+  padding: 0.2rem;
+}
+
+.saga-tome .couverture-livre-placeholder {
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.saga-tome-manquant .couverture-livre {
+  opacity: 0.45;
+}
+
+.saga-tome-absence {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.saga-tome-ajout {
+  flex: none;
+}
+
+.vue-sagas-titre-section {
+  margin: 0.5rem 0 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+@media (max-width: 48rem) {
+  .vue-sagas-actions .mantine-Button-root,
+  .saga-tome-ajout {
+    min-height: 2.75rem;
+  }
+
+  .vue-sagas-actions .mantine-Chip-label {
+    height: 2.75rem;
+  }
+}

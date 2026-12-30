@@ -10,6 +10,7 @@ import PanneauPartageCollection from '../components/collections/PanneauPartageCo
 import SelecteurCollectionEntete from '../components/collections/SelecteurCollectionEntete'
 import ModalSuppressionCollection from '../components/collections/ModalSuppressionCollection'
 import ModalConfirmationCollection from '../components/collections/ModalConfirmationCollection'
+import VueSagasCollection from '../components/collections/VueSagasCollection'
 import IndicateurChargement from '../components/public/IndicateurChargement'
 import SelecteurAffichageLivresCollection from '../components/collections/SelecteurAffichageLivresCollection'
 import type { CollectionDetailDto, CollectionDto } from '../dto/collections/CollectionDto'
@@ -284,7 +285,10 @@ function DetailCollectionView() {
                     onRetirerLivres={retirerLivres}
                   />
                 </div>
-                {modeAffichage !== 'liste' ? (
+                {modeAffichage === 'sagas' ? (
+                  <VueSagasCollection collection={collection} livresFiltres={livresFiltres} peutModifier={peutModifier} onCollectionChange={setCollection} />
+                ) : null}
+                {modeAffichage === 'cartesPetites' || modeAffichage === 'cartesMoyennes' ? (
                 <GrilleLivresCollection
                   collectionId={collection.collectionId}
                   livres={livresFiltres}

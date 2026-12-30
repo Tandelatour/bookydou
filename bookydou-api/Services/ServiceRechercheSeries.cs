@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Bookydou.Api.Donnees;
 using Bookydou.Api.Dtos;
-using Bookydou.Api.Validations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -12,8 +11,8 @@ public sealed class ServiceRechercheSeries
 {
     private static readonly TimeSpan DureeMemorisation = TimeSpan.FromDays(3);
     private static readonly TimeSpan DureeMemorisationEchec = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan DureeMemorisationPartielle = TimeSpan.FromHours(6);
     private static readonly TimeSpan DelaiVerificationSaisie = TimeSpan.FromSeconds(2);
-    private const int LongueurMinimumTitreTome = 6;
 
     private readonly BookydouDbContext _contexte;
     private readonly IMemoryCache _memoire;
@@ -88,7 +87,7 @@ public sealed class ServiceRechercheSeries
                 serie.Tomes.Select(tome => new TomeSerieDto(
                     tome.Numero,
                     tome.Titre,
-                    livresPresents.FirstOrDefault(livre => EstMemeTome(livre, serie, tome))?.LivreId,
+                    livresPresents.FirstOrDefault(livre => livre.EstMemeTome(serie, tome))?.LivreId,
                     tome.Livre)).ToList())).ToList());
     }
 
@@ -97,6 +96,8 @@ public sealed class ServiceRechercheSeries
     {
         return (await TrouverSeriesAsync(nom, cancellationToken)).EstComplet;
     }
+
+    internal static string ConstruireCleMemoirePartielle(string cle) => $"recherche-series-partielle:{cle}";
 
     private async Task<ResultatSeries> TrouverSeriesAsync(string nom, CancellationToken cancellationToken)
     {
@@ -116,6 +117,12 @@ public sealed class ServiceRechercheSeries
         var resultat = await InterrogerCataloguesAsync(nom, cancellationToken);
         if (!resultat.EstComplet)
         {
+            if (resultat.Series.Count > 0)
+            {
+                // L'affichage par saga s'en contente en attendant la liste complète.
+                _memoire.Set(ConstruireCleMemoirePartielle(cle), resultat, DureeMemorisationPartielle);
+            }
+
             // Une ancienne liste complète vaut mieux qu'une liste trouée.
             return serieRetrouvee?.Resultat ?? resultat;
         }
@@ -207,42 +214,6 @@ public sealed class ServiceRechercheSeries
             .Where(element => element.CollectionId == collectionId)
             .Select(element => new { element.LivreId, element.Livre.Isbn, element.Livre.Titre, element.Livre.Tome })
             .ToListAsync(cancellationToken);
-        return livres.Select(livre => ConstruireLivrePresent(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome)).ToList();
+        return livres.Select(livre => LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome)).ToList();
     }
-
-    private static LivrePresent ConstruireLivrePresent(int livreId, string? isbn, string titre, string? tome)
-    {
-        var analyse = AssistantTitreSerie.Analyser(titre);
-        var debutTitre = titre.Split([" : ", " - ", " – "], 2, StringSplitOptions.None)[0];
-        return new LivrePresent(
-            livreId,
-            ValidationIsbn.EstValide(isbn) ? ValidationIsbn.ConvertirEn13(isbn!) : null,
-            AssistantTitreSerie.ConstruireCle(analyse?.Serie ?? debutTitre),
-            analyse?.Numero ?? AssistantTitreSerie.LireNumero(tome),
-            OutilsRechercheTexteLivres.NormaliserCompact(analyse is null ? titre : analyse.TitreTome));
-    }
-
-    // Une autre édition du même tome compte comme « déjà là » : même série et même numéro, ou même titre de tome.
-    private static bool EstMemeTome(LivrePresent livre, SerieRegroupee serie, TomeRegroupe tome)
-    {
-        if (livre.Isbn is not null && tome.Isbns.Contains(livre.Isbn))
-        {
-            return true;
-        }
-
-        if (livre.Numero.HasValue)
-        {
-            return livre.Numero == tome.Numero
-                && (livre.CleSerie == serie.Cle || EstTitreDuTome(livre, tome));
-        }
-
-        return EstTitreDuTome(livre, tome);
-    }
-
-    private static bool EstTitreDuTome(LivrePresent livre, TomeRegroupe tome)
-    {
-        return livre.TitreCompact.Length >= LongueurMinimumTitreTome && tome.TitresCompacts.Contains(livre.TitreCompact);
-    }
-
-    private sealed record LivrePresent(int LivreId, string? Isbn, string CleSerie, int? Numero, string TitreCompact);
 }
