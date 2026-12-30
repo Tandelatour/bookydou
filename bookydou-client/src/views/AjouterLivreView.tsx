@@ -10,7 +10,6 @@ import PanneauSeriesLivres from '../components/livres/PanneauSeriesLivres'
 import SelecteurCollectionAjoutLivre from '../components/collections/SelecteurCollectionAjoutLivre'
 import BannierePagePublique from '../components/public/BannierePagePublique'
 import type { CollectionDetailDto } from '../dto/collections/CollectionDto'
-import type { SerieLivresDto, TomeSerieDto } from '../dto/livres/SerieLivresDto'
 import { useRechercheAjoutLivre } from '../hooks/useRechercheAjoutLivre'
 import { useRechercheSeries } from '../hooks/useRechercheSeries'
 import {
@@ -30,7 +29,6 @@ type ModeAjoutLivre = 'recherche' | 'manuel'
 type LivreAjoute = {
   message: string
   collectionId: number
-  onAnnuler?: () => void
 }
 
 function AjouterLivreView() {
@@ -186,29 +184,16 @@ function AjouterLivreView() {
     await Promise.all([recherche.lancerRecherche(terme), rechercheSeries.lancerRecherche(terme)])
   }
 
-  async function ajouterTomesCoches() {
+  async function validerSelectionTomes() {
     setLivreAjoute(null)
-    const ajout = await rechercheSeries.ajouterTomesCoches()
-    if (ajout) {
-      setLivreAjoute({ message: t('books.series.added', { count: ajout.nombre }), collectionId: ajout.collectionId })
+    const bilan = await rechercheSeries.validerSelection()
+    if (bilan) {
+      const message = [
+        bilan.nombreAjoutes > 0 ? t('books.series.added', { count: bilan.nombreAjoutes }) : null,
+        bilan.nombreRetires > 0 ? t('books.series.removed', { count: bilan.nombreRetires }) : null,
+      ].filter(Boolean).join(' ')
+      setLivreAjoute({ message, collectionId: bilan.collectionId })
     }
-  }
-
-  async function ajouterTomeGlisse(serie: SerieLivresDto, tome: TomeSerieDto) {
-    const ajout = await rechercheSeries.ajouterTome(serie, tome)
-    if (!ajout) {
-      return
-    }
-
-    const { collectionId, livreId } = ajout
-    setLivreAjoute({
-      message: t('books.series.tomeAdded', { numero: tome.numero }),
-      collectionId,
-      onAnnuler: livreId === null ? undefined : () => {
-        setLivreAjoute(null)
-        void rechercheSeries.retirerTome(collectionId, livreId)
-      },
-    })
   }
 
   // Une fiche sélectionnée affiche déjà le choix de la collection.
@@ -290,11 +275,8 @@ function AjouterLivreView() {
                 panneauSeries={(
                   <PanneauSeriesLivres
                     confirmationAjout={confirmationAjout}
-                    onAjouter={() => {
-                      void ajouterTomesCoches()
-                    }}
-                    onAjouterTome={(serie, tome) => {
-                      void ajouterTomeGlisse(serie, tome)
+                    onValider={() => {
+                      void validerSelectionTomes()
                     }}
                     recherche={rechercheSeries}
                     selecteurCollection={aucuneFicheChoisie ? selecteurCollection : null}

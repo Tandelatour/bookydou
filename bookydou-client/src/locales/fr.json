@@ -392,6 +392,7 @@
         "passwordLength": "Le mot de passe doit avoir entre 6 et 50 caractères.",
         "passwordConfirmRequired": "La confirmation du mot de passe ne doit pas être vide.",
         "passwordConfirmMismatch": "La confirmation du mot de passe ne correspond pas.",
+        "robotCheckFailed": "La vérification anti-robot n'a pas abouti. Réessayez, ou désactivez votre bloqueur de publicités pour ce site.",
         "unexpected": "Une erreur inattendue est survenue pendant l'inscription."
       }
     }
@@ -808,11 +809,15 @@
       "added_other": "{{count}} tomes ont été ajoutés.",
       "completing": "Le catalogue de la BnF est lent : d'autres tomes arrivent, sans rien faire de votre côté...",
       "partial": "Un catalogue ne répond pas : la liste est peut-être incomplète. Relancez la recherche dans un moment.",
-      "adding": "Ajout en cours...",
-      "swipeHint": "Glissez un tome vers la droite pour l'ajouter tout de suite, ou cochez-en plusieurs.",
-      "tomeAdded": "Tome {{numero}} ajouté.",
-      "undo": "Annuler",
-      "undoError": "Impossible d'annuler l'ajout.",
+      "swipeHint": "Glissez un tome vers la droite pour le cocher, vers la gauche pour le passer. Rien n'est enregistré avant de valider en bas.",
+      "removeHint": "Pour retirer un tome de la collection, glissez-le longuement vers la gauche.",
+      "toRemove": "Sera retiré à la validation",
+      "addAndRemoveAction": "Ajouter {{ajouts}}, retirer {{retraits}}",
+      "removeAction_one": "Retirer 1 tome",
+      "removeAction_other": "Retirer {{count}} tomes",
+      "removed_one": "1 tome a été retiré.",
+      "removed_other": "{{count}} tomes ont été retirés.",
+      "removeError": "Impossible de retirer les tomes de la collection.",
       "showMore_one": "Voir 1 autre série",
       "showMore_other": "Voir {{count}} autres séries",
       "missingNumbers_one": "Tome non trouvé dans les catalogues : {{numeros}}",

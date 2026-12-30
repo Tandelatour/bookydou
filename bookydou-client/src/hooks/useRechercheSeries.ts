@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ResultatRechercheSeriesDto, SerieLivresDto, TomeSerieDto } from '../dto/livres/SerieLivresDto'
-import { ajouterLivresDansCollection, retirerLivreDeCollection } from '../services/collections'
+import { ajouterLivresDansCollection, obtenirCollectionsEnCache, retirerLivresDeCollection } from '../services/collections'
 import { proposerSeries, rechercherSeries } from '../services/series'
+import { messageDepuisErreur } from '../utils/erreurs'
 import { estIsbnValide } from '../utils/isbn'
 import { convertirSuggestionEnLivre, preparerLivrePourApi } from '../utils/livres'
 
@@ -11,11 +12,17 @@ const LONGUEUR_MINIMALE_PROPOSITIONS = 3
 const NOMBRE_MAX_COMPLEMENTS = 8
 const DELAI_COMPLEMENT_MS = 2000
 
+type BilanSelection = {
+  nombreAjoutes: number
+  nombreRetires: number
+  collectionId: number
+}
+
 export function construireCleTome(serie: SerieLivresDto, tome: TomeSerieDto): string {
   return `${serie.nom}|${tome.numero}`
 }
 
-// Séries entières correspondant à la recherche, tomes cochés et ajout groupé dans la collection choisie.
+// Séries entières correspondant à la recherche, tomes cochés ou à retirer, et validation groupée dans la collection choisie.
 export function useRechercheSeries(
   termeRecherche: string,
   collectionId: number | null,
@@ -25,20 +32,27 @@ export function useRechercheSeries(
   const [resultat, setResultat] = useState<ResultatRechercheSeriesDto | null>(null)
   const [propositions, setPropositions] = useState<string[]>([])
   const [clesCochees, setClesCochees] = useState<ReadonlySet<string>>(new Set())
-  const [clesEnAjout, setClesEnAjout] = useState<ReadonlySet<string>>(new Set())
+  const [livreIdsMarques, setLivreIdsMarques] = useState<ReadonlySet<number>>(new Set())
+  const [collectionIdResultat, setCollectionIdResultat] = useState<number | null>(null)
   const [estEnCoursRecherche, setEstEnCoursRecherche] = useState(false)
   const [estEnCoursComplement, setEstEnCoursComplement] = useState(false)
   const [estEnCoursAjout, setEstEnCoursAjout] = useState(false)
   const [messageErreur, setMessageErreur] = useState<string | null>(null)
-  const fileAjoutsRef = useRef<Promise<unknown>>(Promise.resolve())
   const identifiantRechercheRef = useRef(0)
   const rechercheCouranteRef = useRef<{ terme: string, collectionId: number | null } | null>(null)
+
+  // Les livres déjà présents dépendent de la collection interrogée : les deux se mettent à jour ensemble.
+  function afficherResultat(nouveauResultat: ResultatRechercheSeriesDto | null, collectionIdInterrogee: number | null) {
+    setResultat(nouveauResultat)
+    setCollectionIdResultat(collectionIdInterrogee)
+  }
 
   function reinitialiser() {
     identifiantRechercheRef.current += 1
     rechercheCouranteRef.current = null
-    setResultat(null)
+    afficherResultat(null, null)
     setClesCochees(new Set())
+    setLivreIdsMarques(new Set())
     setEstEnCoursRecherche(false)
     setEstEnCoursComplement(false)
     setMessageErreur(null)
@@ -60,7 +74,7 @@ export function useRechercheSeries(
       const resultatRecherche = await rechercherSeries({ terme: termeNettoye, collectionId: collectionIdCible })
       if (identifiantRechercheRef.current === identifiant) {
         rechercheCouranteRef.current = { terme: termeNettoye, collectionId: collectionIdCible }
-        setResultat(resultatRecherche)
+        afficherResultat(resultatRecherche, collectionIdCible)
         if (resultatRecherche.estPartiel) {
           void completerRecherche(termeNettoye, identifiant)
         }
@@ -90,7 +104,7 @@ export function useRechercheSeries(
         const collectionIdCourante = rechercheCouranteRef.current?.collectionId ?? null
         const resultatComplete = await rechercherSeries({ terme, collectionId: collectionIdCourante })
         if (estActuelle() && rechercheCouranteRef.current?.collectionId === collectionIdCourante) {
-          setResultat(resultatComplete)
+          afficherResultat(resultatComplete, collectionIdCourante)
           if (!resultatComplete.estPartiel) {
             return
           }
@@ -116,10 +130,12 @@ export function useRechercheSeries(
 
     const identifiant = identifiantRechercheRef.current
     rechercheCouranteRef.current = { ...recherche, collectionId }
+    // Un retrait marqué dans une collection ne doit jamais s'appliquer à une autre.
+    setLivreIdsMarques(new Set())
     rechercherSeries({ terme: recherche.terme, collectionId }).then(
       (resultatRecherche) => {
         if (identifiantRechercheRef.current === identifiant && rechercheCouranteRef.current?.collectionId === collectionId) {
-          setResultat(resultatRecherche)
+          afficherResultat(resultatRecherche, collectionId)
         }
       },
       () => {
@@ -152,10 +168,26 @@ export function useRechercheSeries(
     }
   }, [termeRecherche])
 
+  // Un tome déjà dans la collection n'est pas à cocher : le décocher le marque pour retrait.
   function cocherTomes(serie: SerieLivresDto, tomes: TomeSerieDto[], cocher: boolean) {
+    setLivreIdsMarques((livreIdsActuels) => {
+      const livreIds = new Set(livreIdsActuels)
+      for (const tome of tomes) {
+        if (tome.livreIdDansCollection === null) {
+          continue
+        }
+        if (cocher) {
+          livreIds.delete(tome.livreIdDansCollection)
+        }
+        else {
+          livreIds.add(tome.livreIdDansCollection)
+        }
+      }
+      return livreIds
+    })
     setClesCochees((clesActuelles) => {
       const cles = new Set(clesActuelles)
-      for (const tome of tomes) {
+      for (const tome of tomes.filter((element) => element.livreIdDansCollection === null)) {
         const cle = construireCleTome(serie, tome)
         if (cocher) {
           cles.add(cle)
@@ -173,6 +205,17 @@ export function useRechercheSeries(
     tome.livreIdDansCollection === null && clesCochees.has(construireCleTome(serie, tome))
   )))
 
+  // Le retrait suit les droits de la personne et ne vise que la collection dont les tomes sont affichés.
+  const role = collectionId !== null && collectionId === collectionIdResultat
+    ? obtenirCollectionsEnCache()?.find((collection) => collection.collectionId === collectionId)?.role
+    : undefined
+  const peutRetirer = role !== undefined && role !== 'Lecture'
+  const livreIdsARetirer = new Set(peutRetirer
+    ? series.flatMap((serie) => serie.tomes.flatMap((tome) => (
+        tome.livreIdDansCollection !== null && livreIdsMarques.has(tome.livreIdDansCollection) ? [tome.livreIdDansCollection] : []
+      )))
+    : [])
+
   async function enregistrerTomes(collectionIdCible: number, tomes: TomeSerieDto[]) {
     await ajouterLivresDansCollection(
       collectionIdCible,
@@ -180,76 +223,30 @@ export function useRechercheSeries(
     )
   }
 
-  // La collection vient de changer : si la relecture échoue, l'ajout ou le retrait reste réussi.
-  async function relireSeries(collectionIdCible: number): Promise<SerieLivresDto[]> {
+  // La collection vient de changer : si la relecture échoue, la modification reste réussie.
+  async function relireSeries(collectionIdCible: number) {
     const recherche = rechercheCouranteRef.current
     const identifiant = identifiantRechercheRef.current
     if (!recherche) {
-      return []
+      return
     }
 
     const resultatActualise = await rechercherSeries({ terme: recherche.terme, collectionId: collectionIdCible }).catch(() => null)
     if (identifiantRechercheRef.current === identifiant) {
       if (resultatActualise) {
-        setResultat(resultatActualise)
+        afficherResultat(resultatActualise, collectionIdCible)
       }
       else {
         reinitialiser()
       }
     }
-    return resultatActualise?.series ?? []
   }
 
-  // Ajout immédiat d'un tome glissé. Plusieurs lignes peuvent être glissées à la suite : elles sont traitées dans l'ordre.
-  // livreId permet d'annuler ; il est null si le tome n'a pas pu être relu.
-  function ajouterTome(serie: SerieLivresDto, tome: TomeSerieDto): Promise<{ collectionId: number, livreId: number | null } | null> {
-    const cle = construireCleTome(serie, tome)
-    setClesEnAjout((cles) => new Set(cles).add(cle))
-    setMessageErreur(null)
-
-    const ajout = fileAjoutsRef.current.then(async () => {
-      try {
-        const collectionIdCible = await obtenirCollectionIdCible()
-        if (collectionIdCible === null) {
-          setMessageErreur(t('books.addToCollectionError'))
-          return null
-        }
-
-        await enregistrerTomes(collectionIdCible, [tome])
-        cocherTomes(serie, [tome], false)
-        const seriesRelues = await relireSeries(collectionIdCible)
-        const tomeRelu = seriesRelues.find((element) => element.nom === serie.nom)?.tomes
-          .find((element) => element.numero === tome.numero)
-        return { collectionId: collectionIdCible, livreId: tomeRelu?.livreIdDansCollection ?? null }
-      }
-      catch (erreur) {
-        setMessageErreur(erreur instanceof Error ? erreur.message : t('books.addToCollectionError'))
-        return null
-      }
-      finally {
-        setClesEnAjout((cles) => new Set([...cles].filter((element) => element !== cle)))
-      }
-    })
-    fileAjoutsRef.current = ajout
-    return ajout
-  }
-
-  async function retirerTome(collectionIdCible: number, livreId: number): Promise<boolean> {
-    setMessageErreur(null)
-    try {
-      await retirerLivreDeCollection(collectionIdCible, livreId)
-      await relireSeries(collectionIdCible)
-      return true
-    }
-    catch (erreur) {
-      setMessageErreur(erreur instanceof Error ? erreur.message : t('books.series.undoError'))
-      return false
-    }
-  }
-
-  // Renvoie le nombre de livres ajoutés et leur collection, ou null si l'ajout n'a pas abouti.
-  async function ajouterTomesCoches(): Promise<{ nombre: number, collectionId: number } | null> {
-    if (estEnCoursAjout || tomesAAjouter.length === 0) {
+  // Renvoie ce qui a changé et dans quelle collection, ou null si la validation n'a pas abouti.
+  async function validerSelection(): Promise<BilanSelection | null> {
+    const nombreAjoutes = tomesAAjouter.length
+    const nombreRetires = livreIdsARetirer.size
+    if (estEnCoursAjout || nombreAjoutes + nombreRetires === 0) {
       return null
     }
 
@@ -263,15 +260,31 @@ export function useRechercheSeries(
         return null
       }
 
-      const nombre = tomesAAjouter.length
-      await enregistrerTomes(collectionIdCible, tomesAAjouter)
-      setClesCochees(new Set())
+      if (nombreAjoutes > 0) {
+        await enregistrerTomes(collectionIdCible, tomesAAjouter)
+        setClesCochees(new Set())
+      }
+      let messageRetrait: string | null = null
+      if (nombreRetires > 0) {
+        try {
+          await retirerLivresDeCollection(collectionIdCible, { livreIds: [...livreIdsARetirer] })
+        }
+        catch (erreur) {
+          // Les ajouts sont déjà faits : la liste est relue quand même pour montrer l'état réel.
+          messageRetrait = messageDepuisErreur(erreur, t('books.series.removeError'))
+        }
+        setLivreIdsMarques(new Set())
+      }
       await relireSeries(collectionIdCible)
 
-      return { nombre, collectionId: collectionIdCible }
+      if (messageRetrait !== null) {
+        setMessageErreur(messageRetrait)
+        return null
+      }
+      return { nombreAjoutes, nombreRetires, collectionId: collectionIdCible }
     }
     catch (erreur) {
-      setMessageErreur(erreur instanceof Error ? erreur.message : t('books.addToCollectionError'))
+      setMessageErreur(messageDepuisErreur(erreur, t('books.addToCollectionError')))
       return null
     }
     finally {
@@ -286,16 +299,16 @@ export function useRechercheSeries(
     termeCorrige: resultat?.termeCorrige ?? null,
     propositions,
     clesCochees,
-    clesEnAjout,
+    livreIdsARetirer,
+    peutRetirer,
     nombreTomesAAjouter: tomesAAjouter.length,
+    nombreTomesARetirer: livreIdsARetirer.size,
     estEnCoursRecherche,
     estEnCoursAjout,
     messageErreur,
     lancerRecherche,
     reinitialiser,
     cocherTomes,
-    ajouterTome,
-    retirerTome,
-    ajouterTomesCoches,
+    validerSelection,
   }
 }

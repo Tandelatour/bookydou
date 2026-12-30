@@ -136,7 +136,7 @@ yarn build
 
 ## Déployer sur le VPS OVH
 
-Le client React et l'API ASP.NET Core sont construits en images Docker par GitLab CI/CD, puis démarrés sur le VPS derrière Caddy. L'API est exposée sous le préfixe `/api` sur le même domaine que le client.
+Le client React et l'API ASP.NET Core sont construits en images Docker par GitHub Actions, puis démarrés sur le VPS derrière Caddy. L'API est exposée sous le préfixe `/api` sur le même domaine que le client.
 
 La procédure, les variables hors dépôt et la mise en service DNS sont décrites dans la [spécification de déploiement VPS](./SPECS/SpecDeploiement.md). En production, les migrations sont appliquées automatiquement à chaque déploiement, juste après une sauvegarde de la base. Une migration doit donc rester compatible avec la version précédente du code, et toute migration destructive (suppression ou renommage de colonne ou de table) doit être validée explicitement avant d'être poussée sur `main`.
 

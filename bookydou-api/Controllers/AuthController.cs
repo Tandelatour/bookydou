@@ -6,6 +6,7 @@ using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -21,10 +22,12 @@ public sealed class AuthController : ControllerBase
     private readonly ServiceGestionCollections _serviceGestionCollections;
     private readonly ServiceCycleVieUtilisateur _serviceCycleVieUtilisateur;
     private readonly AdministrationOptions _administrationOptions;
+    private readonly ServiceVerificationAntiRobot _serviceVerificationAntiRobot;
 
     public AuthController(BookydouDbContext contexte, IOptions<BaseDeDonneesOptions> baseDeDonneesOptions,
         ServiceAuthentificationUtilisateur serviceAuthentificationUtilisateur, ServiceGestionCollections serviceGestionCollections,
-        ServiceCycleVieUtilisateur serviceCycleVieUtilisateur, IOptions<AdministrationOptions> administrationOptions)
+        ServiceCycleVieUtilisateur serviceCycleVieUtilisateur, IOptions<AdministrationOptions> administrationOptions,
+        ServiceVerificationAntiRobot serviceVerificationAntiRobot)
     {
         _contexte = contexte;
         _baseDeDonneesOptions = baseDeDonneesOptions.Value;
@@ -32,15 +35,23 @@ public sealed class AuthController : ControllerBase
         _serviceGestionCollections = serviceGestionCollections;
         _serviceCycleVieUtilisateur = serviceCycleVieUtilisateur;
         _administrationOptions = administrationOptions.Value;
+        _serviceVerificationAntiRobot = serviceVerificationAntiRobot;
     }
 
+    // Clé publique du contrôle anti-robot, absente quand il n'est pas activé.
+    [HttpGet("anti-robot")]
+    public ActionResult<ConfigurationAntiRobotDto> ObtenirConfigurationAntiRobot() =>
+        Ok(new ConfigurationAntiRobotDto(_serviceVerificationAntiRobot.CleSite));
+
     [Authorize]
+    [EnableRateLimiting(LimitationRequetes.CreationCompte)]
     [HttpPost("inscription")]
     public Task<ActionResult<UtilisateurConnecteDto>> FinaliserInscriptionAsync(
         [FromBody] FinaliserInscriptionFirebaseDto demande, CancellationToken cancellationToken) =>
         SynchroniserCompteAsync(demande.Login, cancellationToken);
 
     [Authorize]
+    [EnableRateLimiting(LimitationRequetes.CreationCompte)]
     [HttpPost("synchroniser")]
     public Task<ActionResult<UtilisateurConnecteDto>> SynchroniserCompteAsync(CancellationToken cancellationToken) =>
         SynchroniserCompteAsync(null, cancellationToken);
@@ -79,6 +90,10 @@ public sealed class AuthController : ControllerBase
             }
             return Ok(ConstruireUtilisateurConnecte(utilisateur));
         }
+
+        var jetonAntiRobot = Request.Headers[ServiceVerificationAntiRobot.EnTeteJeton].FirstOrDefault();
+        if (!await _serviceVerificationAntiRobot.AutoriserCreationCompteAsync(User, jetonAntiRobot, cancellationToken))
+            return BadRequest(new { message = "La vérification anti-robot n'a pas abouti. Rechargez la page, puis réessayez." });
 
         var login = string.IsNullOrWhiteSpace(loginDemande)
             ? await CreerLoginDisponibleAsync(email, utilisateur?.UtilisateurId, cancellationToken)

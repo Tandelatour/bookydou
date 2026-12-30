@@ -35,6 +35,7 @@ if (string.IsNullOrWhiteSpace(identifiantProjetFirebase))
 }
 
 builder.Services.AddControllers();
+builder.Services.AjouterLimitationRequetes();
 if (!builder.Environment.IsDevelopment())
 {
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -109,6 +110,9 @@ builder.Services.AddAuthorization(options =>
 });
 builder.Services.AddScoped<ServiceAuthentificationUtilisateur>();
 builder.Services.AddScoped<ServiceCycleVieUtilisateur>();
+builder.Services.Configure<AntiRobotOptions>(
+    builder.Configuration.GetSection(AntiRobotOptions.NomSection));
+builder.Services.AddHttpClient<ServiceVerificationAntiRobot>(httpClient => httpClient.Timeout = TimeSpan.FromSeconds(8));
 builder.Services.AddScoped<ServiceGestionCollections>();
 builder.Services.AddScoped<ServiceAutorisationCollections>();
 builder.Services.AddScoped<ServiceFichesLivres>();
@@ -198,6 +202,8 @@ app.Use(async (contexteHttp, suite) =>
 app.UseCors("ClientApp");
 
 app.UseAuthentication();
+// Après l'authentification pour compter par compte, avant l'autorisation pour compter aussi les accès refusés.
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

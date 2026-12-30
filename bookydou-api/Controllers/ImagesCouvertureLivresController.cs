@@ -6,6 +6,7 @@ using Bookydou.Api.Services;
 using Bookydou.Api.Validations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -30,6 +31,7 @@ public sealed class ImagesCouvertureLivresController : ControllerBase
         _serviceFichesLivres = serviceFichesLivres;
     }
 
+    [EnableRateLimiting(LimitationRequetes.EnvoiImage)]
     [HttpPost("{livreId:int}/image")]
     [RequestFormLimits(MultipartBodyLengthLimit = AssistantImageCouvertureLivre.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]
     [RequestSizeLimit(AssistantImageCouvertureLivre.TailleMaxOctets + ValidationImage.MargeFormulaireOctets)]

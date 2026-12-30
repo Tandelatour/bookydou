@@ -5,6 +5,7 @@ using Bookydou.Api.Entites;
 using Bookydou.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -57,6 +58,7 @@ public sealed class CollectionsPartageController : ControllerBase
             .ToList());
     }
 
+    [EnableRateLimiting(LimitationRequetes.Invitation)]
     [HttpPost("{collectionId:int}/partage/invitations")]
     public async Task<ActionResult<InvitationCollectionDto>> InviterAsync(
         int collectionId,

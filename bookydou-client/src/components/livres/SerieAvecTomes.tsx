@@ -8,11 +8,11 @@ import LigneTomeSerie from './LigneTomeSerie'
 
 type SerieAvecTomesProps = {
   clesCochees: ReadonlySet<string>
-  clesEnAjout: ReadonlySet<string>
   estOuverteInitialement: boolean
   estPartielle: boolean
-  onAjouterTome: (serie: SerieLivresDto, tome: TomeSerieDto) => void
+  livreIdsARetirer: ReadonlySet<number>
   onCocherTomes: (serie: SerieLivresDto, tomes: TomeSerieDto[], cocher: boolean) => void
+  peutRetirer: boolean
   serie: SerieLivresDto
 }
 
@@ -33,11 +33,11 @@ function trouverNumerosAbsents(tomes: TomeSerieDto[]): number[] {
 
 function SerieAvecTomes({
   clesCochees,
-  clesEnAjout,
   estOuverteInitialement,
   estPartielle,
-  onAjouterTome,
+  livreIdsARetirer,
   onCocherTomes,
+  peutRetirer,
   serie,
 }: SerieAvecTomesProps) {
   const { t } = useTranslation()
@@ -84,6 +84,9 @@ function SerieAvecTomes({
       {estOuverte && tomesManquants.length > 0 ? (
         <p className="serie-livres-astuce">{t('books.series.swipeHint')}</p>
       ) : null}
+      {estOuverte && nombrePresents > 0 && peutRetirer ? (
+        <p className="serie-livres-astuce">{t('books.series.removeHint')}</p>
+      ) : null}
       {estOuverte ? (
         <ul id={identifiantListe} className="serie-livres-tomes">
           {serie.tomes.map((tome) => {
@@ -91,10 +94,10 @@ function SerieAvecTomes({
             return (
               <LigneTomeSerie
                 key={tome.numero}
+                estARetirer={tome.livreIdDansCollection !== null && livreIdsARetirer.has(tome.livreIdDansCollection)}
                 estCoche={clesCochees.has(cle)}
-                estEnAjout={clesEnAjout.has(cle)}
-                onAjouter={() => onAjouterTome(serie, tome)}
                 onCocher={(cocher) => onCocherTomes(serie, [tome], cocher)}
+                peutRetirer={peutRetirer}
                 tome={tome}
               />
             )
