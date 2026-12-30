@@ -431,6 +431,7 @@
                                                "passwordLength":  "Password must contain between 6 and 50 characters.",
                                                "passwordConfirmRequired":  "Password confirmation is required.",
                                                "passwordConfirmMismatch":  "Password confirmation does not match.",
+                                               "robotCheckFailed":  "The anti-robot check did not complete. Try again, or turn off your ad blocker for this site.",
                                                "unexpected":  "An unexpected error happened during sign up."
                                            }
                             }

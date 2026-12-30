@@ -548,3 +548,18 @@
 .page-publique-banniere-contenu {
   padding-block: clamp(8px, 2vw, 18px);
 }
+
+/* Contrôle anti-robot : visible seulement si une case doit être cochée. */
+.controle-anti-robot {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.controle-anti-robot-visible {
+  pointer-events: auto;
+  background: rgb(39 32 49 / 45%);
+}
