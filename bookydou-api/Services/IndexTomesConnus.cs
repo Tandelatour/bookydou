@@ -3,9 +3,6 @@ namespace Bookydou.Api.Services;
 // Retrouve la saga d'un livre dont le titre ne la nomme pas (« Le Lotus bleu »), grâce aux séries déjà gardées en base.
 internal sealed class IndexTomesConnus
 {
-    private const int LongueurMinimumTitre = 6;
-    private const int LongueurMinimumNomAuteur = 3;
-
     private readonly HashSet<string> _cles = [];
     private readonly Dictionary<string, TomeConnu> _parIsbn = [];
     private readonly Dictionary<string, Dictionary<string, TomeConnu>> _parTitre = [];
@@ -14,24 +11,33 @@ internal sealed class IndexTomesConnus
     {
         var cle = AssistantSagasCollection.SimplifierCle(serie.Cle);
         _cles.Add(cle);
-        // Un même auteur est noté sous son nom ou son pseudonyme selon les éditions : ceux de toute la série comptent.
-        var nomsAuteurs = serie.Tomes.SelectMany(tome => ExtraireNoms(tome.Livre.AuteurTexte)).Distinct().ToArray();
+        var nomsAuteurs = AssistantTitresTomes.ExtraireNomsAuteurs(serie);
         foreach (var tome in serie.Tomes)
         {
-            var tomeConnu = new TomeConnu(cle, tome.Numero, nomsAuteurs);
             foreach (var isbn in tome.Isbns)
             {
-                _parIsbn[isbn] = tomeConnu;
+                _parIsbn[isbn] = new TomeConnu(cle, tome.Numero, nomsAuteurs);
             }
+        }
 
-            foreach (var titre in tome.TitresCompacts.Where(titre => titre.Length >= LongueurMinimumTitre))
+        var titresVus = new HashSet<string>();
+        foreach (var (titre, tome) in ComparateurTomes.ListerTitres(serie))
+        {
+            // « Harry Potter et la chambre des secrets » et « La Chambre des secrets » désignent le même tome.
+            var cleSansSerie = AssistantTitresTomes.ConstruireCleSansSerie(titre, serie.Cle);
+            foreach (var cleTitre in new[] { AssistantTitreSerie.ConstruireCle(titre), cleSansSerie, $"{serie.Cle} {cleSansSerie}".Trim() })
             {
-                if (!_parTitre.TryGetValue(titre, out var tomes))
+                if (cleTitre.Length == 0 || !titresVus.Add(cleTitre))
                 {
-                    _parTitre[titre] = tomes = [];
+                    continue;
                 }
 
-                tomes[cle] = tomeConnu;
+                if (!_parTitre.TryGetValue(cleTitre, out var tomes))
+                {
+                    _parTitre[cleTitre] = tomes = [];
+                }
+
+                tomes[cle] = new TomeConnu(cle, tome.Numero, nomsAuteurs);
             }
         }
     }
@@ -39,28 +45,27 @@ internal sealed class IndexTomesConnus
     public bool ContientSerie(string cle) => _cles.Contains(cle);
 
     // Un titre seul ne suffit pas : l'auteur doit concorder, et une seule saga doit convenir.
-    public TomeConnu? Trouver(string? isbn, IEnumerable<string> titresCompacts, string auteurTexte)
+    public TomeConnu? Trouver(string? isbn, IEnumerable<string> titres, string auteurTexte)
     {
         if (isbn is not null && _parIsbn.TryGetValue(isbn, out var tomeParIsbn))
         {
             return tomeParIsbn;
         }
 
-        var noms = ExtraireNoms(auteurTexte);
-        var tomes = titresCompacts
-            .SelectMany(titre => _parTitre.GetValueOrDefault(titre)?.Values.AsEnumerable() ?? [])
-            .Where(tome => tome.NomsAuteurs.Intersect(noms).Any())
+        var noms = AssistantTitresTomes.ExtraireNomsAuteurs(auteurTexte);
+        var tomes = titres
+            .Select(AssistantTitreSerie.ConstruireCle)
+            .SelectMany(cle => (_parTitre.GetValueOrDefault(cle)?.Values.AsEnumerable() ?? [])
+                .Select(tome => (Tome: tome, EstNomSerie: AssistantSagasCollection.SimplifierCle(cle) == tome.CleSerie)))
+            .Where(resultat => resultat.Tome.NomsAuteurs.Intersect(noms).Any())
+            // « Hunger Games : L'Embrasement » est le tome 2, même si le tome 1 s'appelle « Hunger Games ».
+            .OrderBy(resultat => resultat.EstNomSerie)
+            .Select(resultat => resultat.Tome)
             .DistinctBy(tome => tome.CleSerie)
             .Take(2)
             .ToList();
         return tomes.Count == 1 ? tomes[0] : null;
     }
-
-    private static string[] ExtraireNoms(string auteurTexte) =>
-        OutilsRechercheTexteLivres.ExtraireJetons(auteurTexte)
-            .Where(nom => nom.Length >= LongueurMinimumNomAuteur)
-            .Distinct()
-            .ToArray();
 }
 
 internal sealed record TomeConnu(string CleSerie, int Numero, string[] NomsAuteurs);

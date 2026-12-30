@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -16,11 +17,17 @@ public sealed class ServiceRechercheSeriesBnf
     // et la recherche suivante trouve la réponse prête.
     private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(75);
     private static readonly TimeSpan DelaiAttente = TimeSpan.FromSeconds(8);
-    private static readonly SemaphoreSlim DemandesSimultanees = new(6);
+    private static readonly SemaphoreSlim DemandesSimultanees = new(3);
+    private const int NombreMaxEssais = 3;
+    private static readonly TimeSpan PauseApresRefus = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan DureeMemorisation = TimeSpan.FromHours(12);
     // La BnF met plus de temps à répondre quand on lui demande beaucoup de notices : mieux vaut de petites pages en parallèle.
     private const int NombreNoticesParPage = 40;
+    private const int NombreNumerosParDemande = 6;
+    private const string FiltreLivresFrancais = " and bib.language any \"fre\" and bib.doctype any \"a\"";
     private const int NombrePagesParLot = 5;
+    // Ces éditions regroupent ou redécoupent les tomes : leur numéro n'est pas celui de la série.
+    private static readonly string[] MentionsNumerotationSpeciale = ["full color", "volume double"];
     private const int NombreMaxLots = 2;
     private static readonly XNamespace NamespaceSr = "http://www.loc.gov/zing/srw/";
     private static readonly XNamespace NamespaceMarc = "info:lc/xmlns/marcxchange-v2";
@@ -51,6 +58,26 @@ public sealed class ServiceRechercheSeriesBnf
         return RechercherAsync(nomSerie, auteurs, auteurs.Length == 0 ? 1 : 0, NombrePagesParLot, NombreMaxLots, cancellationToken);
     }
 
+    // Les séries très rééditées dépassent les pages lues, et un album récent d'un autre auteur échappe à la recherche
+    // par auteur : les numéros absents sont demandés directement.
+    internal async Task<ResultatTomes> RechercherNumerosAsync(string nomSerie, int[] numeros, CancellationToken cancellationToken)
+    {
+        var mots = ExtraireMots(nomSerie);
+        var reponses = await Task.WhenAll(numeros.Chunk(NombreNumerosParDemande).Select(lot => InterrogerAsync(
+            $"bib.title all \"{string.Join(' ', mots)}\" and bib.title any \"{string.Join(' ', lot)}\"{FiltreLivresFrancais}",
+            1,
+            cancellationToken)));
+        return new ResultatTomes(
+            reponses.OfType<PageNotices>().SelectMany(page => page.Editions).ToList(),
+            reponses.All(reponse => reponse is not null));
+    }
+
+    private static string[] ExtraireMots(string nomSerie)
+    {
+        var mots = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(nomSerie).Take(8).ToArray();
+        return mots.Length > 0 ? mots : OutilsRechercheTexteLivres.ExtraireJetons(nomSerie);
+    }
+
     private async Task<ResultatTomes> RechercherAsync(
         string nomSerie,
         string[] auteurs,
@@ -59,12 +86,7 @@ public sealed class ServiceRechercheSeriesBnf
         int nombreLots,
         CancellationToken cancellationToken)
     {
-        var mots = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(nomSerie).Take(8).ToArray();
-        if (mots.Length == 0)
-        {
-            mots = OutilsRechercheTexteLivres.ExtraireJetons(nomSerie);
-        }
-
+        var mots = ExtraireMots(nomSerie);
         if (mots.Length == 0)
         {
             return new ResultatTomes([], true);
@@ -72,22 +94,31 @@ public sealed class ServiceRechercheSeriesBnf
 
         var requete = $"bib.title all \"{string.Join(' ', mots)}\""
             + (auteurs.Length == 0 ? string.Empty : $" and bib.author any \"{string.Join(' ', auteurs)}\"")
-            + " and bib.language any \"fre\" and bib.doctype any \"a\"";
+            + FiltreLivresFrancais;
         var editions = new List<EditionCatalogue>();
-        for (var lot = 0; lot < nombreLots; lot++)
+        // La BnF répond par une erreur au-delà de la dernière notice : la première page dit combien il y en a.
+        var premiere = await InterrogerAsync(requete, 1, cancellationToken);
+        if (premiere is null)
         {
-            var debut = premierePage + (lot * nombrePages);
-            var reponses = await Task.WhenAll(Enumerable.Range(debut, nombrePages).Select(page =>
+            return new ResultatTomes([], false);
+        }
+
+        if (premierePage == 0)
+        {
+            editions.AddRange(premiere.Editions);
+        }
+
+        var nombrePagesUtiles = Math.Min(
+            premierePage + (nombrePages * nombreLots),
+            (premiere.NombreNotices + NombreNoticesParPage - 1) / NombreNoticesParPage);
+        foreach (var lot in Enumerable.Range(1, Math.Max(0, nombrePagesUtiles - 1)).Chunk(nombrePages))
+        {
+            var reponses = await Task.WhenAll(lot.Select(page =>
                 InterrogerAsync(requete, (page * NombreNoticesParPage) + 1, cancellationToken)));
             editions.AddRange(reponses.OfType<PageNotices>().SelectMany(page => page.Editions));
             if (reponses.Any(reponse => reponse is null))
             {
                 return new ResultatTomes(editions, false);
-            }
-
-            if (reponses.Max(reponse => reponse!.NombreNotices) <= (debut + nombrePages) * NombreNoticesParPage)
-            {
-                break;
             }
         }
 
@@ -130,7 +161,9 @@ public sealed class ServiceRechercheSeriesBnf
             using var annulation = new CancellationTokenSource(DelaiMaxRequete);
             var url = $"https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&query={Uri.EscapeDataString(requete)}"
                 + $"&startRecord={premiereNotice}&maximumRecords={NombreNoticesParPage}&recordSchema=unimarcxchange";
-            await using var flux = await _httpClient.GetStreamAsync(url, annulation.Token);
+            using var message = await TelechargerAvecPatienceAsync(url, annulation.Token);
+            message.EnsureSuccessStatusCode();
+            await using var flux = await message.Content.ReadAsStreamAsync(annulation.Token);
             var reponse = await XDocument.LoadAsync(flux, LoadOptions.None, annulation.Token);
             return new PageNotices(LireEditions(reponse), LireNombreNotices(reponse));
         }
@@ -141,6 +174,22 @@ public sealed class ServiceRechercheSeriesBnf
         finally
         {
             DemandesSimultanees.Release();
+        }
+    }
+
+    // « Trop de demandes » (429) : la BnF accepte de nouveau après quelques secondes.
+    private async Task<HttpResponseMessage> TelechargerAvecPatienceAsync(string url, CancellationToken cancellationToken)
+    {
+        for (var essai = 1; ; essai++)
+        {
+            var message = await _httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (message.StatusCode != HttpStatusCode.TooManyRequests || essai == NombreMaxEssais)
+            {
+                return message;
+            }
+
+            message.Dispose();
+            await Task.Delay(PauseApresRefus * essai, cancellationToken);
         }
     }
 
@@ -176,6 +225,8 @@ public sealed class ServiceRechercheSeriesBnf
         }
 
         var titrePrincipal = Valeurs(titre, "a")[0];
+        var estEditionSpeciale = Valeurs(titre, "e").Concat(Valeurs(titre, "i")).Prepend(titrePrincipal)
+            .Any(texte => MentionsNumerotationSpeciale.Any(mention => texte.Contains(mention, StringComparison.OrdinalIgnoreCase)));
         var numeroTitre = LireNumero(Valeurs(titre, "h").FirstOrDefault());
         var publication = Champs(notice, "210").Concat(Champs(notice, "214")).FirstOrDefault();
         var livre = new SuggestionLivreDto
@@ -188,13 +239,20 @@ public sealed class ServiceRechercheSeriesBnf
             Langue = Champs(notice, "101").SelectMany(champ => Valeurs(champ, "a")).FirstOrDefault(),
         };
 
+        if (estEditionSpeciale)
+        {
+            return null;
+        }
+
         // La série vient du lien vers la notice d'ensemble (461) ou, à défaut, de la mention de collection (225).
         foreach (var champ in Champs(notice, "461").Concat(Champs(notice, "225")))
         {
             var nom = Valeurs(champ, champ.Attribute("tag")!.Value == "461" ? "t" : "a").FirstOrDefault();
             if (nom is not null && LireNumero(Valeurs(champ, "v").FirstOrDefault()) is int numero)
             {
-                var titreTome = numeroTitre is null ? titrePrincipal : Valeurs(titre, "i").FirstOrDefault();
+                // « Alors, tout tombe », « Seconde partie » : sans cette précision, deux tomes porteraient le même titre.
+                var titreComplet = string.Join(" - ", Valeurs(titre, "h").Take(1).Prepend(titrePrincipal));
+                var titreTome = numeroTitre is null ? titreComplet : Valeurs(titre, "i").FirstOrDefault();
                 return new EditionCatalogue(livre, Notice: new TitreSerie(NettoyerNom(nom), numero, titreTome, true));
             }
         }

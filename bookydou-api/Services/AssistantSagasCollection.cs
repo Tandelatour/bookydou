@@ -38,17 +38,16 @@ internal static class AssistantSagasCollection
             ? groupe.Livres
             : groupe.Livres.Select(livre => livre with { CleSerie = serie.Cle }).ToList();
         var tomes = serie?.Tomes ?? [];
+        var comparateur = serie is null ? null : new ComparateurTomes(serie);
         var livresNumerotes = livres
-            .Select(livre => new LivreSagaDto(
-                livre.LivreId,
-                tomes.FirstOrDefault(tome => livre.EstMemeTome(serie!, tome))?.Numero ?? livre.Numero))
+            .Select(livre => new LivreSagaDto(livre.LivreId, comparateur?.Trouver(livre)?.Numero ?? livre.Numero))
             .OrderBy(livre => livre.Numero ?? int.MaxValue)
             .ToList();
         var numerosPresents = livresNumerotes.Select(livre => livre.Numero).OfType<int>().ToHashSet();
         // Un « tome 0 » est un hors-série, et un tome annoncé mais pas encore paru ne manque à personne.
         var tomesManquants = tomes
             .Where(tome => tome.Numero > 0 && !(tome.Livre.DatePublication > DateTime.UtcNow))
-            .Where(tome => !numerosPresents.Contains(tome.Numero) && !livres.Any(livre => livre.EstMemeTome(serie!, tome)))
+            .Where(tome => !numerosPresents.Contains(tome.Numero))
             .Select(tome => new TomeSerieDto(tome.Numero, tome.Titre, null, tome.Livre))
             .ToList();
 
@@ -71,7 +70,7 @@ internal static class AssistantSagasCollection
 
     private static LivreRange? Ranger(LivreARanger livre, IndexTomesConnus index)
     {
-        var present = LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome);
+        var present = LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome, livre.AuteurTexte);
         var analyse = AssistantTitreSerie.Analyser(livre.Titre);
         var debutTitre = LivrePresent.ExtraireDebutTitre(livre.Titre);
         var cle = SimplifierCle(present.CleSerie);
@@ -82,8 +81,7 @@ internal static class AssistantSagasCollection
         }
 
         // Le titre peut être celui du tome (« L'Œuf et les Schtroumpfs, tome 4 ») ou ne nommer aucune saga.
-        var titres = new[] { analyse?.TitreTome, analyse?.Serie, livre.Titre }
-            .Select(titre => OutilsRechercheTexteLivres.NormaliserCompact(titre));
+        var titres = new[] { livre.Titre, analyse?.TitreTome, analyse?.Serie }.SelectMany(AssistantTitresTomes.ExtraireParties);
         if (index.Trouver(present.Isbn, titres, livre.AuteurTexte) is { } tomeConnu)
         {
             return new LivreRange(

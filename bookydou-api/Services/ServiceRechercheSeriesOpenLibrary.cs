@@ -11,7 +11,7 @@ namespace Bookydou.Api.Services;
 // de romans dans leur série, même quand le titre français ne la dit pas (« Le Messie de Dune » est le tome 2 de « Dune »).
 public sealed class ServiceRechercheSeriesOpenLibrary
 {
-    private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(14);
     private const int NombreOeuvresParPage = 100;
     // Sans les champs « key », Open Library renvoie des éditions vides.
     private const string Champs = "key,title,author_name,series_name,series_position,"
@@ -69,6 +69,10 @@ public sealed class ServiceRechercheSeriesOpenLibrary
             .Where(oeuvre => AssistantTitreSerie.ConstruireCle(oeuvre.SeriesName![0]) == cle
                 || $" {AssistantTitreSerie.ConstruireCle(ConstruireTitre(oeuvre))} ".Contains($" {cle} ", StringComparison.Ordinal))
             .GroupBy(oeuvre => oeuvre.SeriesName![0].Replace("\"", string.Empty, StringComparison.Ordinal))
+            // Un seul titre qui contient le nom (« Annales du Disque-monde, XIII ») ne désigne pas la série cherchée.
+            .Where(groupe => groupe.Count() > 1
+                || AssistantTitreSerie.ConstruireCle(groupe.Key) == cle
+                || groupe.Any(oeuvre => AssistantTitreSerie.ConstruireCle(ConstruireTitre(oeuvre)) == cle))
             .OrderByDescending(groupe => groupe.Count())
             .Select(groupe => groupe.Key)
             .FirstOrDefault();

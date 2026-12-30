@@ -46,7 +46,7 @@ public sealed class ServiceRechercheSeries
         ClaimsPrincipal utilisateur,
         CancellationToken cancellationToken)
     {
-        var nom = AssistantTitreSerie.RetirerNumeroTome(terme);
+        var nom = AssistantTitreSerie.RemplacerParNomCatalogue(AssistantTitreSerie.RetirerNumeroTome(terme));
         var nomCorrige = AssistantNomsSeries.Corriger(nom);
 
         // Les deux orthographes sont cherchées en même temps ; celle saisie l'emporte si une série porte exactement ce nom.
@@ -82,19 +82,34 @@ public sealed class ServiceRechercheSeries
         return new ResultatRechercheSeriesDto(
             utiliseCorrection ? nomCorrige : null,
             !resultat.EstComplet,
-            resultat.Series.Select(serie => new SerieLivresDto(
-                serie.Nom,
-                serie.Tomes.Select(tome => new TomeSerieDto(
-                    tome.Numero,
-                    tome.Titre,
-                    livresPresents.FirstOrDefault(livre => livre.EstMemeTome(serie, tome))?.LivreId,
-                    tome.Livre)).ToList())).ToList());
+            resultat.Series.Select(serie => ConstruireSerie(serie, livresPresents)).ToList());
+    }
+
+    private static SerieLivresDto ConstruireSerie(SerieRegroupee serie, IReadOnlyList<LivrePresent> livresPresents)
+    {
+        var comparateur = new ComparateurTomes(serie);
+        var livreIds = new Dictionary<int, int>();
+        foreach (var livre in livresPresents)
+        {
+            if (comparateur.Trouver(livre) is { } tome)
+            {
+                livreIds.TryAdd(tome.Numero, livre.LivreId);
+            }
+        }
+
+        return new SerieLivresDto(
+            serie.Nom,
+            serie.Tomes.Select(tome => new TomeSerieDto(
+                tome.Numero,
+                tome.Titre,
+                livreIds.TryGetValue(tome.Numero, out var livreId) ? livreId : null,
+                tome.Livre)).ToList());
     }
 
     // Renvoie vrai quand la série est entièrement en mémoire.
     public async Task<bool> PreparerAsync(string nom, CancellationToken cancellationToken)
     {
-        return (await TrouverSeriesAsync(nom, cancellationToken)).EstComplet;
+        return (await TrouverSeriesAsync(AssistantTitreSerie.RemplacerParNomCatalogue(nom), cancellationToken)).EstComplet;
     }
 
     internal static string ConstruireCleMemoirePartielle(string cle) => $"recherche-series-partielle:{cle}";
@@ -165,10 +180,33 @@ public sealed class ServiceRechercheSeries
             .Concat(googleBooks)
             .ToList();
         var estComplet = apercuBnf.EstComplet && resultats.All(resultat => resultat.EstComplet);
+        var ordreVerifie = resultats[0].EstComplet && resultats[2].EstComplet;
+        var series = AssistantRegroupementSeries.Regrouper(RetirerDoublons(editions), nom, ordreVerifie);
+        var numerosAbsents = AssistantTomesAbsents.ListerNumeros(series, nom);
+        if (numerosAbsents.Length > 0)
+        {
+            var absents = await _serviceRechercheSeriesBnf.RechercherNumerosAsync(nom, numerosAbsents, cancellationToken);
+            editions.AddRange(AssistantTomesAbsents.Rattacher(absents.Editions, nom, numerosAbsents));
+            estComplet &= absents.EstComplet;
+            series = AssistantRegroupementSeries.Regrouper(RetirerDoublons(editions), nom, ordreVerifie);
+        }
+
         return new ResultatSeries(
-            AssistantRegroupementSeries.Regrouper(editions, nom),
+            series,
             AssistantRegroupementSeries.DevinerNomSerie(editions, nom),
             estComplet);
+    }
+
+    // La même notice revient d'une demande à l'autre : elle ne doit compter qu'une fois.
+    private static List<EditionCatalogue> RetirerDoublons(List<EditionCatalogue> editions)
+    {
+        return editions.DistinctBy(edition => (
+            edition.Livre.Isbn,
+            edition.Livre.Titre,
+            edition.Livre.Editeur,
+            edition.Livre.DatePublication,
+            edition.Position,
+            edition.Notice)).ToList();
     }
 
     // Une recherche partielle est relancée peu après : ce qui a déjà répondu n'est pas redemandé.
@@ -212,8 +250,8 @@ public sealed class ServiceRechercheSeries
         var livres = await _contexte.CollectionLivres
             .AsNoTracking()
             .Where(element => element.CollectionId == collectionId)
-            .Select(element => new { element.LivreId, element.Livre.Isbn, element.Livre.Titre, element.Livre.Tome })
+            .Select(element => new { element.LivreId, element.Livre.Isbn, element.Livre.Titre, element.Livre.Tome, element.Livre.AuteurTexte })
             .ToListAsync(cancellationToken);
-        return livres.Select(livre => LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome)).ToList();
+        return livres.Select(livre => LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome, livre.AuteurTexte)).ToList();
     }
 }
