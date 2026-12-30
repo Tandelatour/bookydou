@@ -392,6 +392,7 @@
         "passwordLength": "Le mot de passe doit avoir entre 6 et 50 caractères.",
         "passwordConfirmRequired": "La confirmation du mot de passe ne doit pas être vide.",
         "passwordConfirmMismatch": "La confirmation du mot de passe ne correspond pas.",
+        "robotCheckFailed": "La vérification anti-robot n'a pas abouti. Réessayez, ou désactivez votre bloqueur de publicités pour ce site.",
         "unexpected": "Une erreur inattendue est survenue pendant l'inscription."
       }
     }

@@ -35,6 +35,7 @@ Le reste a faire se concentre surtout sur :
 ### Protection contre les robots
 
 - [ ] Limites de débit de l'API : création de compte et installations comptées par adresse internet ; recherche de livres et de séries, envois d'images, invitations et propositions de logins comptés par compte ; limite générale très large sur tout le reste. Au-delà, l'API répond 429 avec le délai d'attente et un message en français. Les valeurs sont dans `bookydou-api/Configuration/LimitationRequetes.cs` (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
+- [ ] Contrôle anti-robot à l'inscription par e-mail (Cloudflare Turnstile, le plus souvent invisible), vérifié par le serveur. Actif seulement quand `AntiRobot:CleSite` et `AntiRobot:CleSecrete` sont renseignées dans `appsettings.Production.json` ; la connexion Google n'est pas concernée (implémenté le 30 décembre 2026, clés à créer et validation fonctionnelle à effectuer).
 
 ### Administration privée
 
