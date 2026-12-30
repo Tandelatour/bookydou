@@ -1,13 +1,13 @@
-# Consignes Codex
+# Consignes de développement
 
-Ce fichier definit les règles a appliquer par defaut pour toute intervention de Codex dans ce depot.
+Ce fichier définit les règles à appliquer par défaut pour toute intervention dans ce dépôt, par un développeur ou par un assistant (Codex, Claude Code ou autre). `CLAUDE.md` y renvoie : les règles ne s'écrivent qu'ici.
 
 ## Regles de travail
 
 - Toujours repondre a l'utilisateur en français, dans un français correct et accentue.
 
 - L'utilisateur ne realise pas de manipulation Git dans le terminal. Codex peut effectuer les commits et les pushes necessaires ; pour toute action qui doit rester manuelle cote utilisateur, privilegier l'interface Fork et donner des indications adaptees a celle-ci.
-- L'utilisateur est debutant (serveur, Docker, GitLab, terminal). Quand une action lui revient, l'expliquer pas a pas : ou cliquer ou quoi taper exactement, dans quel logiciel ou quelle fenetre, ce que fait chaque etape et en quoi elle est utile, ce qu'il doit voir si tout va bien, et quoi faire sinon. Expliquer les termes techniques au moment ou ils apparaissent et numeroter les etapes.
+- L'utilisateur est debutant (serveur, Docker, GitHub, terminal). Quand une action lui revient, l'expliquer pas a pas : ou cliquer ou quoi taper exactement, dans quel logiciel ou quelle fenetre, ce que fait chaque etape et en quoi elle est utile, ce qu'il doit voir si tout va bien, et quoi faire sinon. Expliquer les termes techniques au moment ou ils apparaissent et numeroter les etapes.
 - Ne pas lancer, ecrire, ajouter ou modifier des tests sans demande explicite de l'utilisateur.
 - Pendant la phase MVP, privilegier la livraison fonctionnelle ; la phase de tests viendra plus tard sur demande explicite de l'utilisateur.
 - A chaque evolution qui modifie le perimetre, l'etat ou la disponibilite d'une fonctionnalite MVP, mettre a jour `Documentation/SuiviMvp.md` dans la meme intervention.
@@ -20,6 +20,19 @@ Ce fichier definit les règles a appliquer par defaut pour toute intervention de
 - Favoriser des methodes courtes avec une responsabilite claire.
 - Si une nouvelle demande entre en conflit avec ces règles ou avec le code existant, expliquer le compromis avant de continuer.
 - Si une règle ne peut pas etre appliquee proprement pour des raisons techniques ou de compatibilite, le signaler explicitement.
+
+## Méthode
+
+Le détail est dans `Documentation/Conventions.md`, les mots du métier dans `Documentation/Glossaire.md`.
+
+- Avant de coder : fixer l'objectif en une phrase, les critères de fin et ce qui ne doit pas changer.
+- Un sujet par branche et par pull request. Un problème repéré à côté est signalé, pas corrigé d'office.
+- Corriger la cause d'un bug, pas son symptôme. Après deux échecs identiques, changer d'approche.
+- Ne jamais supprimer, ignorer ou assouplir un test existant pour faire passer la CI.
+- Dire quelles commandes ont été lancées, avec leur résultat, et ce qui n'a pas pu être vérifié.
+- Corriger dans la même intervention la documentation que le changement rend fausse. Signaler un écart entre la documentation et le code au lieu de choisir seul.
+- Le dépôt est public : aucun secret ni donnée personnelle dans le code, la configuration, les journaux, les commits ou les pull requests.
+- Ménager les minutes GitHub Actions : pas de tâche planifiée, de matrice ni de relance automatique.
 
 ## References projet
 

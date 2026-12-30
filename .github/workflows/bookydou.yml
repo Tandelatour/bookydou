@@ -1,9 +1,12 @@
 name: Bookydou CI/CD
 
 on:
+  # Une modification qui ne touche que des documents ne lance ni vérification ni mise en ligne.
   pull_request:
+    paths-ignore: ['**/*.md']
   push:
     branches: [main, dev]
+    paths-ignore: ['**/*.md']
   workflow_dispatch:
 
 permissions:
