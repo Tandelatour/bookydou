@@ -7,6 +7,7 @@ namespace Bookydou.Api.Services;
 internal static class AssistantCoherenceSeries
 {
     private const int LongueurMinimumTitre = 6;
+    private const int NombreMinimumPositions = 2;
 
     // Le premier groupe est la série principale ; un autre auteur n'est gardé à part que s'il a lui aussi plusieurs tomes.
     // Une série sans auteur dominant (écrite par un scénariste différent à chaque tome) reste entière.
@@ -104,6 +105,33 @@ internal static class AssistantCoherenceSeries
         return editions.Concat(rattachees).ToList();
     }
 
+    // Certaines séries sont découpées autrement en France (« Le Trône de fer » a bien plus de tomes que l'original) :
+    // si les titres français vont nettement plus loin, seule leur numérotation compte. Sinon, celle de la série fait foi.
+    public static List<EditionTome> HarmoniserNumerotation(List<EditionTome> editions, string cleTerme)
+    {
+        var positions = editions.Where(edition => edition.Origine == OrigineNumero.Position).ToList();
+        if (positions.Select(edition => edition.Numero).Distinct().Count() < NombreMinimumPositions)
+        {
+            return editions;
+        }
+
+        var dernierePosition = positions.Max(edition => edition.Numero);
+        var numerosAuDela = editions
+            .Where(edition => edition.CleSerie == cleTerme && edition.Numero > dernierePosition)
+            .Select(edition => edition.Numero)
+            .ToHashSet();
+        if (numerosAuDela.Count > dernierePosition)
+        {
+            return editions.Except(positions).ToList();
+        }
+
+        // Des numéros qui se suivent sont des tomes parus depuis (« Blake et Mortimer » 22 à 31) ; un numéro isolé est
+        // plutôt un livre dérivé mal classé (« Harry Potter et l'enfant maudit », volume 8).
+        return numerosAuDela.Contains(dernierePosition + 1) && numerosAuDela.Contains(dernierePosition + 2)
+            ? editions
+            : editions.Where(edition => edition.CleSerie != cleTerme || edition.Numero <= dernierePosition).ToList();
+    }
+
     // « Harry Potter et l'enfant maudit » n'est un « volume 8 » que dans une notice isolée. Quand la source qui connaît
     // l'ordre de la série n'a pas répondu, un dernier tome aussi peu attesté n'est pas annoncé.
     public static List<EditionTome> RetirerDerniersTomesDouteux(List<EditionTome> editions)
@@ -162,7 +190,7 @@ internal static class AssistantCoherenceSeries
         }
     }
 
-    private static HashSet<string> ExtraireAuteurs(SuggestionLivreDto livre)
+    public static HashSet<string> ExtraireAuteurs(SuggestionLivreDto livre)
     {
         return OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(livre.AuteurTexte).Where(jeton => jeton.Length > 2).ToHashSet();
     }

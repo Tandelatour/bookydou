@@ -51,7 +51,7 @@ internal static class CatalogueSeriesConnues
         "Journal d'un dégonflé", "Tom Gates", "Chair de poule", "Le Club des Cinq", "Le Clan des Sept", "Fantômette", "Alice",
         "La Cabane magique", "Max et Lili", "Martine", "Monsieur Madame", "Les P'tites Poules", "T'choupi", "Petit Ours Brun",
         "Émilie", "Mimi Cracra", "Caroline", "Geronimo Stilton", "Téa Stilton", "Bat Pat", "Les Filles au chocolat",
-        "Quatre sœurs", "La Tour sombre", "Outlander", "Le Chardon et le Tartan", "Millénium", "Les Rois maudits",
+        "Quatre sœurs", "La Saga Malaussène", "Malaussène", "La Tour sombre", "Outlander", "Le Chardon et le Tartan", "Millénium", "Les Rois maudits",
         "Les Rougon-Macquart", "La Comédie humaine", "À la recherche du temps perdu", "Les Enfants de la Terre", "Les Fourmis",
         "Le Cycle des dieux", "Fortune de France", "Arsène Lupin", "Sherlock Holmes", "Hercule Poirot", "Maigret", "San-Antonio",
         "SAS", "Le Guide du voyageur galactique", "Hypérion", "Le Problème à trois corps", "The Expanse", "Silo",

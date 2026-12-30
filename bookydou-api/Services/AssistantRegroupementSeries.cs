@@ -26,12 +26,13 @@ internal static class AssistantRegroupementSeries
             .Where(livre => AssistantTitreSerie.Analyser(livre.Titre) is null)
             .ToList();
 
-        var groupes = RattacherTitresInverses(HarmoniserNumerotation(editions, cleTerme), cleTerme)
+        var groupes = RattacherTitresInverses(AssistantCoherenceSeries.HarmoniserNumerotation(editions, cleTerme), cleTerme)
             .GroupBy(edition => edition.CleSerie)
             .SelectMany(groupe => AssistantCoherenceSeries.SeparerParAuteur(groupe.ToList())
-                .Where((homogene, index) => index == 0 || CompterTomes(homogene) > NombreMinimumTomes))
+                .SelectMany(SeparateurNumerotations.Separer)
+                .Where((homogene, index) => index == 0 || SeparateurNumerotations.EstUneSerieDistincte(homogene)))
             .OrderByDescending(groupe => groupe[0].CleSerie == cleTerme)
-            .ThenByDescending(CompterTomes);
+            .ThenByDescending(groupe => groupe[0].CleSerie == cleTerme ? 0 : CompterTomes(groupe));
         var noms = new HashSet<string>();
         var series = AssistantCoherenceSeries.Fusionner(groupes)
             .Select(groupe => ordreVerifie ? groupe : AssistantCoherenceSeries.RetirerDerniersTomesDouteux(groupe))
@@ -42,7 +43,7 @@ internal static class AssistantRegroupementSeries
             // Des réimpressions étrangères d'ouvrages anciens portent souvent un numéro : elles n'intéressent personne ici.
             .Where(serie => serie.Cle == cleTerme || serie.Tomes.Any(tome => tome.Isbns.Count == 0 || tome.Isbns.Any(EstIsbnFrancais)))
             .OrderByDescending(serie => serie.Cle == cleTerme)
-            .ThenByDescending(serie => serie.Tomes.Count)
+            .ThenByDescending(serie => serie.Cle == cleTerme ? 0 : serie.Tomes.Count)
             .ToList();
         return AssistantCoherenceSeries.RetirerReeditions(series).Take(NombreMaximumSeries).ToList();
     }
@@ -96,8 +97,7 @@ internal static class AssistantRegroupementSeries
     {
         return catalogue
             .Where(edition => EstEnFrancais(edition.Livre))
-            .Select(edition => ConstruireEdition(edition, terme))
-            .OfType<EditionTome>();
+            .Select(edition => ConstruireEdition(edition, terme)).OfType<EditionTome>();
     }
 
     private static bool EstEnFrancais(SuggestionLivreDto livre)
@@ -128,39 +128,21 @@ internal static class AssistantRegroupementSeries
             ? null
             : new EditionTome(
                 edition.Livre,
-                RetirerEditeur(analyse.Serie, edition.Livre.Editeur),
+                RetirerEditeur(analyse.Serie, edition.Livre.Editeur, terme),
                 analyse.Numero,
                 analyse.TitreTome,
                 edition.Notice is not null ? OrigineNumero.Notice : analyse.EstExplicite ? OrigineNumero.TitreExplicite : OrigineNumero.Titre);
     }
 
-    // « Les Schtroumpfs Lombard - Tome 31 », publié par « Le Lombard ».
-    private static string RetirerEditeur(string serie, string? editeur)
+    // « Les Schtroumpfs Lombard - Tome 31 », publié par « Le Lombard ». « Blake et Mortimer » est aussi le nom de son éditeur.
+    private static string RetirerEditeur(string serie, string? editeur, string terme)
     {
         var dernierMot = serie.LastIndexOf(' ');
         return dernierMot > 0
+            && !OutilsRechercheTexteLivres.ExtraireJetons(terme).Contains(OutilsRechercheTexteLivres.NormaliserTexte(serie[dernierMot..]))
             && OutilsRechercheTexteLivres.ExtraireJetons(editeur).Contains(OutilsRechercheTexteLivres.NormaliserTexte(serie[dernierMot..]))
                 ? serie[..dernierMot]
                 : serie;
-    }
-
-    // Certaines séries sont découpées autrement en France (« Le Trône de fer » a bien plus de tomes que l'original) :
-    // si les titres français vont nettement plus loin, seule leur numérotation compte. Sinon, celle de la série fait foi.
-    private static List<EditionTome> HarmoniserNumerotation(List<EditionTome> editions, string cleTerme)
-    {
-        var positions = editions.Where(edition => edition.Origine == OrigineNumero.Position).ToList();
-        if (positions.Select(edition => edition.Numero).Distinct().Count() < NombreMinimumTomes)
-        {
-            return editions;
-        }
-
-        var dernierePosition = positions.Max(edition => edition.Numero);
-        var numerosAuDela = editions
-            .Where(edition => edition.CleSerie == cleTerme && edition.Numero > dernierePosition)
-            .Select(edition => edition.Numero).Distinct().Count();
-        return numerosAuDela > dernierePosition
-            ? editions.Except(positions).ToList()
-            : editions.Where(edition => edition.CleSerie != cleTerme || edition.Numero <= dernierePosition).ToList();
     }
 
     // « L'œuf et les Schtroumpfs, tome 4 » : le titre du tome est à la place du nom de la série.
@@ -233,8 +215,10 @@ internal static class AssistantRegroupementSeries
             .OrderBy(groupe => groupe.Key)
             .Select(groupe => ConstruireTome(nom, groupe.Key, groupe.ToList(), tomesParEditeur))
             .ToList();
-        // Deux séries du même nom se distinguent par leur auteur.
-        var nomAffiche = nomsUtilises.Add(nom) ? nom : $"{nom} ({PlusFrequent(editions.Select(edition => edition.Livre.AuteurTexte))})";
+        // Deux séries du même nom se distinguent par leur auteur ou, à défaut, par leur éditeur.
+        var auteur = PlusFrequent(editions.Select(edition => edition.Livre.AuteurTexte));
+        var estNouvelAuteur = nomsUtilises.Add($"{nom} ({auteur})");
+        var nomAffiche = nomsUtilises.Add(nom) ? nom : $"{nom} ({(estNouvelAuteur ? auteur : PlusFrequent(editions.Select(edition => edition.Livre.Editeur)))})";
         return new SerieRegroupee(cle, nomAffiche, tomes);
     }
 
@@ -249,7 +233,8 @@ internal static class AssistantRegroupementSeries
         var meilleurEditeur = fiables.Count == 0 ? 0 : fiables.Max(ImportanceEditeur);
         var estConfirme = fiables.Count(edition => edition.Origine == OrigineNumero.Notice && ImportanceEditeur(edition) == meilleurEditeur) > 1;
         var titreTome = (estConfirme ? null : fiables.Where(edition => edition.Origine == OrigineNumero.Position).Select(edition => edition.TitreTome).FirstOrDefault())
-            ?? PlusFrequent(fiables.Where(edition => ImportanceEditeur(edition) == meilleurEditeur).Select(edition => edition.TitreTome))
+            ?? PlusFrequent(fiables.Where(edition => ImportanceEditeur(edition) == meilleurEditeur)
+                .OrderBy(edition => edition.Livre.DatePublication ?? DateTime.MaxValue).Select(edition => edition.TitreTome))
             ?? PlusFrequent(editions.Select(edition => edition.TitreTome));
         var memeTome = editions.Where(edition => EstMemeTitre(edition.TitreTome, titreTome)).ToList();
         var retenue = memeTome
@@ -280,7 +265,7 @@ internal static class AssistantRegroupementSeries
     }
 
     // « C'est un quoi, déjà ? » et « Léonard, c'est un quoi, déjà ? » sont le même titre.
-    private static bool EstMemeTitre(string? titre, string? titreReference)
+    public static bool EstMemeTitre(string? titre, string? titreReference)
     {
         var compact = OutilsRechercheTexteLivres.NormaliserCompact(titre);
         var reference = OutilsRechercheTexteLivres.NormaliserCompact(titreReference);
@@ -315,8 +300,8 @@ internal static class AssistantRegroupementSeries
         return valeurs
             .Where(valeur => !string.IsNullOrWhiteSpace(valeur))
             .GroupBy(valeur => valeur)
+            // À égalité, le premier donné l'emporte : une réédition en volumes doubles décale les numéros.
             .OrderByDescending(groupe => groupe.Count())
-            .ThenByDescending(groupe => groupe.Key!.Length)
             .Select(groupe => groupe.Key)
             .FirstOrDefault();
     }

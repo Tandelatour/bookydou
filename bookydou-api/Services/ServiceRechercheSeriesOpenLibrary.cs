@@ -69,6 +69,10 @@ public sealed class ServiceRechercheSeriesOpenLibrary
             .Where(oeuvre => AssistantTitreSerie.ConstruireCle(oeuvre.SeriesName![0]) == cle
                 || $" {AssistantTitreSerie.ConstruireCle(ConstruireTitre(oeuvre))} ".Contains($" {cle} ", StringComparison.Ordinal))
             .GroupBy(oeuvre => oeuvre.SeriesName![0].Replace("\"", string.Empty, StringComparison.Ordinal))
+            // Un seul titre qui contient le nom (« Annales du Disque-monde, XIII ») ne désigne pas la série cherchée.
+            .Where(groupe => groupe.Count() > 1
+                || AssistantTitreSerie.ConstruireCle(groupe.Key) == cle
+                || groupe.Any(oeuvre => AssistantTitreSerie.ConstruireCle(ConstruireTitre(oeuvre)) == cle))
             .OrderByDescending(groupe => groupe.Count())
             .Select(groupe => groupe.Key)
             .FirstOrDefault();

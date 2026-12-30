@@ -8,9 +8,9 @@ internal static class AssistantTitreSerie
 {
     private static readonly TimeSpan DelaiMax = TimeSpan.FromMilliseconds(100);
 
-    // « Série, tome 3 : Titre », « Série (Tome 3) - Titre », « Série T3 ».
+    // « Série, tome 3 : Titre », « Série (Tome 3) - Titre », « Série - tome 3 Titre », « Série T3 ».
     private static readonly Regex ExpressionTomeExplicite = new(
-        @"^(?<serie>.+?)[\s.,:;(\[\-–—]+(?i:tome|volume|vol\.?|t\.?|livre|num[ée]ro|n°|#)\s*(?<numero>\d{1,3}|[IVXL]{1,7})[\])]*(?:\s*[,.:;/\-–—]+\s*(?<titre>.+)|\s*)$",
+        @"^(?<serie>.+?)[\s.,:;(\[\-–—]+(?i:tome|volume|vol\.?|t\.?|livre|num[ée]ro|n°|#)\s*(?<numero>\d{1,3}|[IVXL]{1,7})[\])]*(?:\s*[,.:;/\-–—]+\s*(?<titre>.+)|\s+(?<titre>\p{Lu}.+)|\s*)$",
         RegexOptions.Compiled | RegexOptions.NonBacktracking,
         DelaiMax);
 
@@ -46,6 +46,14 @@ internal static class AssistantTitreSerie
         @"\s+(?:tomes?|volumes?|vol\.?|t\.?|livre|num[ée]ro|n°)\s*$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking,
         DelaiMax);
+
+    private static readonly string[] PrefixesFacultatifs = ["aventures ", "album "];
+
+    private static readonly Dictionary<string, string> ClesCatalogues = new()
+    {
+        ["gaston lagaffe"] = "gaston",
+        ["lastman"] = "last man",
+    };
 
     private static readonly char[] Ponctuation = [' ', '.', ',', ':', ';', '-', '–', '—', '(', '[', '/'];
 
@@ -87,9 +95,20 @@ internal static class AssistantTitreSerie
     public static string ConstruireCle(string? nom)
     {
         var jetons = OutilsRechercheTexteLivres.ExtraireJetonsSignificatifs(nom);
-        return jetons.Length > 0
+        var cle = jetons.Length > 0
             ? string.Join(' ', jetons)
             : OutilsRechercheTexteLivres.NormaliserTexte(nom);
+        // « Les Aventures de Blake et Mortimer » et « Blake et Mortimer » sont la même série, selon l'année du catalogue.
+        var prefixe = PrefixesFacultatifs.FirstOrDefault(prefixe => cle.StartsWith(prefixe, StringComparison.Ordinal));
+        cle = prefixe is null ? cle : cle[prefixe.Length..];
+        return ClesCatalogues.GetValueOrDefault(cle, cle);
+    }
+
+    // « Gaston Lagaffe » et « Lastman » sont presque introuvables sous ces noms : la BnF écrit « Gaston » et « Last man ».
+    public static string RemplacerParNomCatalogue(string nom)
+    {
+        var cle = ConstruireCle(nom);
+        return ClesCatalogues.ContainsValue(cle) ? cle : nom;
     }
 
     // « Les Aventures de Tintin : Le Lotus bleu (Tintin) » → « Le Lotus bleu ».
@@ -97,7 +116,7 @@ internal static class AssistantTitreSerie
     {
         var cle = ConstruireCle(serie);
         bool EstLaSerie(string partie) => ConstruireCle(partie) is var clePartie
-            && (clePartie == cle || clePartie == $"aventures {cle}" || clePartie == $"aventure {cle}");
+            && (clePartie == cle || clePartie == $"aventure {cle}");
         var parties = ExpressionParentheseFinale.Replace(titre, string.Empty)
             .Split([" : ", ": "], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         var utiles = parties.Where(partie => !EstLaSerie(partie)).ToArray();

@@ -46,7 +46,7 @@ public sealed class ServiceRechercheSeries
         ClaimsPrincipal utilisateur,
         CancellationToken cancellationToken)
     {
-        var nom = AssistantTitreSerie.RetirerNumeroTome(terme);
+        var nom = AssistantTitreSerie.RemplacerParNomCatalogue(AssistantTitreSerie.RetirerNumeroTome(terme));
         var nomCorrige = AssistantNomsSeries.Corriger(nom);
 
         // Les deux orthographes sont cherchées en même temps ; celle saisie l'emporte si une série porte exactement ce nom.
@@ -109,7 +109,7 @@ public sealed class ServiceRechercheSeries
     // Renvoie vrai quand la série est entièrement en mémoire.
     public async Task<bool> PreparerAsync(string nom, CancellationToken cancellationToken)
     {
-        return (await TrouverSeriesAsync(nom, cancellationToken)).EstComplet;
+        return (await TrouverSeriesAsync(AssistantTitreSerie.RemplacerParNomCatalogue(nom), cancellationToken)).EstComplet;
     }
 
     internal static string ConstruireCleMemoirePartielle(string cle) => $"recherche-series-partielle:{cle}";
@@ -180,10 +180,33 @@ public sealed class ServiceRechercheSeries
             .Concat(googleBooks)
             .ToList();
         var estComplet = apercuBnf.EstComplet && resultats.All(resultat => resultat.EstComplet);
+        var ordreVerifie = resultats[0].EstComplet && resultats[2].EstComplet;
+        var series = AssistantRegroupementSeries.Regrouper(RetirerDoublons(editions), nom, ordreVerifie);
+        var numerosAbsents = AssistantTomesAbsents.ListerNumeros(series, nom);
+        if (numerosAbsents.Length > 0)
+        {
+            var absents = await _serviceRechercheSeriesBnf.RechercherNumerosAsync(nom, numerosAbsents, cancellationToken);
+            editions.AddRange(AssistantTomesAbsents.Rattacher(absents.Editions, nom, numerosAbsents));
+            estComplet &= absents.EstComplet;
+            series = AssistantRegroupementSeries.Regrouper(RetirerDoublons(editions), nom, ordreVerifie);
+        }
+
         return new ResultatSeries(
-            AssistantRegroupementSeries.Regrouper(editions, nom, resultats[0].EstComplet && resultats[2].EstComplet),
+            series,
             AssistantRegroupementSeries.DevinerNomSerie(editions, nom),
             estComplet);
+    }
+
+    // La même notice revient d'une demande à l'autre : elle ne doit compter qu'une fois.
+    private static List<EditionCatalogue> RetirerDoublons(List<EditionCatalogue> editions)
+    {
+        return editions.DistinctBy(edition => (
+            edition.Livre.Isbn,
+            edition.Livre.Titre,
+            edition.Livre.Editeur,
+            edition.Livre.DatePublication,
+            edition.Position,
+            edition.Notice)).ToList();
     }
 
     // Une recherche partielle est relancée peu après : ce qui a déjà répondu n'est pas redemandé.
