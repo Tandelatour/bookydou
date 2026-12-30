@@ -34,6 +34,7 @@ public sealed class ServiceSagasCollection(
                 element.Livre.AuteurTexte))
             .ToListAsync(cancellationToken);
         var groupes = await indexTomes.UtiliserAsync(index => AssistantSagasCollection.Regrouper(livres, index), cancellationToken);
+        groupes = CompleterAvecSeriesPartielles(groupes, livres);
         var series = await memoireSeries.LirePlusieursAsync(
             groupes.SelectMany(groupe => AssistantSagasCollection.ConstruireClesPossibles(groupe.Cle)).ToList(),
             cancellationToken);
@@ -67,15 +68,39 @@ public sealed class ServiceSagasCollection(
         }
 
         // Un catalogue n'a pas répondu : les tomes déjà trouvés sont montrés, la saga reste à vérifier.
-        var seriePartielle = AssistantSagasCollection.ConstruireClesPossibles(groupe.Cle)
-            .Select(cle => memoire.Get<ResultatSeries>(ServiceRechercheSeries.ConstruireCleMemoirePartielle(cle)))
-            .Select(resultat => resultat is null ? null : TrouverSerie(resultat, groupe.Cle))
-            .FirstOrDefault(serie => serie is not null);
+        var seriePartielle = TrouverSeriePartielle(groupe.Cle);
         return AssistantSagasCollection.Comparer(
             groupe,
             seriePartielle,
             retrouvees.Any(retrouvee => !retrouvee.EstAncienne) ? EtatSaga.Introuvable : EtatSaga.AVerifier);
     }
+
+    // « Léonard est toujours un génie » ne nomme pas sa saga : sans ce rattachement, il serait annoncé manquant
+    // tant que la liste complète de la saga n'est pas gardée en base.
+    private IReadOnlyList<GroupeSaga> CompleterAvecSeriesPartielles(IReadOnlyList<GroupeSaga> groupes, IReadOnlyList<LivreARanger> livres)
+    {
+        var indexPartiel = new IndexTomesConnus();
+        foreach (var serie in groupes.Select(groupe => TrouverSeriePartielle(groupe.Cle)).OfType<SerieRegroupee>())
+        {
+            indexPartiel.Ajouter(serie);
+        }
+
+        var livresRanges = groupes.SelectMany(groupe => groupe.Livres).Select(livre => livre.LivreId).ToHashSet();
+        var complements = AssistantSagasCollection
+            .Regrouper(livres.Where(livre => !livresRanges.Contains(livre.LivreId)).ToList(), indexPartiel)
+            .ToDictionary(groupe => groupe.Cle, groupe => groupe.Livres);
+        return groupes
+            .Select(groupe => complements.TryGetValue(groupe.Cle, out var ajouts)
+                ? groupe with { Livres = [.. groupe.Livres, .. ajouts] }
+                : groupe)
+            .ToList();
+    }
+
+    private SerieRegroupee? TrouverSeriePartielle(string cle) =>
+        AssistantSagasCollection.ConstruireClesPossibles(cle)
+            .Select(clePossible => memoire.Get<ResultatSeries>(ServiceRechercheSeries.ConstruireCleMemoirePartielle(clePossible)))
+            .Select(resultat => resultat is null ? null : TrouverSerie(resultat, cle))
+            .FirstOrDefault(serie => serie is not null);
 
     private static SerieRegroupee? TrouverSerie(ResultatSeries resultat, string cle) =>
         resultat.Series.FirstOrDefault(serie => AssistantSagasCollection.SimplifierCle(serie.Cle) == cle);
