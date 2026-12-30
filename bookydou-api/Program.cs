@@ -122,6 +122,8 @@ builder.Services.AddSingleton<JournalRechercheLivres>();
 builder.Services.AddScoped<ServiceRechercheLivresLocale>();
 builder.Services.AddScoped<ServiceRechercheSeries>();
 builder.Services.AddSingleton<ServiceMemoireSeries>();
+builder.Services.AddSingleton<ServiceIndexTomes>();
+builder.Services.AddScoped<ServiceSagasCollection>();
 if (!builder.Environment.IsDevelopment())
 {
     builder.Services.AddHostedService<PreparationSeriesPopulaires>();
