@@ -14,9 +14,11 @@ internal sealed class IndexTomesConnus
     {
         var cle = AssistantSagasCollection.SimplifierCle(serie.Cle);
         _cles.Add(cle);
+        // Un même auteur est noté sous son nom ou son pseudonyme selon les éditions : ceux de toute la série comptent.
+        var nomsAuteurs = serie.Tomes.SelectMany(tome => ExtraireNoms(tome.Livre.AuteurTexte)).Distinct().ToArray();
         foreach (var tome in serie.Tomes)
         {
-            var tomeConnu = new TomeConnu(cle, tome.Numero, ExtraireNoms(tome.Livre.AuteurTexte));
+            var tomeConnu = new TomeConnu(cle, tome.Numero, nomsAuteurs);
             foreach (var isbn in tome.Isbns)
             {
                 _parIsbn[isbn] = tomeConnu;

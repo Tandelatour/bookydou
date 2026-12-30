@@ -55,7 +55,6 @@ internal static class AssistantSagasCollection
         var numerosConnus = numerosPresents.Concat(tomes.Select(tome => tome.Numero)).ToHashSet();
         var numerosSansFiche = Enumerable.Range(1, numerosConnus.Count == 0 ? 0 : numerosConnus.Max())
             .Where(numero => !numerosConnus.Contains(numero))
-            .Take(NombreMaximumNumerosSansFiche + 1)
             .ToList();
         return new SagaCollectionDto(
             groupe.Cle,
@@ -63,8 +62,8 @@ internal static class AssistantSagasCollection
             etat,
             livresNumerotes,
             tomesManquants,
-            // Autant de trous signale plutôt une numérotation par année ou par numéro de collection.
-            numerosSansFiche.Count > NombreMaximumNumerosSansFiche ? [] : numerosSansFiche);
+            // Sans série connue, autant de trous signale plutôt une numérotation par année ou par numéro de collection.
+            serie is null && numerosSansFiche.Count > NombreMaximumNumerosSansFiche ? [] : numerosSansFiche);
     }
 
     private static int CompterNumeros(IEnumerable<LivreRange> livres) =>
