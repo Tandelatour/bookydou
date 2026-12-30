@@ -32,6 +32,7 @@ if (string.IsNullOrWhiteSpace(identifiantProjetFirebase))
 }
 
 builder.Services.AddControllers();
+builder.Services.AjouterLimitationRequetes();
 if (!builder.Environment.IsDevelopment())
 {
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -195,6 +196,8 @@ app.Use(async (contexteHttp, suite) =>
 app.UseCors("ClientApp");
 
 app.UseAuthentication();
+// Après l'authentification pour compter par compte, avant l'autorisation pour compter aussi les accès refusés.
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

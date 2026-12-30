@@ -32,6 +32,10 @@ Le reste a faire se concentre surtout sur :
 - [x] Image de profil.
 - [ ] Connexion Google par Firebase Authentication (configuration et validation fonctionnelle à effectuer).
 
+### Protection contre les robots
+
+- [ ] Limites de débit de l'API : création de compte et installations comptées par adresse internet ; recherche de livres et de séries, envois d'images, invitations et propositions de logins comptés par compte ; limite générale très large sur tout le reste. Au-delà, l'API répond 429 avec le délai d'attente et un message en français. Les valeurs sont dans `bookydou-api/Configuration/LimitationRequetes.cs` (implémenté le 29 décembre 2026, validation fonctionnelle à effectuer).
+
 ### Administration privée
 
 - [ ] Consultation des utilisateurs et livres récents réservée aux UID Firebase configurés (implémentée, validation fonctionnelle à effectuer).
