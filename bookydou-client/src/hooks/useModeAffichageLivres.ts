@@ -14,7 +14,7 @@ export function useModeAffichageLivres(utilisateurId: number | undefined) {
     if (!utilisateurId || initialisePour.current === utilisateurId) return
 
     const modeMemorise = localStorage.getItem(cleModeAffichage(utilisateurId))
-    if (modeMemorise === 'liste' || modeMemorise === 'cartesPetites' || modeMemorise === 'cartesMoyennes') {
+    if (modeMemorise === 'liste' || modeMemorise === 'cartesPetites' || modeMemorise === 'cartesMoyennes' || modeMemorise === 'sagas') {
       setModeAffichage(modeMemorise)
     }
     initialisePour.current = utilisateurId

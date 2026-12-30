@@ -1,3 +1,4 @@
+import type { SagasCollectionDto } from '../dto/collections/SagasCollectionDto'
 import type { RechercheSeriesDto, ResultatRechercheSeriesDto } from '../dto/livres/SerieLivresDto'
 import { envoyerRequeteApiAvecCorps } from './api'
 
@@ -24,4 +25,14 @@ export async function proposerSeries(terme: string): Promise<string[]> {
   catch {
     return []
   }
+}
+
+export async function listerSagasCollection(collectionId: number): Promise<SagasCollectionDto> {
+  const { response, corps } = await envoyerRequeteApiAvecCorps<SagasCollectionDto>(`/collections/${collectionId}/sagas`)
+
+  if (!response.ok || !corps) {
+    throw new Error('Affichage des sagas impossible.')
+  }
+
+  return corps
 }
