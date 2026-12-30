@@ -20,6 +20,8 @@ export function telechargerCsv(nomFichier: string, lignes: LigneCsv[]) {
 }
 
 function echapperCsv(valeur: string | number | null) {
-  const texte = String(valeur ?? '')
+  // Un texte commençant par un de ces signes serait exécuté comme une formule par Excel :
+  // l'apostrophe le fait lire comme du texte.
+  const texte = typeof valeur === 'string' ? valeur.replace(/^[=+\-@\t\r]/, "'$&") : String(valeur ?? '')
   return `"${texte.replaceAll('"', '""')}"`
 }

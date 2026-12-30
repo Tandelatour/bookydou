@@ -15,9 +15,10 @@ ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 RUN yarn build
 
 # Le client compilé est servi en HTTP interne par Nginx ; Caddy gère HTTPS publiquement.
-FROM nginx:1.27-alpine AS execution
+FROM nginx:1.30-alpine AS execution
 
 COPY bookydou-client/nginx.conf /etc/nginx/conf.d/default.conf
+COPY bookydou-client/nginx-entetes-securite.conf /etc/nginx/entetes-securite.conf
 COPY --from=construction /app/dist /usr/share/nginx/html
 COPY bookydou-client/configuration-runtime.template.js /usr/share/nginx/html/configuration-runtime.template.js
 COPY bookydou-client/configurer-configuration-runtime.sh /docker-entrypoint.d/40-configurer-configuration-runtime.sh
