@@ -78,6 +78,6 @@ Rendre le code plus lisible, plus homogene et plus facile a faire evoluer sans d
 
 ## Application
 
-- `AGENTS.md` porte les consignes operatoires pour Codex.
+- `AGENTS.md` porte les consignes à suivre par tous, développeurs et assistants. `CLAUDE.md` y renvoie pour Claude Code.
 - Ce document sert de reference lisible pour le projet.
 - Les controles automatiques pourront etre ajoutes ensuite pour les regles techniquement verifiables.

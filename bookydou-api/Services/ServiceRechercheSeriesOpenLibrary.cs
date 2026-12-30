@@ -18,11 +18,9 @@ public sealed class ServiceRechercheSeriesOpenLibrary
         + "editions,editions.key,editions.title,editions.subtitle,editions.language,editions.isbn,editions.cover_i,editions.publisher,editions.publish_date";
 
     private readonly HttpClient _httpClient;
-    private readonly ILogger<ServiceRechercheSeriesOpenLibrary> _journal;
 
-    public ServiceRechercheSeriesOpenLibrary(HttpClient httpClient, ILogger<ServiceRechercheSeriesOpenLibrary> journal)
+    public ServiceRechercheSeriesOpenLibrary(HttpClient httpClient)
     {
-        _journal = journal;
         _httpClient = httpClient;
     }
 
@@ -148,7 +146,6 @@ public sealed class ServiceRechercheSeriesOpenLibrary
         catch (Exception erreur) when (erreur is HttpRequestException or JsonException or OperationCanceledException)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            _journal.LogWarning(erreur, "Recherche de séries : Open Library n'a pas répondu correctement (page {Page}).", page);
             return null;
         }
     }

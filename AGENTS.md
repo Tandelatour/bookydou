@@ -1,6 +1,6 @@
-# Consignes Codex
+# Consignes de développement
 
-Ce fichier definit les règles a appliquer par defaut pour toute intervention de Codex dans ce depot.
+Ce fichier définit les règles à appliquer par défaut pour toute intervention dans ce dépôt, par un développeur ou par un assistant (Codex, Claude Code ou autre). `CLAUDE.md` y renvoie : les règles ne s'écrivent qu'ici.
 
 ## Regles de travail
 
