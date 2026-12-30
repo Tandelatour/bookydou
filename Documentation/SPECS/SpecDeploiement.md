@@ -74,7 +74,7 @@ Caddy partagé (/opt/proxy, hors dépôt)
 
 Le client est servi par Nginx dans son propre conteneur. Caddy reste le seul service à publier les ports `80` et `443` ; il est commun à tous les sites du VPS et ne fait pas partie de ce dépôt (voir « Proxy Caddy du VPS »). L'API, le client et MariaDB ne publient aucun port vers Internet.
 
-Le premier domaine retenu est `bookydou.com`. Avant le démarrage de Caddy en production, son enregistrement DNS `A` doit viser `51.68.220.168`. Caddy obtiendra alors automatiquement le certificat TLS. `www.bookydou.com` n'est volontairement pas activé dans le premier Caddyfile : il pourra être ajouté avec une redirection vers le domaine racine après création de son enregistrement DNS.
+Le premier domaine retenu est `bookydou.com`. Avant le démarrage de Caddy en production, son enregistrement DNS `A` doit viser `51.68.220.168`. Caddy obtiendra alors automatiquement le certificat TLS. `www.bookydou.com` redirige vers `bookydou.com`, qui est l'adresse unique du site.
 
 Avant la mise en service, `bookydou.com` doit être vérifié puis dirigé vers le VPS uniquement après la validation fonctionnelle des conteneurs.
 
@@ -270,6 +270,8 @@ Après une modification du routage, connecté en `ubuntu` :
 sudo docker exec proxy-caddy-1 caddy validate --config /etc/caddy/Caddyfile
 sudo docker exec proxy-caddy-1 caddy reload --config /etc/caddy/Caddyfile
 ```
+
+Avant octobre 2026, le site était servi sur `www.bookydou.com`. Les versions installées à cette époque restent affichées depuis la mémoire du navigateur et ne peuvent plus se connecter : un navigateur refuse de mettre à jour un service worker à travers une redirection. `infrastructure/proxy/corriger-www.sh`, à lancer une fois sur le VPS avec `sudo`, fait servir par `www` un fichier `sw.js` qui retire ces versions et ouvre `bookydou.com`. Il sauvegarde la configuration et la rétablit en cas d'erreur.
 
 Les certificats sont conservés dans le volume `infrastructure_caddy_data`, créé par l'ancienne installation : ne pas le supprimer.
 
