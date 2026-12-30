@@ -32,9 +32,14 @@ public sealed class ServiceRechercheSeriesBnf
 
     private readonly HttpClient _httpClient;
     private readonly IMemoryCache _memoire;
+    private readonly ILogger<ServiceRechercheSeriesBnf> _journal;
 
-    public ServiceRechercheSeriesBnf(HttpClient httpClient, IMemoryCache memoire)
+    public ServiceRechercheSeriesBnf(
+        HttpClient httpClient,
+        IMemoryCache memoire,
+        ILogger<ServiceRechercheSeriesBnf> journal)
     {
+        _journal = journal;
         _memoire = memoire;
         _httpClient = httpClient;
     }
@@ -136,6 +141,7 @@ public sealed class ServiceRechercheSeriesBnf
         }
         catch (Exception erreur) when (erreur is HttpRequestException or IOException or XmlException or OperationCanceledException)
         {
+            _journal.LogWarning(erreur, "Recherche de séries : la BnF n'a pas répondu correctement (notices à partir de {PremiereNotice}).", premiereNotice);
             return null;
         }
         finally

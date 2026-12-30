@@ -29,6 +29,45 @@ Rendre le code plus lisible, plus homogene et plus facile a faire evoluer sans d
 - Eviter les abreviations non evidentes.
 - Exceptions de nommage acceptees pour les acronymes techniques courants : `Id`, `URL`, `API`, `DTO`, `HTML`, `CSS`.
 
+## Erreurs et bugs
+
+- Se demander d'abord si l'état qui provoque l'erreur est légitime. S'il est incohérent, corriger ce qui l'a produit, puis réparer les données déjà abîmées. S'il est légitime, ajouter une garde.
+- Un `?.`, un `catch` large ou une valeur par défaut posés sans cette analyse cachent le bug.
+- Aucune exception avalée sans trace : l'écrire dans les journaux, la transmettre à l'appelant, ou expliquer en commentaire pourquoi elle est sans conséquence.
+- Journaux : un modèle de message et des propriétés nommées, sans texte concaténé. Avertissement pour un cas anormal mais prévu, erreur pour ce qui demande une action.
+- À l'écran, le refus d'une action est toujours visible, et affiché une seule fois. L'échec d'un chargement secondaire peut rester discret si l'écran reste utilisable.
+
+| Situation | Réponse de l'API |
+| --- | --- |
+| Saisie ou identifiant invalide | 400, avec un message utile |
+| Ressource introuvable | 404, jamais 500 |
+| Conflit avec l'état actuel | 409 |
+| Réglage ou donnée interne manquante | Exception explicite, pas de 404 qui cacherait le problème |
+| Catalogue ou service extérieur en panne | 5xx, ou résultat signalé comme incomplet |
+
+## Données et migrations
+
+- Ne plus modifier ni renommer une migration déjà fusionnée : en créer une nouvelle.
+- Une migration reste compatible avec la version précédente du code, qui tourne encore pendant le déploiement.
+- Une migration de données donne le même résultat si elle est rejouée, même après un arrêt à mi-chemin. Compter avant, en lecture seule, les lignes qu'elle refuserait.
+- Nouvelle colonne : la reporter partout où l'objet est copié ou exporté. Nouveau filtre : vérifier les lignes où la colonne vaut `NULL`.
+- Requêtes : ne lire que les champs utiles et éviter une requête par ligne affichée.
+
+## Sécurité
+
+- L'identité vient du jeton de connexion, jamais du contenu de la demande.
+- Les droits sont contrôlés par l'API à chaque point d'entrée ; masquer un bouton ne suffit pas.
+- Les saisies sont validées par l'API et leur taille est bornée.
+- Une clé secrète reste dans la configuration versionnée avec une valeur vide. Un secret publié par erreur est révoqué, pas seulement effacé.
+
+## Vérifications avant une pull request
+
+- Compilation, format, lint et types sont lancés, sans nouvel avertissement. La CI lance ensuite les tests existants.
+- Un écran modifié est regardé dans un vrai navigateur, au format téléphone et ordinateur.
+- Quand un contrat de l'API change, garder l'ancien le temps d'une version : une application déjà ouverte l'appelle encore.
+- Une dépendance ne s'ajoute que pour un besoin réel, après contrôle de sa licence et de sa maintenance.
+- La liste de relecture est dans `.github/pull_request_template.md`. Un problème qu'elle aurait pu éviter y ajoute une ligne.
+
 ## Regles de collaboration
 
 - Si une consigne du projet entre en conflit avec une contrainte technique, il faut expliquer le compromis retenu.
