@@ -28,9 +28,9 @@ internal static class AssistantCoherenceSeries
             var editeurs = noyau.Select(edition => NormaliserEditeur(edition.Livre.Editeur)).Where(editeur => editeur.Length > 0).ToHashSet();
             var groupe = restantes
                 .Where(edition => ExtraireAuteurs(edition.Livre).Any(famille.Contains)
-                    // Un auteur écrit en japonais ne peut pas être comparé : le nom de la série suffit.
-                    || !edition.Livre.AuteurTexte.Any(char.IsAscii)
-                    || (edition.Origine == OrigineNumero.Notice && editeurs.Contains(NormaliserEditeur(edition.Livre.Editeur))))
+                    // Un auteur écrit en japonais ne peut pas être comparé : l'éditeur habituel de la série départage
+                    // « Naruto » et le manga « Zelda : Twilight Princess », homonyme des romans « Twilight ».
+                    || ((edition.Origine == OrigineNumero.Notice || !edition.Livre.AuteurTexte.Any(char.IsAsciiLetter)) && editeurs.Contains(NormaliserEditeur(edition.Livre.Editeur))))
                 .ToList();
             groupes.Add(groupe);
             restantes = restantes.Except(groupe).ToList();
@@ -102,6 +102,28 @@ internal static class AssistantCoherenceSeries
                 : null)
             .OfType<EditionTome>();
         return editions.Concat(rattachees).ToList();
+    }
+
+    // « Harry Potter et l'enfant maudit » n'est un « volume 8 » que dans une notice isolée. Quand la source qui connaît
+    // l'ordre de la série n'a pas répondu, un dernier tome aussi peu attesté n'est pas annoncé.
+    public static List<EditionTome> RetirerDerniersTomesDouteux(List<EditionTome> editions)
+    {
+        if (editions.Any(edition => edition.Origine == OrigineNumero.Position))
+        {
+            return editions;
+        }
+
+        var tomes = editions
+            .GroupBy(edition => edition.Numero)
+            .Select(tome => (
+                Numero: tome.Key,
+                EstConfirme: tome.Select(edition => (edition.Livre.Isbn, edition.Livre.Editeur, edition.Livre.DatePublication)).Distinct().Count() > 1))
+            .ToList();
+        var confirmes = tomes.Where(tome => tome.EstConfirme).Select(tome => tome.Numero).ToList();
+        // Une série peu cataloguée n'a souvent qu'une notice par tome : cela n'y prouve rien.
+        return confirmes.Count * 2 <= tomes.Count
+            ? editions
+            : editions.Where(edition => edition.Numero <= confirmes.Max()).ToList();
     }
 
     // Les catalogues attribuent parfois le même ISBN à deux tomes : il ne reste qu'à celui que le plus de notices confirment.

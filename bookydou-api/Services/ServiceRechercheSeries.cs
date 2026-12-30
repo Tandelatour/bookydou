@@ -82,13 +82,28 @@ public sealed class ServiceRechercheSeries
         return new ResultatRechercheSeriesDto(
             utiliseCorrection ? nomCorrige : null,
             !resultat.EstComplet,
-            resultat.Series.Select(serie => new SerieLivresDto(
-                serie.Nom,
-                serie.Tomes.Select(tome => new TomeSerieDto(
-                    tome.Numero,
-                    tome.Titre,
-                    livresPresents.FirstOrDefault(livre => livre.EstMemeTome(serie, tome))?.LivreId,
-                    tome.Livre)).ToList())).ToList());
+            resultat.Series.Select(serie => ConstruireSerie(serie, livresPresents)).ToList());
+    }
+
+    private static SerieLivresDto ConstruireSerie(SerieRegroupee serie, IReadOnlyList<LivrePresent> livresPresents)
+    {
+        var comparateur = new ComparateurTomes(serie);
+        var livreIds = new Dictionary<int, int>();
+        foreach (var livre in livresPresents)
+        {
+            if (comparateur.Trouver(livre) is { } tome)
+            {
+                livreIds.TryAdd(tome.Numero, livre.LivreId);
+            }
+        }
+
+        return new SerieLivresDto(
+            serie.Nom,
+            serie.Tomes.Select(tome => new TomeSerieDto(
+                tome.Numero,
+                tome.Titre,
+                livreIds.TryGetValue(tome.Numero, out var livreId) ? livreId : null,
+                tome.Livre)).ToList());
     }
 
     // Renvoie vrai quand la série est entièrement en mémoire.
@@ -166,7 +181,7 @@ public sealed class ServiceRechercheSeries
             .ToList();
         var estComplet = apercuBnf.EstComplet && resultats.All(resultat => resultat.EstComplet);
         return new ResultatSeries(
-            AssistantRegroupementSeries.Regrouper(editions, nom),
+            AssistantRegroupementSeries.Regrouper(editions, nom, resultats[0].EstComplet && resultats[2].EstComplet),
             AssistantRegroupementSeries.DevinerNomSerie(editions, nom),
             estComplet);
     }
@@ -212,8 +227,8 @@ public sealed class ServiceRechercheSeries
         var livres = await _contexte.CollectionLivres
             .AsNoTracking()
             .Where(element => element.CollectionId == collectionId)
-            .Select(element => new { element.LivreId, element.Livre.Isbn, element.Livre.Titre, element.Livre.Tome })
+            .Select(element => new { element.LivreId, element.Livre.Isbn, element.Livre.Titre, element.Livre.Tome, element.Livre.AuteurTexte })
             .ToListAsync(cancellationToken);
-        return livres.Select(livre => LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome)).ToList();
+        return livres.Select(livre => LivrePresent.Construire(livre.LivreId, livre.Isbn, livre.Titre, livre.Tome, livre.AuteurTexte)).ToList();
     }
 }

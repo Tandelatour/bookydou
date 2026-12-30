@@ -11,7 +11,7 @@ namespace Bookydou.Api.Services;
 public sealed class ServiceMemoireSeries(IServiceScopeFactory fabriquePortees, ILogger<ServiceMemoireSeries> journal)
 {
     // À augmenter quand le regroupement des tomes change, pour ne pas resservir d'anciens résultats.
-    private const string Version = "1";
+    private const string Version = "2";
     private const string Prefixe = $"{Version}:";
     private const int LongueurMaximumCle = 200;
     private static readonly TimeSpan DureeValidite = TimeSpan.FromDays(30);

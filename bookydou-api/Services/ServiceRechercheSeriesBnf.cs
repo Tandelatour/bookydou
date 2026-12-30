@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -16,7 +17,9 @@ public sealed class ServiceRechercheSeriesBnf
     // et la recherche suivante trouve la réponse prête.
     private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(75);
     private static readonly TimeSpan DelaiAttente = TimeSpan.FromSeconds(8);
-    private static readonly SemaphoreSlim DemandesSimultanees = new(6);
+    private static readonly SemaphoreSlim DemandesSimultanees = new(3);
+    private const int NombreMaxEssais = 3;
+    private static readonly TimeSpan PauseApresRefus = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan DureeMemorisation = TimeSpan.FromHours(12);
     // La BnF met plus de temps à répondre quand on lui demande beaucoup de notices : mieux vaut de petites pages en parallèle.
     private const int NombreNoticesParPage = 40;
@@ -74,20 +77,29 @@ public sealed class ServiceRechercheSeriesBnf
             + (auteurs.Length == 0 ? string.Empty : $" and bib.author any \"{string.Join(' ', auteurs)}\"")
             + " and bib.language any \"fre\" and bib.doctype any \"a\"";
         var editions = new List<EditionCatalogue>();
-        for (var lot = 0; lot < nombreLots; lot++)
+        // La BnF répond par une erreur au-delà de la dernière notice : la première page dit combien il y en a.
+        var premiere = await InterrogerAsync(requete, 1, cancellationToken);
+        if (premiere is null)
         {
-            var debut = premierePage + (lot * nombrePages);
-            var reponses = await Task.WhenAll(Enumerable.Range(debut, nombrePages).Select(page =>
+            return new ResultatTomes([], false);
+        }
+
+        if (premierePage == 0)
+        {
+            editions.AddRange(premiere.Editions);
+        }
+
+        var nombrePagesUtiles = Math.Min(
+            premierePage + (nombrePages * nombreLots),
+            (premiere.NombreNotices + NombreNoticesParPage - 1) / NombreNoticesParPage);
+        foreach (var lot in Enumerable.Range(1, Math.Max(0, nombrePagesUtiles - 1)).Chunk(nombrePages))
+        {
+            var reponses = await Task.WhenAll(lot.Select(page =>
                 InterrogerAsync(requete, (page * NombreNoticesParPage) + 1, cancellationToken)));
             editions.AddRange(reponses.OfType<PageNotices>().SelectMany(page => page.Editions));
             if (reponses.Any(reponse => reponse is null))
             {
                 return new ResultatTomes(editions, false);
-            }
-
-            if (reponses.Max(reponse => reponse!.NombreNotices) <= (debut + nombrePages) * NombreNoticesParPage)
-            {
-                break;
             }
         }
 
@@ -130,7 +142,9 @@ public sealed class ServiceRechercheSeriesBnf
             using var annulation = new CancellationTokenSource(DelaiMaxRequete);
             var url = $"https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&query={Uri.EscapeDataString(requete)}"
                 + $"&startRecord={premiereNotice}&maximumRecords={NombreNoticesParPage}&recordSchema=unimarcxchange";
-            await using var flux = await _httpClient.GetStreamAsync(url, annulation.Token);
+            using var message = await TelechargerAvecPatienceAsync(url, annulation.Token);
+            message.EnsureSuccessStatusCode();
+            await using var flux = await message.Content.ReadAsStreamAsync(annulation.Token);
             var reponse = await XDocument.LoadAsync(flux, LoadOptions.None, annulation.Token);
             return new PageNotices(LireEditions(reponse), LireNombreNotices(reponse));
         }
@@ -141,6 +155,22 @@ public sealed class ServiceRechercheSeriesBnf
         finally
         {
             DemandesSimultanees.Release();
+        }
+    }
+
+    // « Trop de demandes » (429) : la BnF accepte de nouveau après quelques secondes.
+    private async Task<HttpResponseMessage> TelechargerAvecPatienceAsync(string url, CancellationToken cancellationToken)
+    {
+        for (var essai = 1; ; essai++)
+        {
+            var message = await _httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (message.StatusCode != HttpStatusCode.TooManyRequests || essai == NombreMaxEssais)
+            {
+                return message;
+            }
+
+            message.Dispose();
+            await Task.Delay(PauseApresRefus * essai, cancellationToken);
         }
     }
 

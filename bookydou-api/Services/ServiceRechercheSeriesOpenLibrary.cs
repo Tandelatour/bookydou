@@ -11,7 +11,7 @@ namespace Bookydou.Api.Services;
 // de romans dans leur série, même quand le titre français ne la dit pas (« Le Messie de Dune » est le tome 2 de « Dune »).
 public sealed class ServiceRechercheSeriesOpenLibrary
 {
-    private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan DelaiMaxRequete = TimeSpan.FromSeconds(14);
     private const int NombreOeuvresParPage = 100;
     // Sans les champs « key », Open Library renvoie des éditions vides.
     private const string Champs = "key,title,author_name,series_name,series_position,"

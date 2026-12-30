@@ -13,13 +13,15 @@ internal static class AssistantRegroupementSeries
     private static readonly string[] MotsHorsSerie = ["integrale", "coffret", "poster"];
     private static readonly char[] SeparateursTitre = [',', ':', '!', '-', '–'];
 
-    public static IReadOnlyList<SerieRegroupee> Regrouper(IReadOnlyList<EditionCatalogue> catalogue, string terme)
+    public static IReadOnlyList<SerieRegroupee> Regrouper(IReadOnlyList<EditionCatalogue> catalogue, string terme, bool ordreVerifie)
     {
         var jetonsTerme = ExtraireJetonsTerme(terme);
         var cleTerme = AssistantTitreSerie.ConstruireCle(terme);
         var editions = ConstruireEditions(catalogue, terme).Where(edition => CorrespondAuTerme(edition, jetonsTerme)).ToList();
+        // Une édition de poche numérotée dans sa collection (« Folio junior, 961 ») ne donne pas le numéro du tome.
         var livresSansNumero = catalogue
-            .Where(edition => edition.Position is null && edition.Notice is null && EstEnFrancais(edition.Livre))
+            .Where(edition => edition.Position is null && EstEnFrancais(edition.Livre)
+                && (edition.Notice is null || !NommeLaSerie(edition.Notice.Serie, jetonsTerme)))
             .Select(edition => edition.Livre)
             .Where(livre => AssistantTitreSerie.Analyser(livre.Titre) is null)
             .ToList();
@@ -32,6 +34,7 @@ internal static class AssistantRegroupementSeries
             .ThenByDescending(CompterTomes);
         var noms = new HashSet<string>();
         var series = AssistantCoherenceSeries.Fusionner(groupes)
+            .Select(groupe => ordreVerifie ? groupe : AssistantCoherenceSeries.RetirerDerniersTomesDouteux(groupe))
             .Where(groupe => CompterTomes(groupe) >= NombreMinimumTomes)
             .Select(groupe => ConstruireSerie(
                 AssistantCoherenceSeries.AttribuerIsbns(AssistantCoherenceSeries.RattacherSansNumero(groupe, livresSansNumero)),
@@ -154,9 +157,7 @@ internal static class AssistantRegroupementSeries
         var dernierePosition = positions.Max(edition => edition.Numero);
         var numerosAuDela = editions
             .Where(edition => edition.CleSerie == cleTerme && edition.Numero > dernierePosition)
-            .Select(edition => edition.Numero)
-            .Distinct()
-            .Count();
+            .Select(edition => edition.Numero).Distinct().Count();
         return numerosAuDela > dernierePosition
             ? editions.Except(positions).ToList()
             : editions.Where(edition => edition.CleSerie != cleTerme || edition.Numero <= dernierePosition).ToList();
@@ -203,6 +204,12 @@ internal static class AssistantRegroupementSeries
         var dansSerie = jetonsTerme.Where(jeton => Contient(jetonsSerie, jeton)).ToArray();
         return dansSerie.Length > 0
             && jetonsTerme.All(jeton => dansSerie.Contains(jeton) || Contient(jetonsAuteur, jeton));
+    }
+
+    private static bool NommeLaSerie(string serie, string[] jetonsTerme)
+    {
+        var jetonsSerie = OutilsRechercheTexteLivres.ExtraireJetons(serie);
+        return jetonsTerme.Any(jeton => Contient(jetonsSerie, jeton));
     }
 
     private static bool Contient(string[] jetons, string recherche)
@@ -269,7 +276,7 @@ internal static class AssistantRegroupementSeries
             DatePublication = retenue.Livre.DatePublication,
             Langue = retenue.Livre.Langue,
         };
-        return new TomeRegroupe(numero, titreTome, livre, isbns, titres);
+        return new TomeRegroupe(numero, titreTome, livre, isbns, titres, memeTome.Select(edition => edition.TitreTome).OfType<string>().ToHashSet());
     }
 
     // « C'est un quoi, déjà ? » et « Léonard, c'est un quoi, déjà ? » sont le même titre.
@@ -338,4 +345,5 @@ internal sealed record TomeRegroupe(
     string? Titre,
     SuggestionLivreDto Livre,
     HashSet<string> Isbns,
-    HashSet<string> TitresCompacts);
+    HashSet<string> TitresCompacts,
+    HashSet<string> Titres);
